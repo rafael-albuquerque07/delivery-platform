@@ -1,6 +1,6 @@
 # ADR-086 — O marco 3 em fatias
 
-- **Status:** aceita · **emendada em 18/11/2026**: a fatia 1 são duas consultas (M3-1) · **emendada em 22/11/2026**: a fatia 2 decidida (M3-2) · **emendada em 23/11/2026**: a fatia 3 decidida (M3-3)
+- **Status:** aceita · **emendada em 18/11/2026**: a fatia 1 são duas consultas (M3-1) · **emendada em 22/11/2026**: a fatia 2 decidida (M3-2) · **emendada em 23/11/2026**: a fatia 3 decidida (M3-3) · **emendada em 12/12/2026**: a impressão entra no marco 3 (P-7)
 - **Data:** 17/11/2026
 - **Rodada:** P-5
 - **Relacionada:** ADR-083 (a primeira porta do pedido é o painel), ADR-018 (a cotação), ADR-045 e
@@ -131,3 +131,12 @@ que *"a rodada da permissão decide como a nova alcança"*. Quem recebe o conjun
 primeiro membro da loja, administrador, com as dez permissões anteriores à E-4 — pela
 migration `V9`, junto com a `CONFIGURAR_LOJA` que faltava (ADR-011, emenda desta data). O corpo
 fica como está.
+
+## Emenda de 12/12/2026, P-7 — a impressão entra no marco 3
+
+A fatia 6 ganha a impressão pela janela do navegador: a comanda da cozinha e a via do
+entregador, por um botão no pedido, nas larguras de 58 e de 80 mm (PRD, H4.1, o segundo sub-item
+da 4.1d). Uma **fatia 6b**, entre a 6 e a 7, imprime as mesmas vias numa térmica Bluetooth pelo
+Chrome do Android — Web Bluetooth e comandos ESC/POS; no iPhone, só o navegador. Decisão do
+Rafael, 20/11/2026. As vias saem dos dados do pedido; que rota os serve, a fatia 4 ou a 5 decide.
+O corpo fica como está.

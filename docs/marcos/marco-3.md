@@ -14,7 +14,7 @@ parte, e não o completa. Fatia 1 medida na M3-1, sobre `d4fb2ec` (ADR-087). Fat
 | 4.1a | Fila por status, com o mais urgente primeiro | | — | — | — | — |
 | 4.1b | Alerta sonoro e visual para pedido novo | | — | — | — | — |
 | 4.1c | Subestados coerentes com o tipo de operação: na fila, em produção, finalizando (cozinha); separando, conferido, embalado (balcão) | 1 | — | — | peça (fatia 1): `OperacaoAtualControllerIT`, caso 1 — o tipo de operação | — |
-| 4.1d | Impressão ou exibição do pedido para a produção | | — | — | — | — |
+| 4.1d | Impressão ou exibição do pedido para a produção | 5 · 6 · 6b | — | — | — | — |
 | 4.4a | Todo cancelamento registra a causa | | — | — | — | — |
 | 4.4b | Pedido pago que é cancelado dispara devolução do valor | *Entra a partir do marco 8* (ADR-030) — fora da conta | | | | |
 | 4.4c | Pedido não pode ficar sem saída possível em nenhum estado | | — | — | — | — |

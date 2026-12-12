@@ -39,6 +39,10 @@ Pedido  (raiz)
 mesmo vale para o subestado de preparo. Modelá-los como estado multiplicaria a
 máquina por seis sem acrescentar uma regra.
 
+**`numeroSequencialNaLoja` reinicia a cada dia operacional** (ADR-025, emenda de 12/12/2026):
+#1, #2… por loja e por dia, para gente ler na comanda e na via do entregador. O pedido é único
+pelo `id`; o número é único por loja e por `diaOperacional`.
+
 **Por que `Liquidacao` fica dentro do agregado.** A invariante I6 — nenhum estado
 terminal de conclusão sem liquidação registrada — só é verificável se quem
 controla a transição também controla a liquidação. Fora do agregado, a checagem
@@ -414,10 +418,6 @@ evento — invariante 7 do `CLAUDE.md`.
 - **Ordem de exibição da fila do painel.** É produto, não domínio.
 - **Política de quantas tentativas de entrega.** É configuração por
   estabelecimento, não regra do agregado.
-- **Numeração sequencial por loja** — reinicia diariamente? por ano? Precisa ser
-  decidido antes do `order-service`, e não foi. **Pendência.**
-  A ADR-025 fixa **qual** dia — o `diaOperacional` do estabelecimento —, mas não
-  decide se reinicia.
 - **Prazo para o Pix `AGUARDANDO_CONFIRMACAO` virar `NAO_LIQUIDADO`.** Depende
   do PSP escolhido; hoje fica pendente indefinidamente e aparece no fechamento.
 - **Os controles comerciais contra abuso** citados em §2 — teto para cliente sem

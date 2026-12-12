@@ -179,6 +179,7 @@ Requisitos organizados por épico. Cada história traz critérios de aceite veri
   - *Verificável:* QUANDO um pedido está em `EM_PREPARO`, O SISTEMA DEVE oferecer só os subestados do tipo de operação da loja — a tabela de subestados do `pedido.md` — e DEVE recusar um subestado fora desse conjunto (T13).
 - Impressão ou exibição do pedido para a produção
   - *Verificável:* QUANDO um pedido é confirmado, O SISTEMA DEVE exibir numa tela própria, para a produção, os itens congelados, com as opções escolhidas. *Decisão do Rafael, 18/11/2026.*
+  - *Verificável:* QUANDO o atendente toca em imprimir num pedido confirmado, O SISTEMA DEVE oferecer a **comanda da cozinha** — o número do pedido no dia, a hora, os itens e as opções escolhidas, sem preço — e, se a modalidade for entrega, a **via do entregador** — o número, o nome e o telefone do cliente, o endereço e o bairro, o valor a cobrar (`totalEfetivo`), o método de pagamento e o troco —, nas larguras de 58 e de 80 mm, pela janela de impressão do navegador e por impressora térmica Bluetooth no Chrome do Android; as duas vias trazem *"NÃO É DOCUMENTO FISCAL"*. *Decisão do Rafael, 20/11/2026: imprimir a comanda e a via do entregador. As larguras de 58 e 80 mm, os campos de cada via e o aviso "NÃO É DOCUMENTO FISCAL" são proposta da P-7, aceita em 12/12/2026.*
 
 **H4.2** Como cliente, quero montar meu pedido e saber o total antes de confirmar.
 - Um pedido contém itens de um único estabelecimento

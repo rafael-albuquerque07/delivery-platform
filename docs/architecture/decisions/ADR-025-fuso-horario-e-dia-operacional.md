@@ -1,7 +1,8 @@
 # ADR-025 — Fuso horário do estabelecimento e o dia operacional
 
 **Status:** Aceita — 24/08/2026 · **emendada pela ADR-046** (26/09/2026): é um evento de
-abertura por dia operacional, não um por transição
+abertura por dia operacional, não um por transição · **emendada em 12/12/2026**: a numeração
+reinicia a cada dia operacional (P-7)
 **Relacionada:** ADR-011 (autorização), ADR-013 (retenção), ADR-021 (catálogo de serviços)
 **Detalhada em:** `docs/dominio/estabelecimento.md` §4 · `docs/dominio/liquidacao.md` §2 e §6 · `docs/dominio/catalogo.md` §3
 **Fecha duas pendências:** fuso horário (`estabelecimento.md` §9) e jornada que cruza a meia-noite (`liquidacao.md` §9)
@@ -266,3 +267,10 @@ sempre ocorreram à meia-noite.
 periodicidade** (`pedido.md` §9). Esta ADR remove a ambiguidade de *qual dia* —
 é o `diaOperacional` —, mas não decide se reinicia diariamente, anualmente ou
 nunca. Continua sendo decisão de produto, com prazo no marco 3.
+
+## Emenda de 12/12/2026, P-7 — a numeração reinicia a cada dia operacional
+
+A pendência acima fica fechada: o `numeroSequencialNaLoja` reinicia a cada `diaOperacional` da
+loja. Decisão do Rafael, para a comanda da cozinha e a via do entregador (PRD, H4.1): número
+curto, para gente ler. O pedido continua único pelo `id`, e o número é único por loja e por dia
+operacional (`pedido.md` §1). O corpo fica como está.
