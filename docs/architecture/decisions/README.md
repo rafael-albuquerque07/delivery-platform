@@ -17,7 +17,7 @@
 | 013 | Retenção, anonimização e exclusão de dados pessoais | ✅ aceita |
 | 014 | Não adotar H2; Testcontainers como fonte de verdade | ✅ aceita · **emendada pela v1.1** · **emendada** (27/09/2026: todo contêiner prova que é o usado — `ConteinerDeVerdadeIT`) |
 | 015 | Emitir JWT com `NimbusJwtEncoder` | ✅ aceita |
-| 016 | Front-end mínimo antes da PWA completa | ✅ aceita · **emendada** (29/09/2026: o 15.A começa no marco 2) · **emendada** (30/09/2026: o TanStack Query sai do 15.A) |
+| 016 | Front-end mínimo antes da PWA completa | ✅ aceita · **emendada** (29/09/2026: o 15.A começa no marco 2) · **emendada** (30/09/2026: o TanStack Query sai do 15.A) · **emendada** (12/12/2026: a 15.B sem mapa, e o pedido só nasce com o servidor) |
 | 017 | MongoDB como decisão de aprendizado | ✅ aceita |
 | 018 | Snapshot de opções no item e cotação pelo catálogo | ✅ aceita · **emendada** (22/11/2026: o caminho da cotação — ADR-088) |
 | 019 | `DeliveryQuotePort`: cotação por distância geodésica | ⛔ **revogada** — ver 020 |

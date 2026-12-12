@@ -40,7 +40,8 @@ interface final.
 ## 15.B — PWA completa (após o marco 6)
 
 Manifest, service worker, cache do shell, tela offline, fila local, atualização
-segura do SW e push. Somam-se React Hook Form, Zod, MapLibre/Leaflet, Playwright
-e axe-core.
+segura do SW e push. Somam-se React Hook Form, Zod, Playwright e axe-core. **Sem mapa:** ele é
+do marco 11, condicionado pelo §7 do PRD. **O offline guarda a tela e o que a pessoa
+digitou; o pedido só nasce com o servidor respondendo** (ADR-016, emenda de 12/12/2026).
 
 Scaffoldar agora seria criar dependências para manter sem nada que as exercite.

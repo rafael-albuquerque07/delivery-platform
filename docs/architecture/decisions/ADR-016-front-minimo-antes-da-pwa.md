@@ -2,7 +2,8 @@
 
 **Status:** Aceita — 16/08/2026 · **emendada em 29/09/2026**: o 15.A começa no
 marco 2, e não no 3 — pelo motivo que esta ADR já dava · **emendada em
-30/09/2026**: o TanStack Query sai da pilha do 15.A
+30/09/2026**: o TanStack Query sai da pilha do 15.A · **emendada em 12/12/2026**: a 15.B sem
+mapa, e o pedido só nasce com o servidor (R-18)
 
 ## Contexto
 
@@ -75,3 +76,23 @@ marco 2 em nada**; ela paga a dívida de contrato do marco 1 e prepara a do 3.
 A pilha acima o nomeia. A W-B, primeira tela com dados, o tirou: duas leituras e
 nenhuma escrita não pagam a biblioteca. O motivo e o gatilho de volta estão no
 `frontend/README.md`, junto da mesma lista.
+
+## Emenda de 12/12/2026, R-18 — a 15.B sem mapa, e o pedido só nasce com o servidor
+
+**O mapa sai da lista da 15.B.** A Decisão acima põe *"mapa"* na PWA completa, e o
+`frontend/README.md` nomeava *MapLibre/Leaflet*. O mapa deste produto é do **marco 11**,
+condicionado pelo §7 do PRD — *"entra apenas se houver operação que justifique"* —; a P5 proíbe o
+mapa — raio, arrastar o pino, pedir permissão de localização, acompanhar o entregador em tempo
+real (`docs/front/premissas-do-front.md` §1) —; e o
+`CLAUDE.md` proíbe guardar coordenada. Nada disso é da 15.B.
+
+**O offline guarda a tela, não o pedido.** O service worker e a fila local da 15.B guardam o shell
+e o que a pessoa digitou. **O pedido só nasce com o servidor respondendo:** o preço vem da cotação
+do `catalog` (ADR-018, ADR-088) e as condições vêm do `merchant` (ADR-087), no instante e sem
+cache (ADR-034), e um pedido montado sem rede congelaria valor velho. **Nenhuma resposta que o
+pedido congela — cotação, condições do pedido — passa pelo cache do service worker.**
+
+**Gatilho escrito:** a primeira rodada da 15.B. Aí ela reconfere a pilha da lista contra o
+`premissas-do-front.md` e esta emenda antes de instalar qualquer dependência.
+
+O corpo fica como está.
