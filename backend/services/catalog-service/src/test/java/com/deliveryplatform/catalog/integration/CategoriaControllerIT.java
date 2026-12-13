@@ -105,6 +105,44 @@ class CategoriaControllerIT extends Infraestrutura {
     }
 
     @Test
+    @DisplayName("o 400 da forma é ProblemDetail: frase para gente no detail, e os campos à parte (ADR-089)")
+    void o_400_da_forma_nomeia_os_campos_sem_o_valor() {
+        Map<?, ?> resposta = criar(loja, token, "{\"nome\":\"   \",\"ordem\":0}")
+                .expectStatus().isBadRequest()
+                .expectHeader().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON)
+                .expectBody(Map.class).returnResult().getResponseBody();
+
+        assertThat(resposta.get("detail")).isEqualTo("confira os campos e tente de novo");
+        assertThat(resposta.get("campos")).isEqualTo(List.of("nome"));
+    }
+
+    @Test
+    @DisplayName("JSON quebrado: 400 com a frase fixa, e nada do que veio (ADR-089)")
+    void json_quebrado_e_400_com_frase_fixa() {
+        String resposta = criar(loja, token, "{\"nome\":\"Pizzas do Zé")
+                .expectStatus().isBadRequest()
+                .expectHeader().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON)
+                .expectBody(String.class).returnResult().getResponseBody();
+
+        assertThat(resposta).contains("não foi possível ler a requisição; recarregue a página e tente de novo");
+        assertThat(resposta).doesNotContain("Pizzas do Zé");
+    }
+
+    @Test
+    @DisplayName("loja que não é UUID: 400 com a frase fixa (ADR-089)")
+    void loja_que_nao_e_uuid_e_400_com_frase_fixa() {
+        String resposta = cliente().get()
+                .uri("/api/v1/merchants/loja-do-ze/catalog/categorias")
+                .header("Authorization", "Bearer " + token)
+                .exchange()
+                .expectStatus().isBadRequest()
+                .expectHeader().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON)
+                .expectBody(String.class).returnResult().getResponseBody();
+
+        assertThat(resposta).contains("o endereço desta requisição tem um identificador inválido; recarregue a página");
+    }
+
+    @Test
     @DisplayName("sem CRIAR_PRODUTO: 403 com o texto genérico, e nada é gravado")
     void sem_criar_produto_e_403() {
         MERCHANT.respondeCom(marli, loja, "COLABORADOR", List.of("VER_PRODUTO"));

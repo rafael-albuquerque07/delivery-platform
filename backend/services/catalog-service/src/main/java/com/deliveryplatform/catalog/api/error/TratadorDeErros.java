@@ -18,11 +18,15 @@ import org.slf4j.LoggerFactory;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.validation.FieldError;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 /**
- * Dez tratadores, e cada um devolve o código que monta no {@code ProblemDetail}:
+ * Treze tratadores, e cada um devolve o código que monta no {@code ProblemDetail}:
  *
  * <ul>
  *   <li>{@code AcessoNegado} e {@code AutorizacaoIndisponivel} → 403;</li>
@@ -35,7 +39,10 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
  *   <li>{@code LojaSemExpediente} → 409 (G-C2);</li>
  *   <li>{@code OptimisticLockingFailureException} → 409 (G-C3a, ADR-052);</li>
  *   <li>{@code ItensIndisponiveis} → 409, com a lista dos indisponíveis (M3-2, ADR-088);</li>
- *   <li>{@code ExpedienteIndisponivel} → 503 (G-C2).</li>
+ *   <li>{@code ExpedienteIndisponivel} → 503 (G-C2);</li>
+ *   <li>{@code MethodArgumentNotValidException} → 400, com a lista dos {@code campos} (T-1, ADR-089);</li>
+ *   <li>{@code HttpMessageNotReadableException} → 400 (T-1, ADR-089);</li>
+ *   <li>{@code MethodArgumentTypeMismatchException} → 400 (T-1, ADR-089).</li>
  * </ul>
  *
  * <p><b>O contrato não sai daqui.</b> O que cada rota declara está nela, em
@@ -276,5 +283,45 @@ public class TratadorDeErros {
     public ProblemDetail produtoMudou(OptimisticLockingFailureException excecao) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT,
                 "o produto mudou enquanto você marcava; recarregue e tente de novo");
+    }
+
+    /**
+     * 400: o corpo veio fora da forma do DTO — campo ausente, em branco, nulo (ADR-089).
+     *
+     * <p>O {@code detail} é para gente, porque a tela o mostra como veio (ADR-055). Os nomes dos
+     * campos recusados vão na propriedade {@code campos}, para quem chama a API sem tela. O valor
+     * recebido não volta nunca: pode ser telefone, documento ou senha.
+     */
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ProblemDetail corpoForaDaForma(MethodArgumentNotValidException excecao) {
+        List<String> campos = excecao.getBindingResult().getFieldErrors().stream()
+                .map(FieldError::getField)
+                .distinct()
+                .sorted()
+                .toList();
+        ProblemDetail problema = ProblemDetail.forStatusAndDetail(
+                HttpStatus.BAD_REQUEST, "confira os campos e tente de novo");
+        problema.setProperty("campos", campos);
+        return problema;
+    }
+
+    /**
+     * 400: o corpo não se lê como o JSON desta rota — quebrado, ausente, ou com um valor que não
+     * converte (ADR-089). A mensagem do conversor não sai: ela cita o trecho recebido.
+     */
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ProblemDetail corpoIlegivel(HttpMessageNotReadableException excecao) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST,
+                "não foi possível ler a requisição; recarregue a página e tente de novo");
+    }
+
+    /**
+     * 400: um identificador do endereço não converte — a loja ou o produto que não é UUID
+     * (ADR-089). A frase é fixa e não repete o que veio.
+     */
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ProblemDetail identificadorInvalido(MethodArgumentTypeMismatchException excecao) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST,
+                "o endereço desta requisição tem um identificador inválido; recarregue a página");
     }
 }

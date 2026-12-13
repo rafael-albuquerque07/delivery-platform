@@ -176,4 +176,22 @@ class AutenticacaoIT {
     void campo_ausente_e_400_e_nao_401() {
         postarLogin("{\"telefone\":\"" + TELEFONE + "\"}", HttpStatus.BAD_REQUEST);
     }
+
+    @Test
+    void o_400_da_forma_nomeia_os_campos_sem_o_valor() {
+        String corpo = postarLogin("{\"telefone\":\"" + TELEFONE + "\"}", HttpStatus.BAD_REQUEST);
+
+        assertThat(corpo).contains("\"detail\":\"confira os campos e tente de novo\"");
+        assertThat(corpo).contains("\"campos\":[\"senha\"]");
+        // O telefone recebido não volta no corpo (ADR-089).
+        assertThat(corpo).doesNotContain(TELEFONE);
+    }
+
+    @Test
+    void json_quebrado_e_400_com_frase_fixa() {
+        String corpo = postarLogin("{\"telefone\":\"" + TELEFONE, HttpStatus.BAD_REQUEST);
+
+        assertThat(corpo).contains("não foi possível ler a requisição; recarregue a página e tente de novo");
+        assertThat(corpo).doesNotContain(TELEFONE);
+    }
 }

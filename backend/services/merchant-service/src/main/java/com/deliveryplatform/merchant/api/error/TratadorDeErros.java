@@ -13,9 +13,14 @@ import com.deliveryplatform.merchant.domain.exception.JaPertenceAEquipe;
 import com.deliveryplatform.merchant.application.exception.SemExpedientePorHorario;
 import org.springframework.http.HttpStatus;
 import java.net.URI;
+import java.util.List;
 import org.springframework.http.ProblemDetail;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.validation.FieldError;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 /**
  * Dois tratadores: {@code AcessoNegado} → 403 e {@code SemExpedientePorHorario}
@@ -220,5 +225,45 @@ public class TratadorDeErros {
                     + "e só para elas — zero ou mais, e zero é sem mínimo";
             case DESCONTO_NEGATIVO -> "o desconto de retirada não pode ser negativo";
         };
+    }
+
+    /**
+     * 400: o corpo veio fora da forma do DTO — campo ausente, em branco, nulo (ADR-089).
+     *
+     * <p>O {@code detail} é para gente, porque a tela o mostra como veio (ADR-055). Os nomes dos
+     * campos recusados vão na propriedade {@code campos}, para quem chama a API sem tela. O valor
+     * recebido não volta nunca: pode ser telefone, documento ou senha.
+     */
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ProblemDetail corpoForaDaForma(MethodArgumentNotValidException excecao) {
+        List<String> campos = excecao.getBindingResult().getFieldErrors().stream()
+                .map(FieldError::getField)
+                .distinct()
+                .sorted()
+                .toList();
+        ProblemDetail problema = ProblemDetail.forStatusAndDetail(
+                HttpStatus.BAD_REQUEST, "confira os campos e tente de novo");
+        problema.setProperty("campos", campos);
+        return problema;
+    }
+
+    /**
+     * 400: o corpo não se lê como o JSON desta rota — quebrado, ausente, ou com um valor que não
+     * converte (ADR-089). A mensagem do conversor não sai: ela cita o trecho recebido.
+     */
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ProblemDetail corpoIlegivel(HttpMessageNotReadableException excecao) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST,
+                "não foi possível ler a requisição; recarregue a página e tente de novo");
+    }
+
+    /**
+     * 400: um identificador do endereço não converte — a loja ou o produto que não é UUID
+     * (ADR-089). A frase é fixa e não repete o que veio.
+     */
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ProblemDetail identificadorInvalido(MethodArgumentTypeMismatchException excecao) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST,
+                "o endereço desta requisição tem um identificador inválido; recarregue a página");
     }
 }

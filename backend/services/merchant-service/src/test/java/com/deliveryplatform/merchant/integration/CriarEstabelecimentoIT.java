@@ -24,6 +24,7 @@ import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.client.RestTestClient;
 
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Stream;
 
@@ -170,6 +171,43 @@ class CriarEstabelecimentoIT extends Infraestrutura {
                 { "tipoDeOperacao": "PRODUCAO", "metodosPorModalidade": { "RETIRADA": ["DINHEIRO"] } }
                 """)
                 .expectStatus().isBadRequest();
+    }
+
+    @Test
+    void o_400_da_forma_nomeia_os_campos_sem_o_valor() {
+        Map<?, ?> resposta = criar(IDENTITY.tokenDe(UUID.randomUUID()), CORPO.formatted("   ", "123.456.789-09"))
+                .expectStatus().isBadRequest()
+                .expectHeader().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON)
+                .expectBody(Map.class).returnResult().getResponseBody();
+
+        assertThat(resposta.get("detail")).isEqualTo("confira os campos e tente de novo");
+        assertThat(resposta.get("campos")).isEqualTo(List.of("identificacao.nome"));
+        // Nem o documento nem o telefone voltam no corpo (ADR-089).
+        assertThat(resposta.toString()).doesNotContain("123.456.789-09").doesNotContain("98765-4321");
+    }
+
+    @Test
+    void json_quebrado_e_400_com_frase_fixa() {
+        String resposta = criar(IDENTITY.tokenDe(UUID.randomUUID()),
+                "{ \"identificacao\": { \"documento\": \"123.456.789-09\"")
+                .expectStatus().isBadRequest()
+                .expectHeader().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON)
+                .expectBody(String.class).returnResult().getResponseBody();
+
+        assertThat(resposta).contains("não foi possível ler a requisição; recarregue a página e tente de novo");
+        assertThat(resposta).doesNotContain("123.456.789-09");
+    }
+
+    @Test
+    void loja_que_nao_e_uuid_e_400_com_frase_fixa() {
+        String resposta = cliente().get().uri("/api/v1/merchants/loja-do-ze/settings/horario")
+                .header("Authorization", "Bearer " + IDENTITY.tokenDe(UUID.randomUUID()))
+                .exchange()
+                .expectStatus().isBadRequest()
+                .expectHeader().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON)
+                .expectBody(String.class).returnResult().getResponseBody();
+
+        assertThat(resposta).contains("o endereço desta requisição tem um identificador inválido; recarregue a página");
     }
 
     @Test

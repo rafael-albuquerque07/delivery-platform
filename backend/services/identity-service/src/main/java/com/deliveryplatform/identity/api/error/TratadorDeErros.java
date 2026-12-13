@@ -2,6 +2,9 @@ package com.deliveryplatform.identity.api.error;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.validation.FieldError;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
@@ -9,13 +12,15 @@ import com.deliveryplatform.identity.application.exception.CadastroRecusado;
 import com.deliveryplatform.identity.application.exception.CredenciaisInvalidas;
 import com.deliveryplatform.identity.domain.exception.TelefoneInvalido;
 
+import java.util.List;
+
 /**
  * Corpo idêntico para todo motivo de recusa.
  *
  * <p>Nenhuma das três exceções carrega qual dos casos ocorreu, e este tratador
  * não teria como diferenciá-los nem se quisesse — que é o desenho. Erro de
- * formato do corpo (JSON quebrado, campo ausente) continua sendo 400 pelo
- * tratamento padrão do Spring MVC: requisição malformada não é tentativa de
+ * formato do corpo (JSON quebrado, campo ausente) continua sendo 400, pelos dois
+ * tratadores do fim (ADR-089): requisição malformada não é tentativa de
  * login nem de cadastro, e devolver 401/400-de-recusa para ela esconderia um
  * defeito do cliente atrás da política de indistinguibilidade.
  */
@@ -54,5 +59,35 @@ public class TratadorDeErros {
     @ExceptionHandler(TelefoneInvalido.class)
     public ProblemDetail telefoneInvalido(TelefoneInvalido excecao) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "telefone inválido");
+    }
+
+    /**
+     * 400: o corpo veio fora da forma do DTO — campo ausente, em branco, nulo (ADR-089).
+     *
+     * <p>O {@code detail} é para gente, porque a tela o mostra como veio (ADR-055). Os nomes dos
+     * campos recusados vão na propriedade {@code campos}, para quem chama a API sem tela. O valor
+     * recebido não volta nunca: pode ser telefone, documento ou senha.
+     */
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ProblemDetail corpoForaDaForma(MethodArgumentNotValidException excecao) {
+        List<String> campos = excecao.getBindingResult().getFieldErrors().stream()
+                .map(FieldError::getField)
+                .distinct()
+                .sorted()
+                .toList();
+        ProblemDetail problema = ProblemDetail.forStatusAndDetail(
+                HttpStatus.BAD_REQUEST, "confira os campos e tente de novo");
+        problema.setProperty("campos", campos);
+        return problema;
+    }
+
+    /**
+     * 400: o corpo não se lê como o JSON desta rota — quebrado, ausente, ou com um valor que não
+     * converte (ADR-089). A mensagem do conversor não sai: ela cita o trecho recebido.
+     */
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ProblemDetail corpoIlegivel(HttpMessageNotReadableException excecao) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST,
+                "não foi possível ler a requisição; recarregue a página e tente de novo");
     }
 }

@@ -14,7 +14,7 @@
  * | login recusado (identity) | `ProblemDetail` com `detail: "telefone ou senha inválidos"` |
  * | token ausente ou inválido | **vazio**, com `WWW-Authenticate: Bearer ...` |
  * | sem vínculo / sem permissão / produtor fora (merchant, catalog) | `ProblemDetail` com `detail: "sem acesso a este estabelecimento"` |
- * | corpo malformado | 400 padrão do Spring |
+ * | corpo fora da forma, ou que não se lê | `ProblemDetail` com `detail` para gente; na forma, os nomes em `campos` (ADR-089) |
  *
  * **Por isso o cliente se orienta pelo status, e o corpo é um extra.** Um front
  * que dependesse de `problema.detail` para saber o que aconteceu quebraria no

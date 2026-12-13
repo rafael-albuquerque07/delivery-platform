@@ -47,7 +47,7 @@ const ROTULO_DO_FUSO: Record<Fuso, string> = {
  * As modalidades **não** estão no contrato: o mapa `metodosPorModalidade` é declarado
  * com chave `string`, e só as formas de pagar vêm como enum (medido na W-E). Esta é a
  * única lista do formulário que a tela escreve — e uma divergência com o domínio vira
- * 400 sem `detail`, não uma regra a mais aqui. Está no `dividas.md`.
+ * 400 com a frase do corpo ilegível (ADR-089), não uma regra a mais aqui. Está no `dividas.md`.
  */
 const MODALIDADES = ['ENTREGA', 'RETIRADA'] as const;
 type Modalidade = (typeof MODALIDADES)[number];
