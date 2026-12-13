@@ -1,6 +1,6 @@
 # ADR-064 — A categoria ganha persistência, e só criar e listar
 
-- **Status:** aceita
+- **Status:** aceita · **emendada em 13/12/2026**: o 400 da forma passa a ter `detail` (T-1, ADR-089)
 - **Data:** 11/10/2026
 - **Rodada:** E-3b
 - **Relacionada:** C13 (`catalogo.md` §9), a §1 e a §7 do `catalogo.md`, ADR-017 (catálogo
@@ -147,3 +147,11 @@ evento viram rotas — e **`reordenar` arrasta o outbox do `catalog` junto**.
 
 **E o dia em que uma loja tiver mais seções do que cabem numa resposta.** A listagem nasce
 sem paginação, como a de lojas do `merchant`.
+
+## Emenda de 13/12/2026, T-1 — o 400 da forma passa a ter `detail`
+
+A Decisão acima diz que *"O 400 sai sem `detail`, pelo tratamento padrão do Boot — nenhum serviço
+deste repositório trata `MethodArgumentNotValidException`"*. Desde a T-1, os três serviços tratam
+(ADR-089): o 400 da forma sai em `ProblemDetail`, com o `detail` *"confira os campos e
+tente de novo"* e os campos recusados na propriedade `campos`. A tela mostra esse `detail`, e não
+mais a mensagem dela para o 400 (ADR-055). O corpo fica como está.

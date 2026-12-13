@@ -61,10 +61,10 @@
 | 057 | A idempotência natural por chave de domínio, e a segunda exceção à invariante 7 | ✅ aceita · **emenda a 048** |
 | 058 | O limite do contêiner dimensiona o JVM, e a pilha sobe em grupos | ✅ aceita |
 | 059 | A semeadura passa pelo agregado, e não pelas tabelas | ✅ aceita · **emendada** (10/10/2026: o terceiro semeador, e o vínculo; 16/10/2026: a condição era uma aproximação; 17/10/2026: a lista é estado, e estado não mora em ADR) |
-| 060 | A primeira rota de escrita, e o que o agregado exige para a loja nascer | ✅ aceita |
+| 060 | A primeira rota de escrita, e o que o agregado exige para a loja nascer | ✅ aceita · **emendada** (13/12/2026: o 400 da forma sai do tratador — ADR-089) |
 | 061 | A loja escolhida mora na URL | ✅ aceita |
 | 063 | O erro do catálogo diz de quem é a culpa | ✅ aceita |
-| 064 | A categoria ganha persistência, e só criar e listar | ✅ aceita |
+| 064 | A categoria ganha persistência, e só criar e listar | ✅ aceita · **emendada** (13/12/2026: o 400 da forma passa a ter `detail` — ADR-089) |
 | 065 | O produto nasce por rota, e o cardápio é publicado por quem o monta | ✅ aceita · **emendada** (08/11/2026: a rota de tirar do ar nasce sem tela — ADR-078) |
 | 066 | A referência do corpo que não resolve é pedido inválido | ✅ aceita |
 | 067 | O cardápio ganha escrita, e a seção passa a significar alguma coisa | ✅ aceita · **emendada** (10/11/2026: o publicado ganha botão de volta — ADR-079) |
@@ -89,6 +89,7 @@
 | 086 | O marco 3 em fatias | ✅ aceita · **emendada** (18/11/2026: a fatia 1 são duas consultas — ADR-087) · **emendada** (22/11/2026: a fatia 2 decidida — ADR-088) · **emendada** (23/11/2026: a fatia 3 decidida) · **emendada** (12/12/2026: a impressão entra no marco 3) |
 | 087 | A operação da loja e as condições do pedido, em duas consultas | ✅ aceita |
 | 088 | A cotação do catálogo: a loja na URL, o vínculo basta, e o 409 traz tudo o que caiu | ✅ aceita |
+| 089 | O 400 da forma é um `ProblemDetail`: frase para gente, e os campos à parte | ✅ aceita |
 
 **Oitenta e cinco escritas, duas sem objeto — estas com registro próprio desde
 25/08/2026 —, nenhuma a escrever.**

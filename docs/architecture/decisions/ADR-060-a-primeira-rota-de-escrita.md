@@ -1,6 +1,6 @@
 # ADR-060 — A primeira rota de escrita, e o que o agregado exige para a loja nascer
 
-- **Status:** aceita
+- **Status:** aceita · **emendada em 13/12/2026**: o 400 da forma sai do tratador do serviço (T-1, ADR-089)
 - **Data:** 10/10/2026
 - **Rodada:** E-1
 - **Relacionada:** M7, M9/M10, **M12**, **M15**, **M17** (`estabelecimento.md`), ADR-011
@@ -261,3 +261,11 @@ a decisão é de roteamento e não de recurso.
 **O dia em que uma pessoa física precisar ser impedida de criar lojas sem limite.** Hoje
 não há limite, não há unicidade de documento e não há quem reclame — quando houver, é
 decisão de produto, com o número vindo de alguém que opera.
+
+## Emenda de 13/12/2026, T-1 — o 400 da forma sai do tratador do serviço
+
+As Consequências acima dizem que o 400 da forma *"sai do mecanismo padrão do Spring"*. Desde a T-1 ele
+sai do `TratadorDeErros` do `merchant`, como as outras recusas: um `ProblemDetail` com o
+`detail` *"confira os campos e tente de novo"* e os campos recusados na propriedade
+`campos`, sem o valor recebido (ADR-089). O `/signup`, que as Consequências citam, faz igual. O corpo fica
+como está.
