@@ -158,8 +158,8 @@ if [ "$SO_INFRA" -eq 0 ]; then
     exit 1
   fi
 
-  # O merchant, e não o identity: a documentação aberta por flag (ADR-050)
-  # existe no merchant e no catalog. Fechada, a resposta é 401, não 404.
+  # O merchant: a documentação aberta por flag (ADR-050) existe no identity
+  # (desde a I-1), no merchant e no catalog. Fechada, a resposta é 401, não 404.
   codigo="$(curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:8082/swagger-ui.html || true)"
   echo "merchant /swagger-ui.html: $codigo"
   if [ "$codigo" = "401" ]; then

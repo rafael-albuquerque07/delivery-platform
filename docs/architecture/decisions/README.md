@@ -51,7 +51,7 @@
 | 047 | Onde o token do painel mora no navegador | ✅ aceita |
 | 048 | O primeiro consumidor de evento: topologia, idempotência e falha | ✅ aceita · **emenda a 011, 026 e 043** · **emendada** (10/10/2026: o critério não exclui todos os outros consumidores; gatilhos rearmados) |
 | 049 | O carimbo com a loja fechada | ✅ aceita · **emenda a 046** · **emendada** (06/10/2026: o que a marcação faz com o 409) |
-| 050 | A documentação viva, e só no seu computador | ✅ aceita |
+| 050 | A documentação viva, e só no seu computador | ✅ aceita · **emendada** (13/12/2026: o `identity` abre a documentação — I-1) |
 | 051 | A imagem carrega o jar, não o compilador | ✅ aceita |
 | 052 | A versão no documento, e o 409 que ela cria | ✅ aceita |
 | 053 | O contrato declara o que a rota recusa, e um teste prova | ✅ aceita · **emenda a 039** · **emendada** (10/11/2026: um motivo desta classe responde 409) |
@@ -89,7 +89,7 @@
 | 086 | O marco 3 em fatias | ✅ aceita · **emendada** (18/11/2026: a fatia 1 são duas consultas — ADR-087) · **emendada** (22/11/2026: a fatia 2 decidida — ADR-088) · **emendada** (23/11/2026: a fatia 3 decidida) · **emendada** (12/12/2026: a impressão entra no marco 3) |
 | 087 | A operação da loja e as condições do pedido, em duas consultas | ✅ aceita |
 | 088 | A cotação do catálogo: a loja na URL, o vínculo basta, e o 409 traz tudo o que caiu | ✅ aceita |
-| 089 | O 400 da forma é um `ProblemDetail`: frase para gente, e os campos à parte | ✅ aceita |
+| 089 | O 400 da forma é um `ProblemDetail`: frase para gente, e os campos à parte | ✅ aceita · **emendada** (13/12/2026: o `identity` declara as recusas — I-1) |
 
 **Oitenta e cinco escritas, duas sem objeto — estas com registro próprio desde
 25/08/2026 —, nenhuma a escrever.**

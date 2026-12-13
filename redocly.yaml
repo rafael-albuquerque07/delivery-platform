@@ -10,7 +10,7 @@ rules:
   # descreve rotas, não um host. Sem `servers`, de propósito.
   no-empty-servers: off
 
-  # O identity é anterior à ADR-053 e não declara as recusas das quatro rotas
-  # públicas — e o JWKS não tem recusa nenhuma a declarar. Fica como aviso, e a
-  # dívida está no `docs/dividas.md`, em "Dívidas sem gatilho escrito".
+  # O JWKS do identity não recusa nada — é público, e só responde 200 —, e não tem
+  # 4xx a declarar. As outras três rotas do identity declaram as recusas delas desde
+  # a I-1 (ADR-053). Fica como aviso por causa do JWKS.
   operation-4xx-response: warn

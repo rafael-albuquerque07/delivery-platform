@@ -158,6 +158,7 @@ computador (ADR-050):
 
 | Serviço | Página |
 |---|---|
+| identity-service | `http://127.0.0.1:8081/swagger-ui.html` |
 | merchant-service | `http://127.0.0.1:8082/swagger-ui.html` |
 | catalog-service | `http://127.0.0.1:8083/swagger-ui.html` |
 

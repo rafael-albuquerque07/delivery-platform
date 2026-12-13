@@ -1,6 +1,6 @@
 # ADR-050 — A documentação viva, e só no seu computador
 
-- **Estado:** aceita
+- **Estado:** aceita · **emendada em 13/12/2026**: o `identity` abre a documentação (I-1)
 - **Data:** 30/09/2026
 - **Relacionadas:** ADR-039 (o contrato é a especificação), ADR-044 (a cadeia de filtros), ADR-012 (o gateway roteia por recurso)
 - **Invariantes:** nenhuma nova
@@ -156,3 +156,12 @@ em `127.0.0.1`.
   com um detalhe que custa dez minutos toda vez: o `ContratoOpenApiIT` remove o
   bloco `servers` de propósito, então nenhum visualizador sabe para onde mandar
   a requisição.
+
+## Emenda de 13/12/2026, I-1 — o `identity` abre a documentação
+
+O §1 deixou o `identity` de fora, *"e o motivo é método, não escopo"*: a cadeia de filtros dele era
+diferente, e ninguém a tinha aberto. A I-1 abriu o `SecurityConfig` do `identity` para trocar um
+comentário que a ADR-089 tinha tornado falso, e, como o §1 manda, a propriedade veio na mesma
+passada: `delivery.docs.abertas`, `false` por padrão, com o par de testes do `merchant` — aberta
+responde 200 com `openapi`, fechada responde 401. A página do `identity` fica na 8081, publicada em
+`127.0.0.1` no compose. O gateway continua sem rota para a documentação.

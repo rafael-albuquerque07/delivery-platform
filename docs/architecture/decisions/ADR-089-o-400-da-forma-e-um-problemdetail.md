@@ -1,6 +1,6 @@
 # ADR-089 — O 400 da forma é um `ProblemDetail`: frase para gente, e os campos à parte
 
-- **Status:** aceita
+- **Status:** aceita · **emendada em 13/12/2026**: o `identity` declara as recusas (I-1)
 - **Data:** 13/12/2026
 - **Rodada:** T-1
 - **Relacionada:** ADR-053 (o contrato declara o código que a rota recusa, não o corpo), ADR-055
@@ -77,3 +77,24 @@ tratamento padrão do Boot"* —, e a tela, sem `detail`, mostrava a mensagem de
 ## Gatilho escrito
 
 **Nenhum.** A decisão vale desde já e não espera condição do mundo.
+
+## Emenda de 13/12/2026, I-1 — o `identity` declara as recusas
+
+O item 5 da Decisão diz que *"O `identity` não declara as recusas das rotas dele"*. Desde a I-1,
+as três rotas do `identity` que recusam declaram as recusas no contrato — o código de verificação
+e o cadastro, 400; o login, 400 e 401 —, e o `ContratoDeErrosIT` dele prova as duas direções, como
+o do `catalog` e o do `merchant` (ADR-053). O JWKS não recusa nada, e não declara nada. O corpo
+fica como está.
+
+**A chave vem junto.** A ADR-053 §1 desliga a resposta genérica do springdoc —
+`springdoc.override-with-generic-response: false` — *"nos dois serviços, com o motivo no YAML"*, e
+a declaração na rota depende dela: ligada, um `@ResponseStatus` posto num tratador penduraria a
+resposta em todas as operações. O `identity` passa a ter a chave, com o mesmo motivo no YAML.
+
+**A linha 29 do razão não dispara.** Ela espera, pela ADR-053:151, *"O primeiro serviço **sem** rota
+autenticada, ou com um esquema de erro diferente — o `conversation`, que recebe webhook com
+assinatura no corpo e não token"*. O `identity` já era um serviço sem rota autenticada quando a
+ADR-053 foi escrita — o `CadastroController` é de 14/09/2026, e ela de 06/10/2026 —, e a I-1 mostra
+que a pergunta dele é a mesma dos outros dois: as recusas são códigos de status, declaradas na rota
+e provadas pelo teste. O que a ADR-053 não responde — a recusa de um webhook com assinatura no
+corpo — continua esperando o `conversation`.

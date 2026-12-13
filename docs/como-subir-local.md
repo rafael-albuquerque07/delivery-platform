@@ -101,8 +101,8 @@ dentro dele.
 | Swagger | `http://127.0.0.1:8082/swagger-ui.html` → `302` → `/swagger-ui/index.html` → `200` |
 | Contrato | `http://127.0.0.1:8082/v3/api-docs` |
 
-**A documentação só existe em dois serviços**, `merchant` (8082) e `catalog`
-(8083), e só com `DELIVERY_DOCS_ABERTAS=true` no `.env` — ADR-050. Fechada, a
+**A documentação só existe em três serviços**, `identity` (8081), `merchant` (8082)
+e `catalog` (8083), e só com `DELIVERY_DOCS_ABERTAS=true` no `.env` — ADR-050. Fechada, a
 resposta é `401`, não `404`. Nos outros serviços a cadeia de segurança não abre
 a rota.
 
@@ -279,13 +279,14 @@ Tudo por `http://127.0.0.1:8080`. Em 10/10/2026: `202`, `201`, `200`, `200` em
 login em lugar nenhum.**
 
 O Swagger em contêiner, medido na mesma data: `merchant` e `catalog` respondem
-`200` em `/swagger-ui.html` (com `-L`) e em `/v3/api-docs`; o `identity` responde
-`401`, porque não tem a flag da ADR-050.
+`200` em `/swagger-ui.html` (com `-L`) e em `/v3/api-docs`; o `identity` respondia
+`401`, porque não tinha a flag da ADR-050 — que ganhou na I-1 (ADR-050, emenda de
+13/12/2026); em contêiner, não foi medido de novo.
 
 | Serviço | Porta | Documentação (ADR-050) |
 | --- | --- | --- |
 | gateway | 8080 | — |
-| identity | 8081 | — |
+| identity | 8081 | `/swagger-ui.html` |
 | merchant | 8082 | `/swagger-ui.html` |
 | catalog | 8083 | `/swagger-ui.html` |
 | settlement | 8084 | — |
