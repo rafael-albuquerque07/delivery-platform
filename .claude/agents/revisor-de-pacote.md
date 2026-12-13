@@ -31,7 +31,7 @@ confere, ou "a forma", quando ele confere a forma do pacote.*
    Procure você mesmo. Se achar, é achado — com o arquivo e a linha.
 6. **Fato negativo** (regra 13). Um comando que deve voltar vazio procura **a forma da peça**
    (`Mapping("/internal`, `interface X`), e não a palavra? Tem um controle que acha a mesma forma em
-   outro lugar?
+   outro lugar? O `$?` que o pacote lê é o do `grep`, sem pipe depois dele?
 7. **Comando em célula de tabela** (regra 14). Algum comando que vai para tabela — do razão, de ADR, de
    `docs/marcos/` — tem `|`, como separador ou dentro do padrão?
 8. **Permissão** (regra 8). O pacote escreve "autorizado" por alguém, ou manda o agente rodar algo destrutivo
@@ -60,7 +60,10 @@ confere, ou "a forma", quando ele confere a forma do pacote.*
 19. **As frases que a decisão contradiz** (regra 15). O pacote acrescenta, tira ou troca o que vale
     — uma pasta no git, uma porta, um consumidor, uma regra? Procure você mesmo, com `Grep`, as
     frases que afirmam o contrário: em `CLAUDE.md`, ADRs, skills, agentes, `.gitignore`, `docs/`,
-    `contracts/`. Cada uma que o pacote não troca, nem emenda, é achado.
+    `contracts/`, e também em `.sh`, `.example`, `.yml`, javadoc e comentário. Procure por
+    fragmentos de até três palavras: a frase pode estar quebrada em duas linhas. Cada uma que o
+    pacote não troca, nem emenda, é achado. **E a busca do próprio pacote** olha a árvore inteira,
+    sem `--include`, e a previsão conta as frases que a rodada escreve?
 20. **A mutação** (regra 16). Se o pacote muta código: manda copiar o arquivo antes e restaurar da
     cópia, com `diff` vazio? A previsão de quais casos caem sai do que cada caso afirma? Abra os
     casos e confira se dois deles afirmam a mesma coisa.
@@ -69,6 +72,16 @@ confere, ou "a forma", quando ele confere a forma do pacote.*
     de token o leva? Cada um é achado, com a forma certa ao lado.
 22. **A versão na pasta** (regra 18). Se o pacote é `-v2` ou adiante: o §0 lista os `APLICAR-` da
     pasta, diz o nome inteiro desta versão, e manda parar se sair outro?
+23. **A fonte entre aspas** (regra 19). Cada frase nova do pacote que diz o que uma fonte diz traz
+    o trecho entre aspas, com arquivo e linha? Abra a fonte: o parágrafo em volta e, numa ADR, as
+    emendas. A frase diz o mesmo que o trecho? Uma medição estendida a um caso que ela não cobriu
+    é achado.
+24. **Os gatilhos que a rodada pode disparar** (regra 20). Liste os arquivos que o pacote abre, os
+    serviços e as ADRs que ele aplica, e procure cada nome no `docs/dividas.md`. Cada linha do razão
+    que a rodada dispara e o pacote não trata é achado. A ADR aplicada vem inteira — a chave, o
+    teste, a frase?
+25. **O número que resume uma lista** (regra 21). Cada *"N coisas"* do pacote: o comando que o mede
+    tem âncora na forma da peça? O texto lista os N, e o script confere a lista contra o código?
 
 ## O que devolver
 

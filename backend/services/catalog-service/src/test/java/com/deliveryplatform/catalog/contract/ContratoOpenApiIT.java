@@ -29,8 +29,8 @@ import static org.assertj.core.api.Assertions.assertThat;
  *
  * <p>Cópia do {@code ContratoOpenApiIT} do {@code merchant} — a ADR-001 proíbe
  * compartilhá-lo —, com o token vindo do {@link IdentityDeMentira}. O
- * {@code /v3/api-docs} deste serviço também exige token: aqui, como lá, não
- * existe rota pública.
+ * {@code /v3/api-docs} deste serviço também exige token, como lá: a propriedade
+ * da documentação nasce fechada (ADR-050).
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 class ContratoOpenApiIT extends Infraestrutura {
@@ -79,9 +79,8 @@ class ContratoOpenApiIT extends Infraestrutura {
     }
 
     /**
-     * <b>O {@code /v3/api-docs} deste serviço exige token como qualquer outra
-     * rota</b>, e não por configuração especial: é que aqui não existe rota
-     * pública. A ADR-039 §4 já queria isso — o contrato é publicado pelo
+     * <b>O {@code /v3/api-docs} deste serviço exige token</b>: a propriedade da
+     * documentação nasce fechada (ADR-050), e só ela o abre. A ADR-039 §4 já queria isso — o contrato é publicado pelo
      * repositório, não por um endpoint aberto que descreve a superfície inteira
      * para quem passar.
      */

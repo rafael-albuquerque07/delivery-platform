@@ -26,16 +26,18 @@ import java.util.List;
  * de propósito as duas linhas que a do {@code identity} pagou caro para
  * descobrir e que a do {@code merchant} já repetiu.
  *
- * <p><b>Este serviço não tem rota pública nenhuma.</b> Tudo exige vínculo, e
- * {@code /actuator/health} é a única exceção — probe de contêiner não carrega
- * credencial. O cardápio <i>público</i>, que um dia será aberto, é do marco 7 e
- * vai precisar de uma decisão própria; até lá não existe rota sem token aqui.
+ * <p><b>Este serviço não tem rota pública nenhuma.</b> Tudo exige vínculo, com duas
+ * exceções: o {@code /actuator/health} — probe de contêiner não carrega credencial — e
+ * a documentação, quando a propriedade a abre (ADR-050). O cardápio <i>público</i>,
+ * que um dia será aberto, é do marco 7 e vai precisar de uma decisão própria; até
+ * lá, fora essas duas, não existe rota sem token aqui.
  *
  * <p><b>A linha do dispatch de erro é a que ninguém escreve e todo mundo
  * precisa.</b> Sem ela, todo erro que vai ao {@code /error} — o que o Spring
  * recusa por conta própria, como o 415, e a exceção sem tratador — é refiltrado e
  * vira 401, e a resposta chegaria ao cliente como "não autenticado" (medido no
- * {@code identity}, na M3 da I-1). O 403 da autorização não passa por ali: sai do
+ * {@code identity}, sem token, na M3 da I-1; com token, não foi medido). O 403 da
+ * autorização não passa por ali: sai do
  * {@code TratadorDeErros}, dentro da requisição.
  *
  * <p><b>Nenhuma linha para {@code /internal/**}</b>, e não por esquecimento:

@@ -72,10 +72,10 @@
 | 069 | O convite chega pela mão de quem convida, e o token se lê uma vez | ✅ aceita |
 | 070 | A tela do convite, e o segredo que já está no navegador de quem o recebeu | ✅ aceita · **emendada** (19/10/2026: uma ação, e ela é aceitar — ADR-076) |
 | 071 | A lista tem um dono, e a cópia não é lista | ✅ aceita · **emendada** (16/10/2026: o terceiro item do gatilho não era gatilho; 16/10/2026 (2): os dois itens restantes são regra, e saem do razão) |
-| 072 | A seção que o comando colhe, e o item que não era gatilho | ✅ aceita · **emendada** (16/10/2026: "condição nossa" tem duas espécies) · **emendada** (22/11/2026: as contas têm um script) · **emendada** (22/11/2026: a pasta das rodadas fica fora das contas) |
+| 072 | A seção que o comando colhe, e o item que não era gatilho | ✅ aceita · **emendada** (16/10/2026: "condição nossa" tem duas espécies) · **emendada** (22/11/2026: as contas têm um script) · **emendada** (22/11/2026: a pasta das rodadas fica fora das contas) · **emendada** (13/12/2026: o teste de uma linha pergunta se a condição chega sozinha) |
 | 073 | O horário ganha rota, sob uma permissão que não existia | ✅ aceita · **emendada** (17/10/2026: a irmã de leitura) |
 | 074 | A tela do horário, e a tela que não valida o que o domínio decide | ✅ aceita · **emendada** (19/10/2026: marcar o que acabou não espera a varredura) |
-| 075 | O pedido nasce no canal, e o 7a vem antes do marco 3 | ✅ aceita · **emendada** (17/11/2026: a primeira porta passa a ser o painel — ADR-083) |
+| 075 | O pedido nasce no canal, e o 7a vem antes do marco 3 | ✅ aceita · **emendada** (17/11/2026: a primeira porta passa a ser o painel — ADR-083) · **emendada** (13/12/2026: as três perguntas ganham gatilho — S-11) |
 | 076 | O convite aceita antes de entrar | ✅ aceita |
 | 077 | O grupo de opções e a opção ganham rota, dentro do produto | ✅ aceita · **emendada** (08/11/2026: o caminho de volta tem rota — ADR-078) |
 | 078 | O produto sai do cardápio, sob a permissão que já existia | ✅ aceita · **emendada** (10/11/2026: o rascunho responde 409, e a atribuição estava errada) |
@@ -84,7 +84,7 @@
 | 081 | A última escrita do merchant, e a lista que o semeador sustentava | ✅ aceita |
 | 082 | A segunda tela da CONFIGURAR_LOJA, e o zero que não é ausência | ✅ aceita |
 | 083 | A primeira porta do pedido é o painel, e o canal vem logo depois | ✅ aceita |
-| 084 | O método vira skill obrigatória do repositório | ✅ aceita · **emendada** (17/11/2026: o critério aponta para o teste) · **emendada** (18/11/2026: o revisor de pacote) · **emendada** (18/11/2026: o subagente é do repositório) · **emendada** (22/11/2026: o revisor de diff) · **emendada** (22/11/2026: o pacote aplicado fica no repositório) · **emendada** (23/11/2026: a busca no Git Bash e fora das rodadas, e a versão no §0) · **emendada** (23/11/2026: a guarda do Bash) · **emendada** (25/11/2026: o auditor de marco) |
+| 084 | O método vira skill obrigatória do repositório | ✅ aceita · **emendada** (17/11/2026: o critério aponta para o teste) · **emendada** (18/11/2026: o revisor de pacote) · **emendada** (18/11/2026: o subagente é do repositório) · **emendada** (22/11/2026: o revisor de diff) · **emendada** (22/11/2026: o pacote aplicado fica no repositório) · **emendada** (23/11/2026: a busca no Git Bash e fora das rodadas, e a versão no §0) · **emendada** (23/11/2026: a guarda do Bash) · **emendada** (25/11/2026: o auditor de marco) · **emendada** (13/12/2026: a fonte entre aspas e a busca no repositório inteiro) |
 | 085 | As ideias de plataforma esperam pelo gatilho | ✅ aceita |
 | 086 | O marco 3 em fatias | ✅ aceita · **emendada** (18/11/2026: a fatia 1 são duas consultas — ADR-087) · **emendada** (22/11/2026: a fatia 2 decidida — ADR-088) · **emendada** (23/11/2026: a fatia 3 decidida) · **emendada** (12/12/2026: a impressão entra no marco 3) |
 | 087 | A operação da loja e as condições do pedido, em duas consultas | ✅ aceita |
@@ -135,10 +135,11 @@ decoração, não registro de decisão.
 `grep -rn "Gatilho escrito"`.** Isso faz deste título **uma entrada de instrumento**: **cada
 item escrito debaixo dele vira uma linha do razão.**
 
-**Então cada item é uma condição que o mundo cumpre** — uma rota que nasce, um serviço que
-ganha código, um volume que chega, uma pessoa que pergunta. **Duas coisas não entram ali:**
+**Então cada item é uma condição que chega sozinha** — porque o mundo a traz, ou o caminho do
+produto: uma rota que nasce, um serviço que ganha código, um volume que chega, uma pessoa que
+pergunta. **Duas coisas não entram ali:**
 
-- **condição que depende de nós decidirmos.** São **duas espécies**, e só se separaram depois
+- **condição que só chega se nós a decidirmos por causa da dívida.** São **duas espécies**, e só se separaram depois
   do censo da R-4, que pôs as duas na mesma categoria porque apareceram juntas na mesma ADR:
   - **pergunta não feita** — *"o dia em que existir comando que enumere X"*, *"quando
     decidirmos onde mora Y"*. A entrega é **a pergunta**, no mesmo pacote (50º defeito), e
@@ -151,8 +152,13 @@ ganha código, um volume que chega, uma pessoa que pergunta. **Duas coisas não 
   é instrução, e o razão não é o lugar;
 - **prosa** — ressalva, argumento, frase de efeito. **Vai no corpo.**
 
-**O teste de uma linha:** *alguém que não seja nós pode fazer isso acontecer?* Se não, não é
-gatilho.
+**O teste de uma linha:** *isto acontece mesmo que ninguém se lembre desta dívida?* — porque o
+mundo o traz, ou porque o caminho do produto o traz. Se só acontece quando alguém decidir fazê-lo
+por causa dela, não é gatilho. *"O `order` ganhar código"* e *"a primeira rodada que desenhar a
+fatia 4"* passam: o marco 3 os traz de qualquer jeito. *"O dia em que existir comando que enumere
+regra duplicada"* não passa: o comando só existe se alguém o escrever por causa da dívida. *Até a
+S-11 o teste perguntava se alguém que não seja nós pode fazer isso acontecer, e o próprio exemplo
+da ADR-072 §1 não passava nele (ADR-072, emenda de 13/12/2026).*
 
 **E item colhido não se apaga**, porque o corpo da ADR não se reescreve: a retirada é por
 **emenda datada**, e o razão **estorna** a linha — ela fica, dizendo que não era gatilho e

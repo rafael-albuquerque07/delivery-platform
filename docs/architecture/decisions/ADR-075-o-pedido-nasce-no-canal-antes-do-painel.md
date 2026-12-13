@@ -1,6 +1,6 @@
 # ADR-075 — O pedido nasce no canal antes do painel
 
-- **Status:** aceita · **emendada em 17/11/2026**: a primeira porta passa a ser o painel (ADR-083)
+- **Status:** aceita · **emendada em 17/11/2026**: a primeira porta passa a ser o painel (ADR-083) · **emendada em 13/12/2026**: as três perguntas ganham gatilho (S-11)
 - **Data:** 18/10/2026
 - **Rodada:** P-1
 - **Relacionada:** PRD §3.1, §5, §10, §10.1 e §11; H4.1, H4.2, H8.1, H8.2 e H8.3; ADR-006 (o
@@ -131,3 +131,15 @@ por onde um pedido nasce. O corpo fica como está: ele registra a decisão que v
 **A §1 continua valendo como o recorte do 7a.** O que muda é quando ele é construído, não o que
 ele contém. **As três perguntas acima continuam abertas** — o recorte, o provedor e o número, e o
 custo do canal no 7a.
+
+## Emenda de 13/12/2026, S-11 — as três perguntas ganham gatilho
+
+A seção de gatilhos acima diz que as três perguntas não são gatilhos, porque *"a condição das três
+é decisão nossa"* (:119), pelo teste que o `README.md` das decisões tinha. Desde a S-11 o teste
+pergunta *"isto acontece mesmo que ninguém se lembre desta dívida?"* (ADR-072, emenda desta data),
+e a condição das três — *"elas se respondem na rodada que escrever o 7a"* (:121 e :122) — passa: o 7a
+vem logo depois do marco 3 (emenda de 17/11/2026, acima). É a mesma forma da linha 139 do razão.
+
+**Gatilho escrito:** a primeira rodada que desenhar o 7a. Aí as três perguntas da seção *"Perguntas
+que esta decisão não responde"* — o recorte da §1, o provedor e o número, e o custo do canal — se
+respondem numa ADR, antes do primeiro código do 7a, ou se recusam por escrito.

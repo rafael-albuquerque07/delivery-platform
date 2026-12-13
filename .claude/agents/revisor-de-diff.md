@@ -52,8 +52,9 @@ ele muda, e você confere contra a versão de hoje.
     produção bate com uma das mutações que o pacote descreve — checagem apagada, condição
     invertida, exceção trocada?
 12. **As frases que a mudança deixa falsas** (`escrever-rodada.md`, regra 15). Procure você mesmo,
-    com `Grep`, em `docs/`, `contracts/`, `CLAUDE.md` e `.claude/`, o que o código novo contradiz:
-    "não existe rota", "não tem produtor", a contagem de rotas, o nome antigo.
+    com `Grep`, no repositório inteiro — `.sh`, `.example`, `.yml`, javadoc e comentário também —
+    e por fragmentos de até três palavras, porque a frase pode estar quebrada em duas linhas, o que
+    o código novo contradiz: "não existe rota", "não tem produtor", a contagem de rotas, o nome antigo.
 13. **O texto novo** (o aviso ao fim das regras do `SKILL.md` da `metodo-delivery-platform`). Algum
     texto novo em `docs/` ou em javadoc usa as formas que a segunda passada do `docs/dividas.md`
     procura, ou cita na prosa o título da seção de gatilhos?

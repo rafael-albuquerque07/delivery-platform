@@ -16,7 +16,15 @@ O Rafael extrai uma pasta na raiz do repositório e pede para aplicar o `.md` de
 4. **Meça antes de mudar.** Todas as medições do pacote primeiro, com o comando e a saída inteira.
    Comando que pode voltar vazio leva o controle ao lado.
 5. **Onde o pacote diz "pare" ou "o Rafael decide", pergunte** com o que mediu e as opções do
-   pacote.
+   pacote. **Achado cujo conserto cabe inteiro na pergunta** — o texto novo, com o arquivo e a linha
+   de cada afirmação dele (regra 19 do `escrever-rodada.md`) — pode ser consertado no lugar, se o
+   Rafael disser sim, **em documento ou em código**: com o sim, a troca vai por um
+   `maos-<rodada>.js` na pasta da rodada, que casa cada trecho uma vez só, e o relatório a registra,
+   com a previsão de teste que ela mudar. **O que não cabe na pergunta pede versão nova:** um passo
+   que não existia, um teste novo, uma decisão que muda o desenho. A R-20, a R-21, a T-1 e a I-1
+   foram consertadas assim, cada uma com o seu `maos-` em `docs/rodadas/` — a T-1 trocou a frase do
+   400 no código e nos testes, e a I-1, quatro frases em três arquivos, dois
+   javadocs e o argumento de um script.
 6. **Mude só o que o pacote pede.** Defeito achado no caminho vai para o relatório, não vira
    conserto.
 7. **Texto literal se copia do arquivo atual.** Antes de trocar uma linha, cole a linha como está

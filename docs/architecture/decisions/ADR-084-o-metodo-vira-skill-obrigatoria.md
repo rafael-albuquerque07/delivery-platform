@@ -1,6 +1,6 @@
 # ADR-084 — O método vira skill obrigatória do repositório
 
-- **Status:** aceita · **emendada em 17/11/2026**: o critério aponta para o teste (S-3) · **emendada em 18/11/2026**: o revisor de pacote (S-4) · **emendada em 18/11/2026**: o subagente é do repositório (S-5) · **emendada em 22/11/2026**: o revisor de diff (S-6) · **emendada em 22/11/2026**: o pacote aplicado fica no repositório (S-7) · **emendada em 23/11/2026**: a busca no Git Bash e fora das rodadas, e a versão no §0 (S-8) · **emendada em 23/11/2026**: a guarda do Bash (S-9) · **emendada em 25/11/2026**: o auditor de marco (S-10)
+- **Status:** aceita · **emendada em 17/11/2026**: o critério aponta para o teste (S-3) · **emendada em 18/11/2026**: o revisor de pacote (S-4) · **emendada em 18/11/2026**: o subagente é do repositório (S-5) · **emendada em 22/11/2026**: o revisor de diff (S-6) · **emendada em 22/11/2026**: o pacote aplicado fica no repositório (S-7) · **emendada em 23/11/2026**: a busca no Git Bash e fora das rodadas, e a versão no §0 (S-8) · **emendada em 23/11/2026**: a guarda do Bash (S-9) · **emendada em 25/11/2026**: o auditor de marco (S-10) · **emendada em 13/12/2026**: a fonte entre aspas e a busca no repositório inteiro (S-11)
 - **Data:** 17/11/2026
 - **Rodada:** S-1
 - **Relacionada:** ADR-072 (a seção que o comando colhe, e a segunda passada do `docs/dividas.md`),
@@ -139,3 +139,13 @@ de o Rafael declarar um marco fechado (o item 6 do `fechar-marco.md`), e a diver
 tabela afirma mais do que o repositório impede declarar. Ele é independente do texto de quem
 escreve, não do modelo: a passagem humana continua sendo a única prova da tela. O corpo fica como
 está.
+
+## Emenda de 13/12/2026, S-11 — a fonte entre aspas e a busca no repositório inteiro
+
+Nas cinco rodadas seguidas da R-19 à I-1, as versões paradas e os consertos no lugar caíram quase
+todos em dois motivos, registrados no `RELATORIO.md` de cada uma: frase escrita sem a fonte aberta,
+e busca de frase antiga que não cobria o repositório. O `escrever-rodada.md` ganha as regras 19 (a
+fonte entre aspas), 20 (os gatilhos que a rodada pode disparar) e 21 (o número que resume uma lista),
+e a 13 e a 15 crescem; o `revisor-de-pacote` ganha um item por regra nova, e o script da rodada
+confere que toda regra tem item; o `revisor-de-diff` busca no repositório inteiro; e o
+`aplicar-rodada.md` escreve o conserto no lugar, que quatro rodadas já faziam. O corpo fica como está.

@@ -229,7 +229,7 @@ class EquipeControllerIT extends Infraestrutura {
                 .expectStatus().isForbidden();
     }
 
-    // ── o actuator, que é a única exceção ───────────────────────────────────
+    // ── o actuator, uma das exceções sem token ──────────────────────────────
 
     @Test
     void o_health_responde_sem_token() {

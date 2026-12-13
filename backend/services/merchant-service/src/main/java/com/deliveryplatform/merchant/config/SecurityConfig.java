@@ -26,11 +26,13 @@ import java.util.List;
  * A cadeia de filtros do {@code merchant} — a segunda do projeto, e ela repete
  * de propósito duas linhas que a do {@code identity} pagou caro para descobrir.
  *
- * <p><b>Este serviço não tem rota pública nenhuma</b>, e a diferença para o
- * {@code identity} é a razão de ser dos dois: lá havia o nó de precisar emitir o
- * primeiro token sem ter token; aqui não há nó nenhum. Tudo exige vínculo, e
- * {@code /actuator/health} é a única exceção — probe de contêiner não carrega
- * credencial.
+ * <p><b>Este serviço tem uma rota pública só, a leitura do convite</b> —
+ * {@code GET /api/v1/convites/*}, de quem ainda não tem sessão (ADR-069 §2) —, e a
+ * diferença para o {@code identity} é a razão de ser dos dois: lá havia o nó de
+ * precisar emitir o primeiro token sem ter token; aqui não há nó nenhum. O resto
+ * exige token, com duas exceções a mais: o {@code /actuator/health} — probe de
+ * contêiner não carrega credencial — e a documentação, quando a propriedade a abre
+ * (ADR-050).
  *
  * <p><b>A linha do dispatch de erro é a que ninguém escreve e todo mundo
  * precisa.</b> A cadeia cobre request, async e error: sem ela, todo erro é

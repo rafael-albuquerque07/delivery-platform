@@ -1,6 +1,6 @@
 # ADR-072 — A seção que o comando colhe, e o item que não era gatilho
 
-- **Status:** aceita · **emendada em 16/10/2026**: "condição nossa" tem duas espécies, e uma delas não é dívida · **emendada em 22/11/2026**: as contas têm um script (S-6) · **emendada em 22/11/2026**: a pasta das rodadas fica fora das contas (S-7)
+- **Status:** aceita · **emendada em 16/10/2026**: "condição nossa" tem duas espécies, e uma delas não é dívida · **emendada em 22/11/2026**: as contas têm um script (S-6) · **emendada em 22/11/2026**: a pasta das rodadas fica fora das contas (S-7) · **emendada em 13/12/2026**: o teste de uma linha pergunta se a condição chega sozinha (S-11)
 - **Data:** 16/10/2026
 - **Rodada:** R-4
 - **Relacionada:** ADR-071 (a lista tem um dono), `docs/dividas.md` e o recorte estreito dele,
@@ -168,3 +168,42 @@ os comandos do razão, as fórmulas dos gatilhos e as formas da segunda passada.
 cabeçalho do `docs/dividas.md` ganham `--exclude-dir=rodadas`, e o `scripts/razao.mjs` o mesmo
 corte, pelo motivo que o `--exclude=dividas.md` já tinha: instrumento que conta a própria
 descrição não está medindo. O corpo fica como está.
+
+## Emenda de 13/12/2026, S-11 — o teste de uma linha pergunta se a condição chega sozinha
+
+A §1 dá como teste *"alguém que não seja nós pode fazer isso acontecer?"*, e dá como exemplo que
+vale *"o `order` ganhar código"* — que só nós fazemos. O exemplo não passa no teste da mesma
+seção. As linhas 33, 118, 120, 129, 133, 135 e 138 a 142 do razão usam a forma *"a primeira rodada
+que…"*, que também não passa. Na R-19, o Rafael manteve o gatilho dela, a linha
+139, na forma das linhas 135 e 138 (`docs/rodadas/R-19/RELATORIO.md`, *"Fora do que esta rodada
+faz"*), e as linhas 140 a 142 a repetiram depois. **Decisão do Rafael, em 13/12/2026, na aplicação da S-11: cede o teste.**
+
+**O teste passa a perguntar o que a §1 queria separar:** *isto acontece mesmo que ninguém se lembre
+desta dívida?* A rodada que desenha a fatia 4 acontece porque o marco 3 a pede, e não por causa da
+linha 141; o comando que enumera regra duplicada só existe se alguém o escrever por causa da linha
+96. **Nenhuma linha do razão muda de lado:** a 94 e a 95 são instruções de permanência, pela emenda
+de 16/10/2026 (2) à ADR-071; a 96 continua sem passar; as onze que usam a forma passam. A redação
+mora no `README.md` das decisões (§2).
+
+**As seções que dizem *"nenhum"* foram relidas** — as dezesseis menções que a linha *"menção que
+nega um gatilho"* do razão subtrai. Quatro se apoiavam no teste antigo: a desta ADR, a da 071, a da
+075 e a da 083, todas abaixo. As outras não têm condição nenhuma — a decisão vale desde já, ou o gatilho
+anterior foi cumprido —, ou têm instrução de permanência (ADR-027:212), e o teste novo não as muda.
+
+**As frases que diziam o teste antigo, e o que acontece com cada uma.** O `README.md` das decisões é
+o dono da redação, e muda no lugar: o teste, *"condição que o mundo cumpre"* e *"condição que
+depende de nós decidirmos"*. Nas ADRs, o corpo fica, e cada frase fica com o motivo:
+
+| Onde | A frase | Por que fica |
+| --- | --- | --- |
+| ADR-072:43, :148 e a tabela da §1 (:49 e :50) | *"condição que o mundo cumpre"*, *"o mundo cumpre"*, *"nós decidimos"* | o que elas querem separar é o que o teste novo separa; esta emenda as lê assim |
+| ADR-072:76 e :77, :125 a :127 | o item que o rascunho desta ADR tinha, *"quem escreve ADR somos nós"* | o item é instrução de permanência — vale todo dia —, e fica fora do razão pelo outro teste, o da emenda de 16/10/2026 |
+| ADR-071:225 e :233 | *"Condição que depende de nós decidirmos é pergunta não feita"*; o censo da R-4 | o comando só existe se alguém o escrever por causa da dívida: não passa no teste novo; e o censo é história |
+| ADR-072:115 | o marcador explícito recusado, *"a condição seria uma decisão nossa"* | o marcador só existe se alguém o escrever por causa disso: não passa no teste novo |
+| ADR-011:358 | *"pagar é decisão nossa"* | pagar só acontece se alguém decidir: não passa no teste novo |
+| ADR-083:61 | *"A ordem de construção é decisão nossa"* | rever a ordem só acontece se alguém decidir: não passa |
+| `docs/operacao/metodo-das-rodadas.md`:77 | *"falta uma decisão nossa"* | outro sentido: quando quem aplica para, e não o que é gatilho |
+
+**A ADR-075:119 não fica:** a condição das três perguntas dela, *"na rodada que escrever o 7a"*,
+passa no teste novo, e ela ganha emenda nesta data, com a linha 143 do razão. O corpo fica como
+está.
