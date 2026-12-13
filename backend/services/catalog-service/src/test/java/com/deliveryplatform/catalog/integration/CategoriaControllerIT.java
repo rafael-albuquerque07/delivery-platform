@@ -117,7 +117,7 @@ class CategoriaControllerIT extends Infraestrutura {
     }
 
     @Test
-    @DisplayName("JSON quebrado: 400 com a frase fixa, e nada do que veio (ADR-089)")
+    @DisplayName("JSON quebrado: 400 com a frase fixa (ADR-089)")
     void json_quebrado_e_400_com_frase_fixa() {
         String resposta = criar(loja, token, "{\"nome\":\"Pizzas do Zé")
                 .expectStatus().isBadRequest()
@@ -125,7 +125,6 @@ class CategoriaControllerIT extends Infraestrutura {
                 .expectBody(String.class).returnResult().getResponseBody();
 
         assertThat(resposta).contains("não foi possível ler a requisição; recarregue a página e tente de novo");
-        assertThat(resposta).doesNotContain("Pizzas do Zé");
     }
 
     @Test

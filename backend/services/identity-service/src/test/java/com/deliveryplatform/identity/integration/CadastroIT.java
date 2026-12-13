@@ -22,6 +22,9 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
+import java.util.List;
+import java.util.Map;
+
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
@@ -207,6 +210,27 @@ class CadastroIT {
                 .as("a validação de formato é anterior ao caso de uso — um erro de "
                         + "digitação na senha não pode queimar uma das cinco tentativas")
                 .isZero();
+    }
+
+    /**
+     * O valor recusado não volta no corpo (ADR-089). O nome passa dos 120 caracteres que o
+     * {@code SignupRequest} aceita: é um limite, e não um campo ausente — e a frase é a mesma.
+     */
+    @Test
+    void o_valor_recusado_nao_volta_no_corpo() {
+        String nome = "Marli da Silva ".repeat(9);
+
+        Map<?, ?> resposta = cliente().post().uri("/api/v1/auth/signup")
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(new SignupRequest("11911110008", "123456", nome, "senha-da-marli"))
+                .exchange()
+                .expectStatus().isBadRequest()
+                .expectHeader().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON)
+                .expectBody(Map.class).returnResult().getResponseBody();
+
+        assertThat(resposta.get("detail")).isEqualTo("confira os campos e tente de novo");
+        assertThat(resposta.get("campos")).isEqualTo(List.of("nome"));
+        assertThat(resposta.toString()).doesNotContain("Marli da Silva");
     }
 
     @Test

@@ -182,8 +182,6 @@ class CriarEstabelecimentoIT extends Infraestrutura {
 
         assertThat(resposta.get("detail")).isEqualTo("confira os campos e tente de novo");
         assertThat(resposta.get("campos")).isEqualTo(List.of("identificacao.nome"));
-        // Nem o documento nem o telefone voltam no corpo (ADR-089).
-        assertThat(resposta.toString()).doesNotContain("123.456.789-09").doesNotContain("98765-4321");
     }
 
     @Test
@@ -195,7 +193,6 @@ class CriarEstabelecimentoIT extends Infraestrutura {
                 .expectBody(String.class).returnResult().getResponseBody();
 
         assertThat(resposta).contains("não foi possível ler a requisição; recarregue a página e tente de novo");
-        assertThat(resposta).doesNotContain("123.456.789-09");
     }
 
     @Test

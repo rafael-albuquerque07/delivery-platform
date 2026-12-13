@@ -34,9 +34,11 @@ import java.util.List;
  *
  * <p><b>A linha do dispatch de erro é a que ninguém escreve e todo mundo
  * precisa.</b> A cadeia cobre request, async e error: sem ela, todo erro é
- * reencaminhado para {@code /error}, refiltrado, e vira 401 — um 400 por JSON
- * malformado chegaria ao cliente como "não autenticado", e o defeito de quem
- * chama ficaria escondido atrás da política de segurança.
+ * reencaminhado para {@code /error}, refiltrado, e vira 401 — o 415 de um corpo
+ * que não é JSON chegaria ao cliente como "não autenticado", e o defeito de quem
+ * chama ficaria escondido atrás da política de segurança. O 400 por JSON malformado
+ * não passa mais por ali: sai do {@code TratadorDeErros}, dentro da requisição
+ * (ADR-089).
  */
 @Configuration
 @EnableConfigurationProperties({JwtProperties.class, DocsProperties.class})

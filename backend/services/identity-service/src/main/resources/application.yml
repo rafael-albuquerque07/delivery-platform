@@ -27,6 +27,9 @@ spring:
     locations: classpath:db/migration
 
 delivery:
+  # A documentação viva sem token, só no seu computador (ADR-050).
+  docs:
+    abertas: ${DELIVERY_DOCS_ABERTAS:false}
   # A fixture de desenvolvimento (ADR-059): o usuário que entra na loja da
   # fixture. Falsa por padrão; ligada, exige a senha, que vem só do ambiente.
   semeadura:
@@ -52,6 +55,11 @@ management:
 springdoc:
   swagger-ui:
     path: /swagger-ui.html
+  # Desligado de propósito (ADR-053 §1): ligado, toda resposta que um
+  # @RestControllerAdvice anuncia vira resposta de TODAS as operações — medido
+  # na G-E, no catalog. Cada rota declara as próprias recusas em @ApiResponses,
+  # e o ContratoDeErrosIT prova. No identity desde a I-1.
+  override-with-generic-response: false
 
 logging:
   level:

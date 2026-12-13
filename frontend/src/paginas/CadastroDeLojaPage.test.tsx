@@ -187,6 +187,7 @@ describe('CadastroDeLojaPage', () => {
   });
 
   it('A6 · o 400 sem detail mostra a mensagem do cliente', async () => {
+    // Desde a ADR-089 o merchant manda `detail` em todo 400; a tela não depende disso.
     servidor(() => Promise.reject(new ErroDaApi(400, undefined)));
 
     montar();

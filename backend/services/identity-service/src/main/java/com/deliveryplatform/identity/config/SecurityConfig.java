@@ -42,7 +42,7 @@ import com.nimbusds.jose.proc.SecurityContext;
  * token jamais foi emitido.
  */
 @Configuration
-@EnableConfigurationProperties(JwtProperties.class)
+@EnableConfigurationProperties({JwtProperties.class, DocsProperties.class})
 public class SecurityConfig {
 
     /**
@@ -107,28 +107,38 @@ public class SecurityConfig {
      */
     @Bean
     @ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)
-    public SecurityFilterChain filtros(HttpSecurity http) throws Exception {
+    public SecurityFilterChain filtros(HttpSecurity http, DocsProperties docs) throws Exception {
         return http
                 .csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .authorizeHttpRequests(rotas -> rotas
-                        // A cadeia cobre os dispatches request, async e error. Sem esta
-                        // linha, todo erro em rota pública é reencaminhado para /error,
-                        // refiltrado, e vira 401: um 400 por JSON malformado no login
-                        // chegaria ao cliente como credencial inválida -- e a ADR-037 §7,
-                        // que manda o login responder 401 para tudo, esconderia o disfarce.
-                        .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
-                        // exigir token para emitir token não fecha
-                        .requestMatchers(HttpMethod.POST, "/api/v1/auth/login").permitAll()
-                        // exigir token para criar a conta que emite o primeiro token não
-                        // fecha, pelo mesmo motivo do login (ADR-042 §1, §5)
-                        .requestMatchers(HttpMethod.POST, "/api/v1/auth/verification-code").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/v1/auth/signup").permitAll()
-                        // é a chave pública; protegê-la trava a partida do sistema inteiro
-                        .requestMatchers(HttpMethod.GET, "/.well-known/jwks.json").permitAll()
-                        // probe de contêiner não carrega credencial
-                        .requestMatchers("/actuator/health/**").permitAll()
-                        .anyRequest().authenticated())
+                .authorizeHttpRequests(rotas -> {
+                    // A cadeia cobre os dispatches request, async e error. Sem esta
+                    // linha, todo erro que o Spring manda ao /error é refiltrado e vira
+                    // 401: o 415 de um corpo que não é JSON, no login, chegaria ao cliente
+                    // como credencial inválida -- e a ADR-037 §7, que manda o login
+                    // responder 401 a toda credencial recusada, esconderia o disfarce. O
+                    // 400 da forma não passa mais por aqui: sai do TratadorDeErros, dentro
+                    // da requisição (ADR-089). Quem prova é o RotasPublicasIT, no 415.
+                    rotas.dispatcherTypeMatchers(DispatcherType.ERROR).permitAll();
+                    // exigir token para emitir token não fecha
+                    rotas.requestMatchers(HttpMethod.POST, "/api/v1/auth/login").permitAll();
+                    // exigir token para criar a conta que emite o primeiro token não
+                    // fecha, pelo mesmo motivo do login (ADR-042 §1, §5)
+                    rotas.requestMatchers(HttpMethod.POST, "/api/v1/auth/verification-code").permitAll();
+                    rotas.requestMatchers(HttpMethod.POST, "/api/v1/auth/signup").permitAll();
+                    // é a chave pública; protegê-la trava a partida do sistema inteiro
+                    rotas.requestMatchers(HttpMethod.GET, "/.well-known/jwks.json").permitAll();
+                    // probe de contêiner não carrega credencial
+                    rotas.requestMatchers("/actuator/health/**").permitAll();
+                    if (docs.abertas()) {
+                        // ADR-050: só no computador de quem desenvolve, e o
+                        // padrão da propriedade é false — esquecer fecha.
+                        rotas.requestMatchers(
+                                        "/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**")
+                                .permitAll();
+                    }
+                    rotas.anyRequest().authenticated();
+                })
                 .oauth2ResourceServer(oauth2 -> oauth2.jwt(Customizer.withDefaults()))
                 .build();
     }

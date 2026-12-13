@@ -3,6 +3,8 @@ package com.deliveryplatform.identity.integration;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.time.Instant;
+import java.util.List;
+import java.util.Map;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -177,21 +179,34 @@ class AutenticacaoIT {
         postarLogin("{\"telefone\":\"" + TELEFONE + "\"}", HttpStatus.BAD_REQUEST);
     }
 
+    /**
+     * A senha que falta é o campo recusado, e a lista é comparada inteira: o valor recebido não
+     * entra nela. O valor <b>recusado</b> que não volta está no {@code CadastroIT}, onde há um.
+     */
     @Test
     void o_400_da_forma_nomeia_os_campos_sem_o_valor() {
-        String corpo = postarLogin("{\"telefone\":\"" + TELEFONE + "\"}", HttpStatus.BAD_REQUEST);
+        Map<?, ?> resposta = postarLoginComProblema("{\"telefone\":\"" + TELEFONE + "\"}");
 
-        assertThat(corpo).contains("\"detail\":\"confira os campos e tente de novo\"");
-        assertThat(corpo).contains("\"campos\":[\"senha\"]");
-        // O telefone recebido não volta no corpo (ADR-089).
-        assertThat(corpo).doesNotContain(TELEFONE);
+        assertThat(resposta.get("detail")).isEqualTo("confira os campos e tente de novo");
+        assertThat(resposta.get("campos")).isEqualTo(List.of("senha"));
     }
 
     @Test
     void json_quebrado_e_400_com_frase_fixa() {
-        String corpo = postarLogin("{\"telefone\":\"" + TELEFONE, HttpStatus.BAD_REQUEST);
+        Map<?, ?> resposta = postarLoginComProblema("{\"telefone\":\"" + TELEFONE);
 
-        assertThat(corpo).contains("não foi possível ler a requisição; recarregue a página e tente de novo");
-        assertThat(corpo).doesNotContain(TELEFONE);
+        assertThat(resposta.get("detail"))
+                .isEqualTo("não foi possível ler a requisição; recarregue a página e tente de novo");
+    }
+
+    /** O 400 que sai do {@code TratadorDeErros}: {@code application/problem+json}, como nos outros dois serviços. */
+    private Map<?, ?> postarLoginComProblema(String corpo) {
+        return http.post().uri("/api/v1/auth/login")
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(corpo)
+                .exchange()
+                .expectStatus().isBadRequest()
+                .expectHeader().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON)
+                .expectBody(Map.class).returnResult().getResponseBody();
     }
 }

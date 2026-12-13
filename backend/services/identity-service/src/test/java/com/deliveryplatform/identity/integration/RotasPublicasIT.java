@@ -108,8 +108,11 @@ class RotasPublicasIT {
      * Até a rodada B, este teste esperava 404: o endpoint não existia, e o 404
      * é que provava o permitAll. Com o {@code AutenticacaoController} no ar, a
      * mesma requisição chega à validação de verdade e falha nela — o 400 é
-     * quem prova agora que o permitAll casou (401 fecharia a rota) e que o
-     * dispatch de erro não é refiltrado (senão viraria 401 de novo).
+     * quem prova agora que o permitAll casou (401 fecharia a rota).
+     *
+     * <p><b>Desde a ADR-089 ele não prova mais o dispatch de erro.</b> O 400 sai do
+     * {@code TratadorDeErros}, dentro da requisição, e não passa pelo {@code /error}.
+     * Quem prova o dispatch é o caso do 415, abaixo.
      */
     @Test
     void login_liberado_por_permitall_chega_a_validacao_e_nao_a_seguranca() {
@@ -125,5 +128,25 @@ class RotasPublicasIT {
                         + "e que o corpo vazio chegou ao AutenticacaoController e falhou no @Valid, "
                         + "não na cadeia de segurança")
                 .isEqualTo(HttpStatus.BAD_REQUEST);
+    }
+
+    /**
+     * O 415 é o Spring recusando o tipo do corpo, fora do {@code TratadorDeErros}: a resposta
+     * passa pelo {@code /error}, e só chega como 415 porque a cadeia libera o dispatch de erro
+     * ({@code SecurityConfig}). Sem a liberação, o {@code /error} seria refiltrado e a resposta
+     * viraria 401 — no login, uma credencial inválida que ninguém digitou.
+     */
+    @Test
+    void corpo_que_nao_e_json_e_415_e_nao_401() {
+        var resultado = http.post().uri("/api/v1/auth/login")
+                .contentType(MediaType.TEXT_PLAIN)
+                .body("telefone e senha")
+                .exchange()
+                .expectBody(String.class)
+                .returnResult();
+
+        assertThat(resultado.getStatus())
+                .as("415 prova que o dispatch de erro passou pela cadeia sem token; 401 seria o /error refiltrado")
+                .isEqualTo(HttpStatus.UNSUPPORTED_MEDIA_TYPE);
     }
 }

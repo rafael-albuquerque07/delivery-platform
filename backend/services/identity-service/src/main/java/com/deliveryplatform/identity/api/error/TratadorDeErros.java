@@ -62,11 +62,12 @@ public class TratadorDeErros {
     }
 
     /**
-     * 400: o corpo veio fora da forma do DTO — campo ausente, em branco, nulo (ADR-089).
+     * 400: o corpo veio fora da forma do DTO — campo ausente, em branco, nulo, ou fora do
+     * tamanho que o {@code SignupRequest} aceita no nome e na senha (ADR-089).
      *
      * <p>O {@code detail} é para gente, porque a tela o mostra como veio (ADR-055). Os nomes dos
      * campos recusados vão na propriedade {@code campos}, para quem chama a API sem tela. O valor
-     * recebido não volta nunca: pode ser telefone, documento ou senha.
+     * recebido não volta nunca: pode ser telefone ou senha.
      */
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ProblemDetail corpoForaDaForma(MethodArgumentNotValidException excecao) {

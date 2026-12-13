@@ -32,9 +32,11 @@ import java.util.List;
  * vai precisar de uma decisão própria; até lá não existe rota sem token aqui.
  *
  * <p><b>A linha do dispatch de erro é a que ninguém escreve e todo mundo
- * precisa.</b> Sem ela, todo erro é reencaminhado para {@code /error},
- * refiltrado, e vira 401 — um 403 de autorização chegaria ao cliente como "não
- * autenticado", e a recusa que M7 desenhou com cuidado viraria outra coisa.
+ * precisa.</b> Sem ela, todo erro que vai ao {@code /error} — o que o Spring
+ * recusa por conta própria, como o 415, e a exceção sem tratador — é refiltrado e
+ * vira 401, e a resposta chegaria ao cliente como "não autenticado" (medido no
+ * {@code identity}, na M3 da I-1). O 403 da autorização não passa por ali: sai do
+ * {@code TratadorDeErros}, dentro da requisição.
  *
  * <p><b>Nenhuma linha para {@code /internal/**}</b>, e não por esquecimento:
  * a única rota interna deste serviço, a cotação (ADR-088), exige o token do

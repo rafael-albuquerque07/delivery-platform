@@ -23,9 +23,27 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 /**
- * Dois tratadores: {@code AcessoNegado} → 403 e {@code SemExpedientePorHorario}
- * → 409 (G-C1). Esta frase dizia "um tratador só" desde a C-B, e a G-C1 pôs o
- * segundo sem emendá-la.
+ * Catorze tratadores, e cada um devolve o código que monta no {@code ProblemDetail}:
+ *
+ * <ul>
+ *   <li>{@code AcessoNegado} → 403, o mesmo corpo para os três casos de M7;</li>
+ *   <li>{@code SemExpedientePorHorario} → 409 (G-C1, ADR-049 §5);</li>
+ *   <li>{@code CadastroDeLojaRecusado} → 400 (ADR-060);</li>
+ *   <li>{@code ConviteRecusado} → 400 (ADR-069);</li>
+ *   <li>{@code HorarioRecusado} → 400 (ADR-073 §4);</li>
+ *   <li>{@code AreasRecusadas} → 400 (ADR-081);</li>
+ *   <li>{@code CondicoesRecusadas} → 400 (ADR-087);</li>
+ *   <li>{@code OperacaoRecusada} → 400 (ADR-080);</li>
+ *   <li>{@code ConviteInvalido} → 404, a mesma frase para os quatro casos (ADR-069 §3);</li>
+ *   <li>{@code ConviteSemAutoridade} → 409 (ADR-069 §5);</li>
+ *   <li>{@code JaPertenceAEquipe} → 409;</li>
+ *   <li>{@code MethodArgumentNotValidException} → 400, com a lista dos {@code campos} (T-1, ADR-089);</li>
+ *   <li>{@code HttpMessageNotReadableException} → 400 (T-1, ADR-089);</li>
+ *   <li>{@code MethodArgumentTypeMismatchException} → 400 (T-1, ADR-089).</li>
+ * </ul>
+ *
+ * <p>Até a I-1 esta frase dizia "Dois tratadores": o arquivo tinha onze antes da T-1, e catorze
+ * depois.
  *
  * <p><b>O contrato não sai daqui.</b> Cada rota declara as próprias recusas em
  * {@code @ApiResponses}, e o {@code ContratoDeErrosIT} prova as duas direções
@@ -33,15 +51,12 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
  * o ignora com {@code override-with-generic-response: false}, e em execução quem
  * manda é o status do {@code ProblemDetail}.
  *
- * <p>Este serviço tem sete exceções de domínio escritas — escalada, A2, A3,
- * convite inválido, já pertence à equipe. <b>Nenhuma delas é alcançável por
- * HTTP ainda</b>, porque as quatro rotas que existem são leituras. Escrever os
- * tratadores agora seria escrever sete blocos que nenhuma requisição executa —
- * a peça-que-nunca-rodou em forma de {@code @ExceptionHandler}, e ainda por
- * cima a mais perigosa: um tratador errado só aparece no dia em que a exceção
- * finalmente acontece, que é o pior dia para descobrir.
- *
- * <p>Cada um nasce com a rota que o alcança.
+ * <p><b>Cada tratador nasce com a rota que o alcança.</b> Quando este arquivo nasceu, o
+ * serviço já tinha exceções de domínio escritas e nenhuma alcançável por HTTP. Escrever os
+ * tratadores antes das rotas seria escrever blocos que nenhuma requisição executa — a
+ * peça-que-nunca-rodou em forma de {@code @ExceptionHandler}, e ainda por cima a mais
+ * perigosa: um tratador errado só aparece no dia em que a exceção finalmente acontece, que é
+ * o pior dia para descobrir.
  */
 @RestControllerAdvice
 public class TratadorDeErros {
@@ -110,11 +125,6 @@ public class TratadorDeErros {
     }
 
     /**
-     * 400 para o pedido mínimo ou o desconto que o domínio recusa (ADR-080) — M17 e M15. A
-     * frase é daqui, por motivo; a mensagem do domínio, com os valores como chegaram, fica na
-     * causa.
-     */
-    /**
      * 400 para as áreas de entrega que o domínio recusa (ADR-081) — CEP, E3 e faixa repetida, M9
      * e M10. A frase é daqui, por motivo; a mensagem do domínio, com o nome e a faixa como
      * chegaram, fica na causa.
@@ -133,6 +143,11 @@ public class TratadorDeErros {
         return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, fraseDe(excecao.motivo()));
     }
 
+    /**
+     * 400 para o pedido mínimo ou o desconto que o domínio recusa (ADR-080) — M17 e M15. A
+     * frase é daqui, por motivo; a mensagem do domínio, com os valores como chegaram, fica na
+     * causa.
+     */
     @ExceptionHandler(OperacaoRecusada.class)
     public ProblemDetail operacaoRecusada(OperacaoRecusada excecao) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, fraseDe(excecao.motivo()));
@@ -228,11 +243,12 @@ public class TratadorDeErros {
     }
 
     /**
-     * 400: o corpo veio fora da forma do DTO — campo ausente, em branco, nulo (ADR-089).
+     * 400: o corpo veio fora da forma do DTO — campo ausente, em branco, nulo, ou mais longo do
+     * que o DTO aceita: o nome da área de entrega, o bairro e o CEP das condições (ADR-089).
      *
      * <p>O {@code detail} é para gente, porque a tela o mostra como veio (ADR-055). Os nomes dos
      * campos recusados vão na propriedade {@code campos}, para quem chama a API sem tela. O valor
-     * recebido não volta nunca: pode ser telefone, documento ou senha.
+     * recebido não volta nunca: pode ser telefone ou documento.
      */
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ProblemDetail corpoForaDaForma(MethodArgumentNotValidException excecao) {
@@ -258,7 +274,7 @@ public class TratadorDeErros {
     }
 
     /**
-     * 400: um identificador do endereço não converte — a loja ou o produto que não é UUID
+     * 400: um identificador do endereço não converte — a loja que não é UUID
      * (ADR-089). A frase é fixa e não repete o que veio.
      */
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)

@@ -27,7 +27,10 @@
         },
         "responses" : {
           "202" : {
-            "description" : "Accepted"
+            "description" : "Aceito, para todo telefone que normaliza: a resposta não diz quem já tem conta (ADR-042 §5)"
+          },
+          "400" : {
+            "description" : "Corpo fora da forma ou que não se lê, ou telefone que não normaliza (ADR-042 §5)"
           }
         },
         "security" : [ ]
@@ -50,7 +53,7 @@
         },
         "responses" : {
           "201" : {
-            "description" : "Created",
+            "description" : "A conta criada, com o id do usuário",
             "content" : {
               "application/json" : {
                 "schema" : {
@@ -58,6 +61,9 @@
                 }
               }
             }
+          },
+          "400" : {
+            "description" : "Corpo fora da forma ou que não se lê, telefone que não normaliza, ou código que não vale — a mesma recusa para código nunca pedido, errado, expirado, estourado de tentativas, e telefone que passou a ter conta no meio do caminho (ADR-042 §5)"
           }
         },
         "security" : [ ]
@@ -80,7 +86,7 @@
         },
         "responses" : {
           "200" : {
-            "description" : "OK",
+            "description" : "O token de acesso, do tipo Bearer",
             "content" : {
               "application/json" : {
                 "schema" : {
@@ -88,6 +94,12 @@
                 }
               }
             }
+          },
+          "400" : {
+            "description" : "Corpo fora da forma: campo ausente, em branco, ou JSON que não se lê (ADR-089)"
+          },
+          "401" : {
+            "description" : "A mesma recusa para telefone sem conta, telefone que não normaliza e senha errada (ADR-037 §7)"
           }
         },
         "security" : [ ]

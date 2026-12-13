@@ -121,8 +121,15 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Accepted */
+            /** @description Aceito, para todo telefone que normaliza: a resposta não diz quem já tem conta (ADR-042 §5) */
             202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Corpo fora da forma ou que não se lê, ou telefone que não normaliza (ADR-042 §5) */
+            400: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -143,7 +150,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Created */
+            /** @description A conta criada, com o id do usuário */
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -151,6 +158,13 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["SignupResponse"];
                 };
+            };
+            /** @description Corpo fora da forma ou que não se lê, telefone que não normaliza, ou código que não vale — a mesma recusa para código nunca pedido, errado, expirado, estourado de tentativas, e telefone que passou a ter conta no meio do caminho (ADR-042 §5) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -167,7 +181,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description OK */
+            /** @description O token de acesso, do tipo Bearer */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -175,6 +189,20 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["LoginResponse"];
                 };
+            };
+            /** @description Corpo fora da forma: campo ausente, em branco, ou JSON que não se lê (ADR-089) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A mesma recusa para telefone sem conta, telefone que não normaliza e senha errada (ADR-037 §7) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

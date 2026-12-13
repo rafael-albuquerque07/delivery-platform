@@ -190,6 +190,7 @@ services:
       JWT_PRIVATE_KEY_PATH: /run/segredos/jwt-private.pem
       DELIVERY_SEMEADURA: ${DELIVERY_SEMEADURA:-false}
       DELIVERY_SEMEADURA_SENHA: ${DELIVERY_SEMEADURA_SENHA:-}
+      DELIVERY_DOCS_ABERTAS: ${DELIVERY_DOCS_ABERTAS:-false}
     volumes:
       # O arquivo, e não a pasta, e somente leitura. A chave fica em secrets/,
       # gitignorada; gere com o comando do .env.example.
