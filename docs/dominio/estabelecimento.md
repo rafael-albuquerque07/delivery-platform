@@ -108,7 +108,7 @@ cache curto.
 
 ### Permissões
 
-Exatamente as de H2.1, mais três:
+Exatamente as de H2.1, mais quatro:
 
 ```
 VER_PRODUTO · CRIAR_PRODUTO · ALTERAR_PRODUTO · DESATIVAR_PRODUTO
@@ -118,7 +118,12 @@ GERENCIAR_EQUIPE
 GERENCIAR_JORNADA
 CONFIGURAR_LOJA
 LANCAR_PEDIDO
+MARCAR_DISPONIBILIDADE
 ```
+
+> **`MARCAR_DISPONIBILIDADE` nasce da H3.2** (E-12, ADR-093): marcar o que acabou sem alterar o produto nem o preço. É
+> parte da `ALTERAR_PRODUTO`, que continua marcando. O fundador a recebe com as outras, a migration `V11` a deu a quem
+> já tinha a `ALTERAR_PRODUTO`, e **a tela de convite a oferece**: é para o dono dá-la ao atendente.
 
 > **`CONFIGURAR_LOJA` é acréscimo ao PRD**, da E-4 (ADR-011, emenda de 17/10/2026; ADR-073).
 > Governa a configuração da loja inteira — o horário desde a E-4, o resto da H1.2 desde a E-9 e a

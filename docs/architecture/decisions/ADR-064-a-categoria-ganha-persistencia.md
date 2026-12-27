@@ -155,3 +155,8 @@ deste repositório trata `MethodArgumentNotValidException`"*. Desde a T-1, os tr
 (ADR-089): o 400 da forma sai em `ProblemDetail`, com o `detail` *"confira os campos e
 tente de novo"* e os campos recusados na propriedade `campos`. A tela mostra esse `detail`, e não
 mais a mensagem dela para o 400 (ADR-055). O corpo fica como está.
+
+## Emenda de 27/12/2026, E-12 — renomear tem rota
+
+`PUT /categorias/{categoriaId}`, sob `ALTERAR_PRODUTO` (ADR-093). **Veio antes da tela que o gatilho esperava**, porque a
+ADR-090 pediu que tudo o que se cadastra se corrija. Reordenar, ativar e desativar continuam como esta ADR os deixou.

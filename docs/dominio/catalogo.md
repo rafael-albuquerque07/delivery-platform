@@ -62,10 +62,16 @@ domínio com regras e nenhuma coleção: nenhuma categoria podia ser gravada nem
 dizia por escrito que a dela era *"solta de propósito"*. A E-3b deu a ela porta,
 documento, coleção e índice, mais **criar** e **listar**.
 
-**Renomear, reordenar, ativar e desativar continuam só no agregado**, e o motivo de
+**Renomear tem rota desde a E-12** (ADR-093). **Reordenar, ativar e desativar continuam só no agregado**, e o motivo de
 `reordenar` é de infraestrutura: ele publica `CategoriasReordenadasV1`, e **o `catalog` não
 tem outbox**. Quem publica precisa de um (invariante 7). *Está no `dividas.md`, com
 gatilho.*
+
+**O que o comerciante cadastra no cardápio ele corrige** (E-12, ADR-093), sob `ALTERAR_PRODUTO`: o produto — seção, nome,
+descrição, preço e modo de controle —, o grupo — nome e limites —, a opção — nome e acréscimo — e o nome da seção. No
+produto `ATIVO`, a correção recobra as invariantes da publicação e é recusada inteira se uma não valer; em rascunho e
+fora do ar, passa. A opção corrigida mantém a disponibilidade; o produto que vira `SEM_CONTROLE` volta a `DISPONIVEL`.
+Nenhum pedido muda: ele congelou o nome e o preço (ADR-018).
 
 **O produto aponta para uma categoria que existe, e da mesma loja** (ADR-066). A regra é do
 **caso de uso que cria produto** — `Categoria` é outra raiz, e agregado não valida agregado,
@@ -191,7 +197,8 @@ reativa.
 `PUT /api/v1/merchants/{estabelecimentoId}/catalog/produtos/{produtoId}/disponibilidade`
 — e o par dela para a opção, em
 `…/produtos/{produtoId}/grupos/{grupoId}/opcoes/{opcaoId}/disponibilidade`
-(G-C2, 06/10/2026). Exige `ALTERAR_PRODUTO`.
+(G-C2, 06/10/2026). Exige `MARCAR_DISPONIBILIDADE` ou `ALTERAR_PRODUTO` (E-12, ADR-093): a
+primeira só marca, e não alcança o preço.
 
 **O corpo traz um estado, e mais nada.** O `marcadoEm` é o relógio do serviço;
 o `expedienteDeReferencia` é perguntado ao `merchant`, que é o único lugar que

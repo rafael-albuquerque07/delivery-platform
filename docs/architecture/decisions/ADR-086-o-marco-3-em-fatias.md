@@ -140,3 +140,9 @@ da 4.1d). Uma **fatia 6b**, entre a 6 e a 7, imprime as mesmas vias numa térmic
 Chrome do Android — Web Bluetooth e comandos ESC/POS; no iPhone, só o navegador. Decisão do
 Rafael, 20/11/2026. As vias saem dos dados do pedido; que rota os serve, a fatia 4 ou a 5 decide.
 O corpo fica como está.
+
+## Emenda de 27/12/2026, E-12 — a fatia 4 espera o meio a meio
+
+Decisão do Rafael, de 27/12/2026: a pizza de dois sabores (PRD, H3.1) tem rodada própria **antes da fatia 4**, porque o
+pedido congela itens e preços (ADR-093, Decisão 5). Antes dela vieram a edição da loja (ADR-092) e a do cardápio
+(ADR-093). As fatias não mudam de número nem de conteúdo.

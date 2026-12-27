@@ -385,3 +385,11 @@ basta, e o papel sozinho também não.
 A razão é a do papel no `estabelecimento.md` §2, impedir escalada: o documento faz parte do cadastro contra o qual a
 titularidade se confere, e a recuperação promove a administrador. **É a única rota que pergunta pelo papel para
 autorizar.** As operações de equipe já o consultam, no domínio, pela A1, e isso não muda.
+
+## Emenda de 27/12/2026, E-12 — a `MARCAR_DISPONIBILIDADE`
+
+**Marcar o que acabou ganha permissão própria** (ADR-093, Decisão 4), que não altera o produto nem o preço. No
+`catalog`, marcar aceita ela ou a `ALTERAR_PRODUTO`. O fundador a recebe com as outras; a migration `V11` do
+`merchant` a deu a todo membro que já tinha a `ALTERAR_PRODUTO`; e o convite a oferece.
+
+**É a primeira permissão que é parte de outra**, e a sobreposição é de propósito: quem já marcava não perde nada.

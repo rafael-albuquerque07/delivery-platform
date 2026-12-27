@@ -266,7 +266,7 @@ tela, com o gatilho de cada um.
 | `required` nos esquemas do `catalog` e na `LojaDoUsuario` do `merchant` | Todo campo do tipo gerado é opcional, e a tela precisa tratar ausência que não acontece | a primeira tela que leia produto |
 | O **estado da operação** — a loja está aberta agora? | O seletor não pode mostrar aberta/fechada. A resposta existe desde a M3-1, mas só para serviço: `GET /internal/merchants/{estabelecimentoId}/operacao` (ADR-087), e o gateway não roteia `/internal/` | sem rodada marcada para uma rota pública: a primeira tela que mostre aberta/fechada pede uma, ou o campo na lista de lojas do portador |
 | Paginação na tela do cardápio | O cardápio pede a página do teto da rota — 100 — e diz quantos há (W-F); a lista da disponibilidade continua com 20. Quem tiver 200 produtos não alcança o resto | a primeira loja de teste com mais de 100 produtos |
-| Rota de escrita do catálogo | Criar seção, criar produto e publicar existem desde a W-F (ADR-067); tirar do ar, criar grupo e criar opção, desde a W-J (ADR-079). **Editar** produto, remover grupo ou opção, renomear e reordenar seção não têm tela — cada um com gatilho no `dividas.md` | a rota de cada um |
+| Rota de escrita do catálogo | Criar seção, criar produto e publicar existem desde a W-F (ADR-067); tirar do ar, criar grupo e criar opção, desde a W-J (ADR-079). **Editar** produto, grupo e opção e renomear seção têm rota desde a E-12 (ADR-093), e não têm tela; remover grupo ou opção e reordenar seção não têm rota nem tela — estes dois com gatilho no `dividas.md` | a tela da edição, e a rota de remover e de reordenar |
 
 **Enquanto um item desta tabela não tiver rota, a tela que depende dele não é
 escrita** — e não é simulada com valor de configuração temporário. Um

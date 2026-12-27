@@ -125,3 +125,9 @@ regra do que uma correção pode mudar num produto publicado são da rodada do c
 
 *"Nada se corrige nem se remove"* continua verdadeira até ela. O segundo gatilho, o de remover, não chegou:
 corrigir não é remover.
+
+## Emenda de 27/12/2026, E-12 — o grupo e a opção se corrigem
+
+*"Nada se corrige nem se remove"* vale agora pela metade: **corrige-se** o nome e os limites do grupo, e o nome e o
+acréscimo da opção (ADR-093), com a mesma recobrança desta ADR no produto publicado. **Remover** continua sem rota, e o
+segundo gatilho continua de pé.

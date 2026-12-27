@@ -1,0 +1,288 @@
+{
+ "novos": {
+  "testes": [
+   "backend/services/catalog-service/src/test/java/com/deliveryplatform/catalog/integration/CorrecaoDoCardapioIT.java"
+  ],
+  "codigo": [
+   "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/api/controller/CorrecaoDoCardapioController.java",
+   "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/api/dto/CorrecaoDeCategoriaRequest.java",
+   "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/api/dto/CorrecaoDeGrupoRequest.java",
+   "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/api/dto/CorrecaoDeOpcaoRequest.java",
+   "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/api/dto/CorrecaoDeProdutoRequest.java",
+   "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/application/exception/CategoriaNaoEncontrada.java",
+   "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/application/port/in/CorrigirProduto.java",
+   "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/application/port/in/RenomearCategoria.java",
+   "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/application/usecase/CorrigirProdutoService.java",
+   "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/application/usecase/RenomearCategoriaService.java",
+   "backend/services/catalog-service/src/test/java/com/deliveryplatform/catalog/unit/CorrecaoDoProdutoTest.java",
+   "backend/services/merchant-service/src/main/resources/db/migration/V11__quem_altera_produto_pode_oferecer_a_de_marcar.sql",
+   "backend/services/merchant-service/src/test/java/com/deliveryplatform/merchant/integration/PermissaoDeMarcarIT.java"
+  ]
+ },
+ "trocas": {
+  "testes": [
+   {
+    "arquivo": "backend/services/catalog-service/src/test/java/com/deliveryplatform/catalog/integration/ContratoDeErrosIT.java",
+    "de": "    private static final String CATEGORIAS = \"/api/v1/merchants/{estabelecimentoId}/catalog/categorias\";\n",
+    "para": "    private static final String CATEGORIAS = \"/api/v1/merchants/{estabelecimentoId}/catalog/categorias\";\n    private static final String CORRIGIR_GRUPO = BASE + \"/{produtoId}/grupos/{grupoId}\";\n    private static final String CORRIGIR_OPCAO = BASE + \"/{produtoId}/grupos/{grupoId}/opcoes/{opcaoId}\";\n    private static final String RENOMEAR_CATEGORIA = CATEGORIAS + \"/{categoriaId}\";\n"
+   },
+   {
+    "arquivo": "backend/services/catalog-service/src/test/java/com/deliveryplatform/catalog/integration/ContratoDeErrosIT.java",
+    "de": "    private List<Provocacao> provocacoes() {\n",
+    "para": "    private List<Provocacao> provocacoes() {\n        return Stream.concat(dasOutrasRotas().stream(), daCorrecao().stream()).toList();\n    }\n\n    /**\n     * A correção do cardápio (ADR-093): 400, 401, 403 e 404 nas quatro rotas. O 403 é de quem só marca — a\n     * permissão mais perto, e a que não pode alcançar o preço (3.2d).\n     */\n    private List<Provocacao> daCorrecao() {\n        String grupo = \"{\\\"nome\\\":\\\"Tamanho\\\",\\\"minEscolhas\\\":1,\\\"maxEscolhas\\\":%d}\";\n        String opcao = \"{\\\"nome\\\":\\\"Pequena\\\",\\\"acrescimo\\\":%s}\";\n        String secao = \"{\\\"nome\\\":\\\"%s\\\"}\";\n        return List.of(\n                new Provocacao(\"PUT\", CONSULTAR, 400, \"preço zero num produto publicado — a C1 recobrada\",\n                        () -> { Cena c = cena(\"ALTERAR_PRODUTO\"); return corrigir(c, produto(c), corpoDoProduto(\"0\")); }),\n                new Provocacao(\"PUT\", CONSULTAR, 401, \"sem token\",\n                        () -> { Cena c = cena(\"ALTERAR_PRODUTO\"); return corrigir(c.semToken(), produto(c), corpoDoProduto(\"50\")); }),\n                new Provocacao(\"PUT\", CONSULTAR, 403, \"vínculo só com MARCAR_DISPONIBILIDADE\",\n                        () -> { Cena c = cena(\"MARCAR_DISPONIBILIDADE\"); return corrigir(c, produto(c), corpoDoProduto(\"50\")); }),\n                new Provocacao(\"PUT\", CONSULTAR, 404, \"produto que não existe nesta loja — ADR-056\",\n                        () -> { Cena c = cena(\"ALTERAR_PRODUTO\"); return corrigir(c, \"/produtos/\" + UUID.randomUUID(), corpoDoProduto(\"50\")); }),\n\n                new Provocacao(\"PUT\", CORRIGIR_GRUPO, 400, \"máximo além das opções num produto publicado — a C4 recobrada\",\n                        () -> { Cena c = cena(\"ALTERAR_PRODUTO\"); return corrigir(c, grupo(c), grupo.formatted(4)); }),\n                new Provocacao(\"PUT\", CORRIGIR_GRUPO, 401, \"sem token\",\n                        () -> { Cena c = cena(\"ALTERAR_PRODUTO\"); return corrigir(c.semToken(), grupo(c), grupo.formatted(1)); }),\n                new Provocacao(\"PUT\", CORRIGIR_GRUPO, 403, \"vínculo só com MARCAR_DISPONIBILIDADE\",\n                        () -> { Cena c = cena(\"MARCAR_DISPONIBILIDADE\"); return corrigir(c, grupo(c), grupo.formatted(1)); }),\n                new Provocacao(\"PUT\", CORRIGIR_GRUPO, 404, \"grupo que não existe neste produto\",\n                        () -> { Cena c = cena(\"ALTERAR_PRODUTO\"); return corrigir(c, produto(c) + \"/grupos/\" + UUID.randomUUID(), grupo.formatted(1)); }),\n\n                new Provocacao(\"PUT\", CORRIGIR_OPCAO, 400, \"acréscimo que deixa a pizza publicada de graça — a C2 recobrada\",\n                        () -> { Cena c = cena(\"ALTERAR_PRODUTO\"); return corrigir(c, opcao(c), opcao.formatted(\"-60.00\")); }),\n                new Provocacao(\"PUT\", CORRIGIR_OPCAO, 401, \"sem token\",\n                        () -> { Cena c = cena(\"ALTERAR_PRODUTO\"); return corrigir(c.semToken(), opcao(c), opcao.formatted(\"1.00\")); }),\n                new Provocacao(\"PUT\", CORRIGIR_OPCAO, 403, \"vínculo só com MARCAR_DISPONIBILIDADE\",\n                        () -> { Cena c = cena(\"MARCAR_DISPONIBILIDADE\"); return corrigir(c, opcao(c), opcao.formatted(\"1.00\")); }),\n                new Provocacao(\"PUT\", CORRIGIR_OPCAO, 404, \"opção que não existe neste produto\",\n                        () -> { Cena c = cena(\"ALTERAR_PRODUTO\"); return corrigir(c, grupo(c) + \"/opcoes/\" + UUID.randomUUID(), opcao.formatted(\"1.00\")); }),\n\n                new Provocacao(\"PUT\", RENOMEAR_CATEGORIA, 400, \"nome em branco\",\n                        () -> { Cena c = cena(\"ALTERAR_PRODUTO\"); return corrigir(c, secaoDe(c), secao.formatted(\"  \")); }),\n                new Provocacao(\"PUT\", RENOMEAR_CATEGORIA, 401, \"sem token\",\n                        () -> { Cena c = cena(\"ALTERAR_PRODUTO\"); return corrigir(c.semToken(), secaoDe(c), secao.formatted(\"Pizzas\")); }),\n                new Provocacao(\"PUT\", RENOMEAR_CATEGORIA, 403, \"vínculo só com MARCAR_DISPONIBILIDADE\",\n                        () -> { Cena c = cena(\"MARCAR_DISPONIBILIDADE\"); return corrigir(c, secaoDe(c), secao.formatted(\"Pizzas\")); }),\n                new Provocacao(\"PUT\", RENOMEAR_CATEGORIA, 404, \"seção que não existe nesta loja — ADR-056\",\n                        () -> { Cena c = cena(\"ALTERAR_PRODUTO\"); return corrigir(c, \"/categorias/\" + UUID.randomUUID(), secao.formatted(\"Pizzas\")); }));\n    }\n\n    private List<Provocacao> dasOutrasRotas() {\n"
+   },
+   {
+    "arquivo": "backend/services/catalog-service/src/test/java/com/deliveryplatform/catalog/integration/ContratoDeErrosIT.java",
+    "de": "                new Provocacao(\"PUT\", MARCAR_PRODUTO, 403, \"vínculo sem ALTERAR_PRODUTO\",\n",
+    "para": "                new Provocacao(\"PUT\", MARCAR_PRODUTO, 403, \"vínculo sem MARCAR_DISPONIBILIDADE nem ALTERAR_PRODUTO\",\n"
+   },
+   {
+    "arquivo": "backend/services/catalog-service/src/test/java/com/deliveryplatform/catalog/integration/ContratoDeErrosIT.java",
+    "de": "                new Provocacao(\"PUT\", MARCAR_OPCAO, 403, \"vínculo sem ALTERAR_PRODUTO\",\n",
+    "para": "                new Provocacao(\"PUT\", MARCAR_OPCAO, 403, \"vínculo sem MARCAR_DISPONIBILIDADE nem ALTERAR_PRODUTO\",\n"
+   },
+   {
+    "arquivo": "backend/services/catalog-service/src/test/java/com/deliveryplatform/catalog/integration/ContratoDeErrosIT.java",
+    "de": "                + \"/grupos/\" + grupoId + \"/opcoes/\" + opcaoId + \"/disponibilidade\", c.token(), estado);\n    }\n\n",
+    "para": "                + \"/grupos/\" + grupoId + \"/opcoes/\" + opcaoId + \"/disponibilidade\", c.token(), estado);\n    }\n\n    // os caminhos da correção, a partir de `/catalog`\n\n    private static String produto(Cena c) {\n        return \"/produtos/\" + c.pizza().getId();\n    }\n\n    private static String grupo(Cena c) {\n        return produto(c) + \"/grupos/\" + c.tamanho().id();\n    }\n\n    private static String opcao(Cena c) {\n        return grupo(c) + \"/opcoes/\" + c.pequena();\n    }\n\n    private String secaoDe(Cena c) {\n        return \"/categorias/\" + categorias.salvar(Categoria.nova(c.loja(), \"Pizzas\", 0)).getId();\n    }\n\n    /** A seção é a que a pizza da {@code cena} já tem: igual, ela não é conferida (ADR-093). */\n    private static String corpoDoProduto(String preco) {\n        return \"{\\\"categoriaId\\\":\\\"\" + ProdutoDeTeste.CATEGORIA + \"\\\",\\\"nome\\\":\\\"Pizza\\\",\\\"precoBase\\\":\" + preco\n                + \",\\\"modoDeControle\\\":\\\"QUALITATIVO\\\"}\";\n    }\n\n    private int corrigir(Cena c, String caminho, String corpo) {\n        var requisicao = cliente().put()\n                .uri(\"/api/v1/merchants/\" + c.loja() + \"/catalog\" + caminho)\n                .contentType(MediaType.APPLICATION_JSON)\n                .body(corpo);\n        if (c.token() != null) {\n            requisicao = requisicao.header(\"Authorization\", \"Bearer \" + c.token());\n        }\n        return requisicao.exchange().returnResult(String.class).getStatus().value();\n    }\n\n"
+   },
+   {
+    "arquivo": "backend/services/catalog-service/src/test/java/com/deliveryplatform/catalog/integration/PublicacaoDeProdutoIT.java",
+    "de": "«Pizza doce» está com preço zero e não vai ao cardápio; \"\n                        + \"ponha o preço e publique de novo\"",
+    "para": "«Pizza doce» está com preço zero, e o cardápio não aceita preço zero; \"\n                        + \"ponha o preço e tente de novo\""
+   },
+   {
+    "arquivo": "backend/services/catalog-service/src/test/java/com/deliveryplatform/catalog/unit/ErroDoCatalogoTest.java",
+    "de": "«Pizza doce» está com preço zero e não vai ao cardápio; \"\n                        + \"ponha o preço e publique de novo\"",
+    "para": "«Pizza doce» está com preço zero, e o cardápio não aceita preço zero; \"\n                        + \"ponha o preço e tente de novo\""
+   }
+  ],
+  "codigo": [
+   {
+    "arquivo": "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/api/controller/CategoriaController.java",
+    "de": " * <p><b>Só criar e listar.</b> Renomear, reordenar, ativar e desativar existem no\n * agregado e não têm rota — cada um tem gatilho no {@code dividas.md}, e reordenar\n",
+    "para": " * <p><b>Só criar e listar.</b> Renomear é do {@code CorrecaoDoCardapioController} (E-12, ADR-093).\n * Reordenar, ativar e desativar existem no agregado e não têm rota — cada um tem gatilho no {@code dividas.md}, e reordenar\n"
+   },
+   {
+    "arquivo": "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/api/controller/ProdutoController.java",
+    "de": "            @ApiResponse(responseCode = \"400\", description = \"Corpo inválido, ou estado que o modo do produto não tem (SEM_CONTROLE não acaba)\", content = @Content),\n            @ApiResponse(responseCode = \"401\", description = \"Sem token, ou token inválido\", content = @Content),\n            @ApiResponse(responseCode = \"403\", description = \"Sem vínculo, sem ALTERAR_PRODUTO, loja inexistente ou merchant indisponível — a mesma recusa\", content = @Content),\n",
+    "para": "            @ApiResponse(responseCode = \"400\", description = \"Corpo inválido, ou estado que o modo do produto não tem (SEM_CONTROLE não acaba)\", content = @Content),\n            @ApiResponse(responseCode = \"401\", description = \"Sem token, ou token inválido\", content = @Content),\n            @ApiResponse(responseCode = \"403\", description = \"Sem vínculo, sem MARCAR_DISPONIBILIDADE nem ALTERAR_PRODUTO, loja inexistente ou merchant indisponível — a mesma recusa\", content = @Content),\n"
+   },
+   {
+    "arquivo": "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/api/controller/ProdutoController.java",
+    "de": "                    + \"expediente perguntado ao merchant (ADR-049). Exige ALTERAR_PRODUTO. \"\n",
+    "para": "                    + \"expediente perguntado ao merchant (ADR-049). Exige MARCAR_DISPONIBILIDADE \"\n                    + \"ou ALTERAR_PRODUTO. \"\n"
+   },
+   {
+    "arquivo": "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/api/controller/ProdutoController.java",
+    "de": "            @ApiResponse(responseCode = \"400\", description = \"Corpo ou identificador malformado\", content = @Content),\n            @ApiResponse(responseCode = \"401\", description = \"Sem token, ou token inválido\", content = @Content),\n            @ApiResponse(responseCode = \"403\", description = \"Sem vínculo, sem ALTERAR_PRODUTO, loja inexistente ou merchant indisponível — a mesma recusa\", content = @Content),\n",
+    "para": "            @ApiResponse(responseCode = \"400\", description = \"Corpo ou identificador malformado\", content = @Content),\n            @ApiResponse(responseCode = \"401\", description = \"Sem token, ou token inválido\", content = @Content),\n            @ApiResponse(responseCode = \"403\", description = \"Sem vínculo, sem MARCAR_DISPONIBILIDADE nem ALTERAR_PRODUTO, loja inexistente ou merchant indisponível — a mesma recusa\", content = @Content),\n"
+   },
+   {
+    "arquivo": "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/api/error/TratadorDeErros.java",
+    "de": "import com.deliveryplatform.catalog.application.exception.AcessoNegado;\n",
+    "para": "import com.deliveryplatform.catalog.application.exception.AcessoNegado;\nimport com.deliveryplatform.catalog.application.exception.CategoriaNaoEncontrada;\n"
+   },
+   {
+    "arquivo": "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/api/error/TratadorDeErros.java",
+    "de": " * Treze tratadores, e cada um devolve o código que monta no {@code ProblemDetail}:\n",
+    "para": " * Catorze tratadores, e cada um devolve o código que monta no {@code ProblemDetail}:\n"
+   },
+   {
+    "arquivo": "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/api/error/TratadorDeErros.java",
+    "de": " *   <li>{@code ProdutoNaoEncontrado} → 404 (G-F; a marcação desde a G-G, ADR-056);</li>\n",
+    "para": " *   <li>{@code ProdutoNaoEncontrado} → 404 (G-F; a marcação desde a G-G, ADR-056);</li>\n *   <li>{@code CategoriaNaoEncontrada} → 404 (E-12, ADR-093);</li>\n"
+   },
+   {
+    "arquivo": "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/api/error/TratadorDeErros.java",
+    "de": "    public ProblemDetail produtoNaoEncontrado(ProdutoNaoEncontrado excecao) {\n        return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, excecao.getMessage());\n",
+    "para": "    public ProblemDetail produtoNaoEncontrado(ProdutoNaoEncontrado excecao) {\n        return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, excecao.getMessage());\n    }\n\n    /**\n     * 404: a seção que a URL nomeia não é desta loja (E-12, ADR-093). A frase é escrita aqui, e é\n     * fixa. A seção que vem no corpo do produto é outra recusa, e é 400 (ADR-066).\n     */\n    @ExceptionHandler(CategoriaNaoEncontrada.class)\n    public ProblemDetail categoriaNaoEncontrada(CategoriaNaoEncontrada excecao) {\n        return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND,\n                \"esta seção não existe mais no cardápio; recarregue a página\");\n"
+   },
+   {
+    "arquivo": "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/api/error/TratadorDeErros.java",
+    "de": "     * 409: o produto foi gravado por outra pessoa entre a leitura e a gravação\n     * desta requisição (ADR-052). Não é 500 — o servidor não errou — e não é\n",
+    "para": "     * 409: o produto — ou a seção — foi gravado por outra pessoa entre a leitura e a gravação\n     * desta requisição (ADR-052). Até a E-12 a frase falava só de marcar; agora também se corrige. Não é 500 — o servidor não errou — e não é\n"
+   },
+   {
+    "arquivo": "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/api/error/TratadorDeErros.java",
+    "de": "                \"o produto mudou enquanto você marcava; recarregue e tente de novo\");\n",
+    "para": "                \"o cardápio mudou enquanto você mexia nele; recarregue e tente de novo\");\n"
+   },
+   {
+    "arquivo": "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/application/port/in/MontarOpcoes.java",
+    "de": " * próximo passo vai citar.\n",
+    "para": " * próximo passo vai citar. Corrigir o que já existe é o {@link CorrigirProduto} (ADR-093).\n"
+   },
+   {
+    "arquivo": "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/application/port/out/PermissaoDoCatalogo.java",
+    "de": " * As permissões que <b>este</b> serviço sabe nomear — quatro, e nenhuma a mais.\n",
+    "para": " * As permissões que <b>este</b> serviço sabe nomear — cinco, e nenhuma a mais.\n"
+   },
+   {
+    "arquivo": "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/application/port/out/PermissaoDoCatalogo.java",
+    "de": " * <h2>Quatro valores, e o que fica de fora não é esquecimento</h2>\n",
+    "para": " * <h2>Cinco valores, e o que fica de fora não é esquecimento</h2>\n"
+   },
+   {
+    "arquivo": "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/application/port/out/PermissaoDoCatalogo.java",
+    "de": " * de produto porque são as únicas sobre as quais ele tem regra. Nomear\n",
+    "para": " * de produto e a de marcar o que acabou (E-12, ADR-093) porque são as únicas sobre as quais ele tem regra. Nomear\n"
+   },
+   {
+    "arquivo": "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/application/port/out/PermissaoDoCatalogo.java",
+    "de": "    DESATIVAR_PRODUTO;\n",
+    "para": "    DESATIVAR_PRODUTO,\n\n    /** Marcar o que acabou, e só: não altera o produto nem o preço (ADR-093). */\n    MARCAR_DISPONIBILIDADE;\n"
+   },
+   {
+    "arquivo": "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/application/usecase/MarcarDisponibilidadeService.java",
+    "de": "    /** A forma do {@code ListarProdutosService}: sem contexto é 403, sem a permissão também. */\n",
+    "para": "    /**\n     * A forma do {@code ListarProdutosService}: sem contexto é 403, sem a permissão também.\n     *\n     * <p><b>Duas permissões servem</b> (E-12, ADR-093): a {@code MARCAR_DISPONIBILIDADE}, que só marca, e a\n     * {@code ALTERAR_PRODUTO}, que sempre marcou. Assim o atendente marca a calabresa sem alcançar o preço,\n     * e quem já marcava continua marcando.\n     */\n"
+   },
+   {
+    "arquivo": "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/application/usecase/MarcarDisponibilidadeService.java",
+    "de": "        if (!contexto.pode(PermissaoDoCatalogo.ALTERAR_PRODUTO)) {\n",
+    "para": "        if (!contexto.pode(PermissaoDoCatalogo.MARCAR_DISPONIBILIDADE)\n                && !contexto.pode(PermissaoDoCatalogo.ALTERAR_PRODUTO)) {\n"
+   },
+   {
+    "arquivo": "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/domain/model/Categoria.java",
+    "de": " * índice, e duas rotas — criar e listar. {@link #renomear}, {@link #reordenar},\n * {@link #ativar} e {@link #desativar} continuam sem rota, cada um com gatilho no\n",
+    "para": " * índice, e duas rotas — criar e listar. {@link #renomear} tem rota desde a E-12 (ADR-093).\n * {@link #reordenar}, {@link #ativar} e {@link #desativar} continuam sem, cada um com gatilho no\n"
+   },
+   {
+    "arquivo": "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/domain/model/GrupoDeOpcoes.java",
+    "de": "        return new GrupoDeOpcoes(UUID.randomUUID(), nome, minEscolhas, maxEscolhas, ordem, opcoes);\n    }\n\n",
+    "para": "        return new GrupoDeOpcoes(UUID.randomUUID(), nome, minEscolhas, maxEscolhas, ordem, opcoes);\n    }\n\n    /**\n     * O mesmo grupo com o nome e os limites corrigidos (E-12, ADR-093), e as mesmas opções. Passa pelo\n     * construtor, que cobra a C3.\n     */\n    public GrupoDeOpcoes corrigido(String nome, int minEscolhas, int maxEscolhas) {\n        return new GrupoDeOpcoes(id, nome, minEscolhas, maxEscolhas, ordem, opcoes);\n    }\n\n    /** O mesmo grupo com outras opções — quem as troca é o {@link Produto}, e ninguém mais. */\n    GrupoDeOpcoes comOpcoes(List<Opcao> outras) {\n        return new GrupoDeOpcoes(id, nome, minEscolhas, maxEscolhas, ordem, outras);\n    }\n\n"
+   },
+   {
+    "arquivo": "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/domain/model/Opcao.java",
+    "de": "    /**\n",
+    "para": "    /**\n     * A mesma opção com o nome e o acréscimo corrigidos (E-12, ADR-093). O id, a ordem e <b>a\n     * disponibilidade</b> ficam: corrigir o preço da calabresa que acabou não a traz de volta.\n     */\n    public Opcao corrigida(String nome, Money acrescimo) {\n        return new Opcao(id, nome, acrescimo, disponibilidade, ordem);\n    }\n\n    /**\n"
+   },
+   {
+    "arquivo": "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/domain/model/Produto.java",
+    "de": "        estadoDePublicacao = EstadoDePublicacao.INATIVO;\n    }\n\n",
+    "para": "        estadoDePublicacao = EstadoDePublicacao.INATIVO;\n    }\n\n    // ── correção ────────────────────────────────────────────────────────────\n\n    /**\n     * O comerciante corrige o que cadastrou: a seção, o nome, a descrição, o preço e o modo de controle\n     * (E-12, ADR-093), substituídos juntos. O estado de publicação, os grupos e a ordem ficam.\n     *\n     * <p><b>No produto {@code ATIVO}, a correção recobra as invariantes da publicação</b>, como a\n     * composição faz desde a ADR-077: preço zero é recusado, e um preço que os acréscimos negativos levem\n     * a zero também. A recusa deixa o produto como estava. Em rascunho, o preço zero passa.\n     *\n     * <p><b>Quem vira {@code SEM_CONTROLE} volta a {@code DISPONIVEL}</b>, porque esse modo não tem outro\n     * estado ({@link #marcar}): deixado esgotado, o produto não teria marcação que o trouxesse de volta.\n     *\n     * <p><b>A correção não muda pedido nenhum:</b> o pedido congela o nome e o preço (ADR-018).\n     */\n    public void corrigir(UUID categoriaId, String nome, String descricao, Money precoBase,\n                         ModoDeControle modoDeControle) {\n        if (categoriaId == null) {\n            throw RegraDoCatalogoViolada.integridade(\"produto sem categoria\");\n        }\n        if (modoDeControle == null) {\n            throw RegraDoCatalogoViolada.integridade(\"produto sem modo de controle\");\n        }\n        exigirPrecoValido(precoBase);\n        String nomeNovo = Textos.exigirPreenchido(nome, \"nome do produto\");\n\n        String nomeAntes = this.nome;\n        Money precoAntes = this.precoBase;\n        this.nome = nomeNovo;\n        this.precoBase = precoBase;\n        if (estadoDePublicacao == EstadoDePublicacao.ATIVO) {\n            try {\n                cobrarInvariantesDaPublicacao();\n            } catch (RegraDoCatalogoViolada recusa) {\n                this.nome = nomeAntes;\n                this.precoBase = precoAntes;\n                throw recusa;\n            }\n        }\n\n        this.categoriaId = categoriaId;\n        descreverCom(descricao);\n        this.modoDeControle = modoDeControle;\n        if (modoDeControle == ModoDeControle.SEM_CONTROLE\n                && disponibilidade.estado() != EstadoDeDisponibilidade.DISPONIVEL) {\n            this.disponibilidade = Disponibilidade.inicial();\n        }\n    }\n\n"
+   },
+   {
+    "arquivo": "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/domain/model/Produto.java",
+    "de": "        return opcao;\n",
+    "para": "        return opcao;\n    }\n\n    /**\n     * O comerciante corrige o nome e os limites de um grupo (E-12, ADR-093). C3 sempre; no produto\n     * {@code ATIVO}, as invariantes da publicação são recobradas — aumentar o máximo além das opções que\n     * existem cai na C4.\n     */\n    public void corrigirGrupo(UUID grupoId, String nome, int minEscolhas, int maxEscolhas) {\n        int indice = indiceDoGrupo(grupoId);\n        GrupoDeOpcoes corrigido = gruposDeOpcoes.get(indice).corrigido(nome, minEscolhas, maxEscolhas);\n        alterarGrupos(() -> gruposDeOpcoes.set(indice, corrigido));\n    }\n\n    /**\n     * O comerciante corrige o nome e o acréscimo de uma opção (E-12, ADR-093). É o que muda o preço de um\n     * tamanho sem mexer nos outros. No produto {@code ATIVO}, a C2 é a que costuma recusar.\n     *\n     * <p>Grupo ou opção que não são deste produto estouram com {@link OpcaoNaoEncontrada}, como na\n     * marcação: a frase não diz qual dos dois faltou.\n     */\n    public void corrigirOpcao(UUID grupoId, UUID opcaoId, String nome, Money acrescimo) {\n        GrupoDeOpcoes grupo = gruposDeOpcoes.stream()\n                .filter(g -> g.id().equals(grupoId))\n                .filter(g -> g.opcoes().stream().anyMatch(o -> o.id().equals(opcaoId)))\n                .findFirst()\n                .orElseThrow(OpcaoNaoEncontrada::new);\n        List<Opcao> opcoes = grupo.opcoes().stream()\n                .map(o -> o.id().equals(opcaoId) ? o.corrigida(nome, acrescimo) : o)\n                .toList();\n        int indice = gruposDeOpcoes.indexOf(grupo);\n        alterarGrupos(() -> gruposDeOpcoes.set(indice, grupo.comOpcoes(opcoes)));\n"
+   },
+   {
+    "arquivo": "backend/services/merchant-service/src/main/java/com/deliveryplatform/merchant/domain/model/Permissao.java",
+    "de": "    LANCAR_PEDIDO\n",
+    "para": "    LANCAR_PEDIDO,\n\n    /**\n     * Marcar o que acabou, e só (ADR-090, ADR-093): o atendente marca a calabresa sem alcançar o preço\n     * nem o produto. Quem tem {@link #ALTERAR_PRODUTO} também marca — no {@code catalog}, as duas servem.\n     * O fundador a recebe com as outras, a {@code V11} a deu a quem já tinha a\n     * {@code ALTERAR_PRODUTO}, e o convite a oferece.\n     */\n    MARCAR_DISPONIBILIDADE\n"
+   },
+   {
+    "arquivo": "backend/services/merchant-service/src/test/java/com/deliveryplatform/merchant/integration/PermissaoDeLancarIT.java",
+    "de": " * antes da {@code V9}; e migram o resto. A preparação é <b>uma só</b>, em {@code @BeforeAll}, e os\n",
+    "para": " * antes da {@code V9}; e migram até ela. A preparação é <b>uma só</b>, em {@code @BeforeAll}, e os\n"
+   },
+   {
+    "arquivo": "backend/services/merchant-service/src/test/java/com/deliveryplatform/merchant/integration/PermissaoDeLancarIT.java",
+    "de": "        flyway(null).migrate();\n",
+    "para": "        // Só até a V9: as asserções deste arquivo são sobre ela, e a V11 acrescenta outra permissão.\n        flyway(\"9\").migrate();\n"
+   },
+   {
+    "arquivo": "backend/services/merchant-service/src/test/java/com/deliveryplatform/merchant/integration/PermissaoDeLancarIT.java",
+    "de": "        var configuracao = Flyway.configure()\n",
+    "para": "        return Flyway.configure()\n"
+   },
+   {
+    "arquivo": "backend/services/merchant-service/src/test/java/com/deliveryplatform/merchant/integration/PermissaoDeLancarIT.java",
+    "de": "                .locations(\"classpath:db/migration\");\n        if (alvo != null) {\n            configuracao = configuracao.target(alvo);\n        }\n        return configuracao.load();\n",
+    "para": "                .locations(\"classpath:db/migration\")\n                .target(alvo)\n                .load();\n"
+   },
+   {
+    "arquivo": "frontend/src/painel/ConvidarParaEquipe.test.tsx",
+    "de": "    expect(screen.getByRole('checkbox', { name: 'Lançar pedido pelo painel' })).toBeInTheDocument();\n",
+    "para": "    expect(screen.getByRole('checkbox', { name: 'Lançar pedido pelo painel' })).toBeInTheDocument();\n  });\n\n  it('E-12 · quem tem MARCAR_DISPONIBILIDADE a oferece, separada de alterar o produto (3.2d)', () => {\n    render(\n      <SessaoProvider>\n        <ConvidarParaEquipe\n          estabelecimentoId=\"p1\"\n          minhasPermissoes={['ALTERAR_PRODUTO', 'MARCAR_DISPONIBILIDADE']}\n          origem={ORIGEM}\n        />\n      </SessaoProvider>,\n    );\n\n    expect(\n      screen.getAllByRole('checkbox').map((caixa) => caixa.parentElement?.textContent),\n    ).toEqual([\n      'Alterar e publicar produto, preço incluído',\n      'Marcar o que acabou, sem alterar preço',\n    ]);\n"
+   },
+   {
+    "arquivo": "frontend/src/painel/ConvidarParaEquipe.tsx",
+    "de": "  ALTERAR_PRODUTO: 'Publicar e marcar o que acabou',\n",
+    "para": "  ALTERAR_PRODUTO: 'Alterar e publicar produto, preço incluído',\n  MARCAR_DISPONIBILIDADE: 'Marcar o que acabou, sem alterar preço',\n"
+   },
+   {
+    "arquivo": "frontend/src/painel/ListaDeProdutos.tsx",
+    "de": " * É a seção \"Disponibilidade\", que só existe para quem tem `ALTERAR_PRODUTO`. O\n",
+    "para": " * É a seção \"Disponibilidade\", que só existe para quem tem `MARCAR_DISPONIBILIDADE` ou `ALTERAR_PRODUTO`. O\n"
+   },
+   {
+    "arquivo": "frontend/src/painel/MarcarDisponibilidade.test.tsx",
+    "de": "  it('6 · o controle só existe na seção que o ALTERAR_PRODUTO abre', async () => {\n",
+    "para": "  it('6 · o controle só existe na seção que a ALTERAR_PRODUTO ou a MARCAR_DISPONIBILIDADE abre', async () => {\n"
+   },
+   {
+    "arquivo": "frontend/src/painel/MarcarDisponibilidade.test.tsx",
+    "de": "    expect(secoesDe(['ALTERAR_PRODUTO']).map((s) => s.secao)).toEqual(['disponibilidade']);\n",
+    "para": "    expect(secoesDe(['ALTERAR_PRODUTO']).map((s) => s.secao)).toEqual(['disponibilidade']);\n    expect(secoesDe(['MARCAR_DISPONIBILIDADE']).map((s) => s.secao)).toEqual(['disponibilidade']);\n"
+   },
+   {
+    "arquivo": "frontend/src/painel/MarcarDisponibilidade.tsx",
+    "de": " * \"Disponibilidade\", e a seção só existe quando o vínculo tem `ALTERAR_PRODUTO`:\n",
+    "para": " * \"Disponibilidade\", e a seção só existe quando o vínculo tem `MARCAR_DISPONIBILIDADE` ou `ALTERAR_PRODUTO`:\n"
+   },
+   {
+    "arquivo": "frontend/src/painel/MenuDoPainel.test.tsx",
+    "de": "    expect(secoesDe(['VER_PRODUTO', 'VER_PRODUTO'])).toHaveLength(1);\n",
+    "para": "    expect(secoesDe(['VER_PRODUTO', 'VER_PRODUTO'])).toHaveLength(1);\n    // As duas levam à mesma tela, e o dono da loja tem as duas (ADR-093).\n    expect(secoesDe(['ALTERAR_PRODUTO', 'MARCAR_DISPONIBILIDADE'])).toHaveLength(1);\n"
+   },
+   {
+    "arquivo": "frontend/src/painel/secoes.ts",
+    "de": "  LANCAR_PEDIDO: { rotulo: 'Lançar pedido', secao: null },\n",
+    "para": "  LANCAR_PEDIDO: { rotulo: 'Lançar pedido', secao: null },\n  // A mesma seção da ALTERAR_PRODUTO: quem só marca chega à tela que marca (ADR-093).\n  MARCAR_DISPONIBILIDADE: { rotulo: 'Disponibilidade', secao: 'disponibilidade' },\n"
+   },
+   {
+    "arquivo": "frontend/src/painel/secoes.ts",
+    "de": "  // Set: o servidor guarda as permissões num EnumSet e não repete, mas duas\n  // linhas iguais aqui colidiriam na `key` do React — e chave repetida é\n  // silenciosa até virar item fantasma numa re-renderização.\n  return [...new Set(permissoes)]\n    .map((permissao) => ITENS[permissao])\n    .filter((item): item is { rotulo: string; secao: Secao } => Boolean(item?.secao));\n",
+    "para": "  // Uma linha por seção, e não por permissão: a ALTERAR_PRODUTO e a MARCAR_DISPONIBILIDADE levam à\n  // mesma tela, e duas linhas iguais colidiriam na `key` do React — chave repetida é silenciosa até\n  // virar item fantasma numa re-renderização.\n  const porSecao = new Map<Secao, { rotulo: string; secao: Secao }>();\n  for (const permissao of permissoes) {\n    const item = ITENS[permissao];\n    if (item?.secao && !porSecao.has(item.secao)) {\n      porSecao.set(item.secao, { rotulo: item.rotulo, secao: item.secao });\n    }\n  }\n  return [...porSecao.values()];\n"
+   },
+   {
+    "arquivo": "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/api/error/TratadorDeErros.java",
+    "de": "\"» está com preço zero e não vai ao \"\n                    + \"cardápio; ponha o preço e publique de novo\";",
+    "para": "\"» está com preço zero, e o \"\n                    + \"cardápio não aceita preço zero; ponha o preço e tente de novo\";"
+   },
+   {
+    "arquivo": "frontend/src/painel/CardapioPorSecao.test.tsx",
+    "de": "«Pizza doce» está com preço zero e não vai ao cardápio; ponha o preço e publique de novo",
+    "para": "«Pizza doce» está com preço zero, e o cardápio não aceita preço zero; ponha o preço e tente de novo"
+   },
+   {
+    "arquivo": "frontend/src/painel/ConvidarParaEquipe.tsx",
+    "de": "const ORDEM = Object.keys(ROTULOS) as PermissaoDoConvite[];\n",
+    "para": "const ORDEM = Object.keys(ROTULOS) as PermissaoDoConvite[];\n\n/** As que se exercem na lista do cardápio, que exige `VER_PRODUTO` (ADR-093, Decisão 4). */\nconst PEDEM_VER_O_CARDAPIO: readonly PermissaoDoConvite[] = [\n  'CRIAR_PRODUTO',\n  'ALTERAR_PRODUTO',\n  'MARCAR_DISPONIBILIDADE',\n  'DESATIVAR_PRODUTO',\n];\n"
+   },
+   {
+    "arquivo": "frontend/src/painel/ConvidarParaEquipe.tsx",
+    "de": " * servidor (A2), e a frase dele vai à tela como veio.\n */",
+    "para": " * servidor (A2), e a frase dele vai à tela como veio.\n *\n * **Marcar uma das quatro que mexem no cardápio marca \"Ver o cardápio\" junto**, se quem\n * convida a tem: sem ela, a lista responde 403 a quem foi convidado para marcar o que\n * acabou (ADR-093). É sugestão, e não regra: quem convida desmarca, se quiser, e desmarcar\n * a primeira não desmarca a segunda.\n */"
+   },
+   {
+    "arquivo": "frontend/src/painel/ConvidarParaEquipe.tsx",
+    "de": "    definirMarcadas((atual) =>\n      atual.includes(permissao) ? atual.filter((uma) => uma !== permissao) : [...atual, permissao],\n    );\n",
+    "para": "    definirMarcadas((atual) => {\n      if (atual.includes(permissao)) return atual.filter((uma) => uma !== permissao);\n      const levaVer =\n        PEDEM_VER_O_CARDAPIO.includes(permissao) &&\n        oferecidas.includes('VER_PRODUTO') &&\n        !atual.includes('VER_PRODUTO');\n      return levaVer ? [...atual, permissao, 'VER_PRODUTO'] : [...atual, permissao];\n    });\n"
+   },
+   {
+    "arquivo": "frontend/src/painel/ConvidarParaEquipe.test.tsx",
+    "de": "  /** A string inteira: \"contém o token\" não separa uma origem errada de uma certa. */\n",
+    "para": "  it('E-12 · marcar só \"Marcar o que acabou\" manda também a de ver o cardápio', async () => {\n    chamarFalso.mockResolvedValue({ token: TOKEN, expiraEm: '2026-10-22T12:00:00Z' });\n\n    render(\n      <SessaoProvider>\n        <ConvidarParaEquipe\n          estabelecimentoId=\"p1\"\n          minhasPermissoes={['VER_PRODUTO', 'ALTERAR_PRODUTO', 'MARCAR_DISPONIBILIDADE']}\n          origem={ORIGEM}\n        />\n      </SessaoProvider>,\n    );\n    await userEvent.type(\n      screen.getByLabelText('Telefone de quem você vai convidar'),\n      '(81) 98765-4321',\n    );\n    await userEvent.click(\n      screen.getByRole('checkbox', { name: 'Marcar o que acabou, sem alterar preço' }),\n    );\n    expect(screen.getByRole('checkbox', { name: 'Ver o cardápio' })).toBeChecked();\n    await userEvent.click(screen.getByRole('button', { name: 'Criar convite' }));\n\n    await waitFor(() => expect(chamarFalso).toHaveBeenCalled());\n    const [, opcoes] = chamarFalso.mock.calls[0] as Chamada;\n    expect(opcoes?.corpo).toEqual({\n      telefone: '(81) 98765-4321',\n      permissoes: ['MARCAR_DISPONIBILIDADE', 'VER_PRODUTO'],\n    });\n  });\n\n  /** A string inteira: \"contém o token\" não separa uma origem errada de uma certa. */\n"
+   },
+   {
+    "arquivo": "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/infrastructure/persistence/repository/CategoriaRepositorioMongo.java",
+    "de": " * transações concorrentes. A categoria só nasce, e ninguém a grava duas vezes. Quando\n * renomear ganhar rota, a tradução vem junto.\n",
+    "para": " * transações concorrentes. Renomear a categoria (E-12, ADR-093) grava fora de transação, e\n * aí quem recusa a gravação concorrente é o {@code @Version}, que sai como 409.\n"
+   },
+   {
+    "arquivo": "backend/services/catalog-service/src/test/java/com/deliveryplatform/catalog/integration/CategoriaRepositorioIT.java",
+    "de": "     * versão velha é recusada. Hoje nenhuma rota regrava categoria; o teste prova que a\n     * guarda já está lá quando renomear ganhar rota.\n",
+    "para": "     * versão velha é recusada. Desde a E-12, renomear regrava a categoria (ADR-093), e é\n     * esta guarda que recusa a gravação concorrente.\n"
+   },
+   {
+    "arquivo": "backend/services/merchant-service/src/main/java/com/deliveryplatform/merchant/domain/model/Permissao.java",
+    "de": " * As permissões de H2.1, mais três (",
+    "para": " * As permissões de H2.1, mais quatro ("
+   }
+  ]
+ }
+}

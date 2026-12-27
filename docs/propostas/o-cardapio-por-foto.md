@@ -20,7 +20,7 @@ cardápio inteiro no celular é o primeiro trabalho que o produto pede a ela.
 | Publicar cobra preço, grupos, mínimos e máximos | `catalogo.md` §2 e §9 (C1, C2, C4, C5) |
 | O tamanho é um grupo obrigatório, e o preço dele é um **acréscimo** sobre o `precoBase` | H3.1; `catalogo.md` §1 |
 | Produto, grupo e opção se criam **um a um**, cada um na sua rota | ADR-065; ADR-077 |
-| **Produto criado não se corrige**, e a rodada do cardápio muda isso | ADR-090 |
+| **Produto criado se corrige**, no cardápio e fora dele | ADR-093 |
 | *"A interpretação nunca produz valor monetário"* | `conversa.md`, V1 |
 
 **Por que é tarefa aberta:** cada loja escreve de um jeito. Preço por tamanho em colunas, *"a partir de"*,
@@ -48,15 +48,13 @@ A ADR escreve essa diferença, ou recusa a proposta.
 
 ## 3. O que precisa existir antes — medido em `6d63e3c`
 
-- **Corrigir um produto — decidido na ADR-090, para a rodada do cardápio.** Hoje, o `catalog` tem rota para criar, ler, publicar, tirar do ar e marcar o que acabou.
-  **Nenhuma rota muda o nome, a seção ou o preço, e o `Produto` não tem método para isso.** Um preço lido errado, *38* virando *83*, só se resolve tirando o
-  produto do ar e criando outro, e o errado fica no painel. É
-  por isso que a conferência vem **antes** de criar, e não no rascunho; com a edição pronta, ela continua antes,
-  porque conferir uma lista custa menos do que abrir quarenta produtos.
+- **Corrigir um produto — feito na E-12 (ADR-093).** O preço lido errado, *38* virando *83*, corrige-se no rascunho ou no
+  cardápio. A conferência continua **antes** de criar, porque conferir uma lista custa menos do que abrir quarenta
+  produtos.
 - **Criar em lote.** Quarenta pizzas com um grupo *Tamanho* de três opções são 200 chamadas: por produto,
   uma dele, uma do grupo e três das opções. Se a rede cair no meio, repetir cria produto dobrado. O lote
   pede uma chave que o torne seguro de repetir.
-- **O meio a meio.** Nenhum documento o cita. O modelo soma acréscimos, e muita pizzaria cobra a metade mais
+- **O meio a meio.** O PRD o pede desde 27/12/2026 (H3.1), em rodada própria (ADR-093). Até ela, o modelo soma acréscimos, e muita pizzaria cobra a metade mais
   cara. **O sistema não tem como escrever isso**, e a leitura tem de dizer *"não sei representar"* em vez de
   aproximar.
 
