@@ -5,6 +5,7 @@ import { ErroDaApi, SemResposta } from '../api/cliente';
 import { Aviso } from '../componentes/Aviso';
 import { Botao } from '../componentes/Botao';
 import { Campo } from '../componentes/Campo';
+import { CampoDeSenha } from '../componentes/CampoDeSenha';
 
 /**
  * Entrar: telefone e senha.
@@ -112,9 +113,8 @@ export function EntrarPage() {
           placeholder="(21) 99999-0000"
         />
 
-        <Campo
+        <CampoDeSenha
           rotulo="Senha"
-          type="password"
           autoComplete="current-password"
           value={senha}
           onChange={(evento) => setSenha(evento.target.value)}

@@ -13,6 +13,11 @@ import type { LojaDoUsuario } from './tipos';
 export type ContextoDoPainel = {
   lojas: LojaDoUsuario[];
   recarregarLojas: () => void;
+  /**
+   * O nome novo da loja, na lista que já foi lida (W-L). Reler remontaria o painel inteiro e
+   * apagaria o "salvo" que a pessoa acabou de ver.
+   */
+  renomearLoja: (estabelecimentoId: string, nome: string) => void;
 };
 
 export function useContextoDoPainel(): ContextoDoPainel {

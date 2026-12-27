@@ -9,70 +9,20 @@ import { Botao } from '../componentes/Botao';
 import { Campo } from '../componentes/Campo';
 import { caminhoDaSecao } from '../painel/caminhos';
 import { useContextoDoPainel } from '../painel/contextoDoPainel';
-
-type TipoDeOperacao = NovaLoja['tipoDeOperacao'];
-type FormaDePagar = NovaLoja['metodosPorModalidade'][string][number];
-type Fuso = NovaLoja['identificacao']['fusoHorario'];
-
-/**
- * **As listas do formulário saem do contrato pelo typecheck** — o precedente do
- * `ESTADOS`/`ROTULO` da `disponibilidade.ts`. Cada `Record` abaixo é indexado pelo tipo
- * gerado: uma zona, um tipo de operação ou uma forma de pagar a mais ou a menos no
- * contrato, e o `typecheck` cai aqui. As opções em tempo de execução são as chaves dele.
- *
- * Por que não o `--enum-values` do `openapi-typescript`, que exportaria os arrays
- * prontos: medido na W-E, ele gera para os valores do mapa `metodosPorModalidade` um
- * array com tipo errado, e o arquivo gerado deixa de compilar.
- */
-const ROTULO_DO_FUSO: Record<Fuso, string> = {
-  'America/Araguaina': 'Araguaína',
-  'America/Bahia': 'Bahia',
-  'America/Belem': 'Belém',
-  'America/Boa_Vista': 'Boa Vista',
-  'America/Campo_Grande': 'Campo Grande',
-  'America/Cuiaba': 'Cuiabá',
-  'America/Eirunepe': 'Eirunepé',
-  'America/Fortaleza': 'Fortaleza',
-  'America/Maceio': 'Maceió',
-  'America/Manaus': 'Manaus',
-  'America/Noronha': 'Fernando de Noronha',
-  'America/Porto_Velho': 'Porto Velho',
-  'America/Recife': 'Recife',
-  'America/Rio_Branco': 'Rio Branco',
-  'America/Santarem': 'Santarém',
-  'America/Sao_Paulo': 'São Paulo (horário de Brasília)',
-};
-
-/**
- * As modalidades **não** estão no contrato: o mapa `metodosPorModalidade` é declarado
- * com chave `string`, e só as formas de pagar vêm como enum (medido na W-E). Esta é a
- * única lista do formulário que a tela escreve — e uma divergência com o domínio vira
- * 400 com a frase do corpo ilegível (ADR-089), não uma regra a mais aqui. Está no `dividas.md`.
- */
-const MODALIDADES = ['ENTREGA', 'RETIRADA'] as const;
-type Modalidade = (typeof MODALIDADES)[number];
-
-const ROTULO_DA_MODALIDADE: Record<Modalidade, string> = {
-  ENTREGA: 'Entrega',
-  RETIRADA: 'Retirada',
-};
-
-/** O `Record` prende os rótulos ao contrato: um valor novo regerado derruba o typecheck. */
-const ROTULO_DO_TIPO: Record<TipoDeOperacao, string> = {
-  PRODUCAO: 'Produção (cozinha)',
-  SEPARACAO: 'Separação (balcão)',
-  MISTA: 'Mista',
-};
-
-const ROTULO_DA_FORMA: Record<FormaDePagar, string> = {
-  DINHEIRO: 'Dinheiro',
-  CARTAO: 'Cartão',
-  PIX: 'Pix',
-};
-
-const ZONAS = Object.keys(ROTULO_DO_FUSO) as Fuso[];
-const TIPOS_DE_OPERACAO = Object.keys(ROTULO_DO_TIPO) as TipoDeOperacao[];
-const FORMAS_DE_PAGAR = Object.keys(ROTULO_DA_FORMA) as FormaDePagar[];
+import {
+  FORMAS_DE_PAGAR,
+  MODALIDADES,
+  ROTULO_DA_FORMA,
+  ROTULO_DO_FUSO,
+  ROTULO_DO_TIPO,
+  TIPOS_DE_OPERACAO,
+  ZONAS,
+  rotuloDaModalidade,
+  type FormaDePagar,
+  type Fuso,
+  type Modalidade,
+  type TipoDeOperacao,
+} from '../painel/listasDaLoja';
 
 /** ADR-025 §2: *"já preenchido com `America/Sao_Paulo`, que o comerciante pode trocar num toque"*. */
 const FUSO_PADRAO: Fuso = 'America/Sao_Paulo';
@@ -295,10 +245,10 @@ export function CadastroDeLojaPage() {
             <div
               key={modalidade}
               role="group"
-              aria-label={`Formas de pagar na ${ROTULO_DA_MODALIDADE[modalidade].toLowerCase()}`}
+              aria-label={`Formas de pagar na ${rotuloDaModalidade(modalidade).toLowerCase()}`}
             >
               <p className="text-sm font-medium text-slate-700 dark:text-slate-200">
-                {ROTULO_DA_MODALIDADE[modalidade]}
+                {rotuloDaModalidade(modalidade)}
               </p>
               <div className="mt-1 flex flex-wrap gap-4">
                 {FORMAS_DE_PAGAR.map((forma) => (

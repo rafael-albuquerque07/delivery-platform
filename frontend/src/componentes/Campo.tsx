@@ -19,9 +19,11 @@ interface Props extends Omit<InputHTMLAttributes<HTMLInputElement>, 'id' | 'aria
   readonly rotulo: string;
   readonly erro?: string | undefined;
   readonly dica?: ReactNode;
+  /** O que fica dentro da caixa, à direita — o olho da senha (`CampoDeSenha`). */
+  readonly dentro?: ReactNode;
 }
 
-export function Campo({ rotulo, erro, dica, ...resto }: Props) {
+export function Campo({ rotulo, erro, dica, dentro, ...resto }: Props) {
   const id = useId();
   const idDoErro = `${id}-erro`;
   const idDaDica = `${id}-dica`;
@@ -35,21 +37,25 @@ export function Campo({ rotulo, erro, dica, ...resto }: Props) {
       <label htmlFor={id} className="text-sm font-medium text-slate-700 dark:text-slate-200">
         {rotulo}
       </label>
-      <input
-        {...resto}
-        id={id}
-        aria-invalid={erro !== undefined}
-        aria-describedby={descricao.length > 0 ? descricao : undefined}
-        className={[
-          'rounded-md border px-3 py-2 text-base outline-none transition',
-          'bg-white text-slate-900 placeholder:text-slate-400',
-          'dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500',
-          'focus-visible:ring-2 focus-visible:ring-offset-1',
-          erro !== undefined
-            ? 'border-red-500 focus-visible:ring-red-500'
-            : 'border-slate-300 focus-visible:ring-slate-500 dark:border-slate-700',
-        ].join(' ')}
-      />
+      <div className="relative flex flex-col">
+        <input
+          {...resto}
+          id={id}
+          aria-invalid={erro !== undefined}
+          aria-describedby={descricao.length > 0 ? descricao : undefined}
+          className={[
+            'rounded-md border py-2 pl-3 text-base outline-none transition',
+            dentro === undefined ? 'pr-3' : 'pr-12',
+            'bg-white text-slate-900 placeholder:text-slate-400',
+            'dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500',
+            'focus-visible:ring-2 focus-visible:ring-offset-1',
+            erro !== undefined
+              ? 'border-red-500 focus-visible:ring-red-500'
+              : 'border-slate-300 focus-visible:ring-slate-500 dark:border-slate-700',
+          ].join(' ')}
+        />
+        {dentro}
+      </div>
       {dica !== undefined && (
         <p id={idDaDica} className="text-xs text-slate-500 dark:text-slate-400">
           {dica}

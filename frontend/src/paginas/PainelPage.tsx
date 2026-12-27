@@ -64,6 +64,7 @@ export function PainelPage() {
 
 function LojasDoPainel({ recarregarLojas }: { recarregarLojas: () => void }) {
   const lojas = useRecurso<LojaDoUsuario[]>('/api/v1/me/estabelecimentos');
+  const [renomeadas, definirRenomeadas] = useState<Record<string, string>>({});
 
   if (lojas.estado === 'carregando') {
     return <p className="text-sm text-slate-500 dark:text-slate-400">Carregando as suas lojas…</p>;
@@ -77,6 +78,14 @@ function LojasDoPainel({ recarregarLojas }: { recarregarLojas: () => void }) {
     );
   }
 
-  const contexto: ContextoDoPainel = { lojas: lojas.dados, recarregarLojas };
+  const contexto: ContextoDoPainel = {
+    lojas: lojas.dados.map((loja) => ({
+      ...loja,
+      nome: renomeadas[loja.estabelecimentoId] ?? loja.nome,
+    })),
+    recarregarLojas,
+    renomearLoja: (estabelecimentoId, nome) =>
+      definirRenomeadas((atual) => ({ ...atual, [estabelecimentoId]: nome })),
+  };
   return <Outlet context={contexto} />;
 }

@@ -130,6 +130,7 @@ function EditorDoHorario({
   function mudar(dia: Dia, faixas: Faixa[]) {
     definirSemana((atual) => ({ ...atual, [dia]: faixas }));
     definirSalvo(false);
+    definirRecusa(null);
     definirConfirmandoVazio(false);
   }
 

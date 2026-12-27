@@ -1,6 +1,5 @@
-import { useState, type FormEvent, type ReactNode } from 'react';
+import { useState, type FormEvent } from 'react';
 
-import { fraseDaRecusa } from '../api/cardapio';
 import {
   caminhoDasAreas,
   caminhoDoDesconto,
@@ -12,19 +11,35 @@ import {
   type DescontoDeRetirada,
   type PedidoMinimo,
 } from '../api/configuracao';
-import { useRecurso, type Recurso } from '../api/useRecurso';
-import { useSessao } from '../auth/useSessao';
+import { useRecurso } from '../api/useRecurso';
 import { Aviso } from '../componentes/Aviso';
 import { Botao } from '../componentes/Botao';
 import { Campo } from '../componentes/Campo';
+import { Bloco } from './Bloco';
+import {
+  BlocoDasModalidades,
+  BlocoDoDocumento,
+  BlocoDoFuso,
+  BlocoDoTroco,
+  BlocoDosDados,
+} from './BlocosDoCadastro';
 import { HorarioDaSemana } from './HorarioDaSemana';
+import { emOrdem, rotuloDaModalidade } from './listasDaLoja';
+import { numeroDe, textoDe } from './numeros';
 import { precoLegivel } from './produtos';
+import { useGravacao } from './useGravacao';
 
 /**
- * A seção **Configuração da loja** (ADR-082): o que a `CONFIGURAR_LOJA` cobre, numa tela — o
- * horário, o pedido mínimo, o desconto de retirada e as áreas de entrega. Cada bloco lê e
- * salva o seu sub-recurso, como as rotas são (ADR-073 §1): um `PUT` por bloco, e a tela mostra
- * o que voltou.
+ * A seção **Configuração da loja** (ADR-082): o que a `CONFIGURAR_LOJA` cobre, numa tela. Desde
+ * a W-L, também o que o cadastro gravou (ADR-092), nos blocos do `BlocosDoCadastro.tsx`. Cada
+ * bloco lê e salva o seu sub-recurso, como as rotas são (ADR-073 §1): um `PUT` por bloco, e a
+ * tela mostra o que voltou.
+ *
+ * <h2>A modalidade que entra ou sai relê o mínimo e o desconto</h2>
+ *
+ * O servidor muda os dois junto: o mínimo da modalidade que entrou ou saiu, e o desconto quando a
+ * retirada sai (ADR-092, Decisão 4). A `key` remonta os dois blocos, e o que estava digitado neles
+ * se perde. Mudar só o tipo ou a forma de pagar não os relê, e o digitado fica.
  *
  * <h2>Zero é um valor, e ausência não é zero</h2>
  *
@@ -41,7 +56,17 @@ import { precoLegivel } from './produtos';
  * veio (ADR-055). A tela lê o texto do campo como número e não faz conta nenhuma
  * (`premissas-do-front.md` §3).
  */
-export function ConfiguracaoDaLoja({ estabelecimentoId }: { estabelecimentoId: string }) {
+export function ConfiguracaoDaLoja({
+  estabelecimentoId,
+  administrador,
+  aoRenomear,
+}: {
+  estabelecimentoId: string;
+  /** Só ele vê o bloco do documento. Conveniência: quem recusa é o servidor (ADR-092). */
+  administrador: boolean;
+  aoRenomear: (nome: string) => void;
+}) {
+  const [geracao, definirGeracao] = useState(0);
   return (
     <div className="flex flex-col gap-10">
       <header>
@@ -49,9 +74,17 @@ export function ConfiguracaoDaLoja({ estabelecimentoId }: { estabelecimentoId: s
           Configuração da loja
         </h2>
       </header>
+      <BlocoDosDados estabelecimentoId={estabelecimentoId} aoRenomear={aoRenomear} />
+      {administrador && <BlocoDoDocumento estabelecimentoId={estabelecimentoId} />}
       <HorarioDaSemana estabelecimentoId={estabelecimentoId} />
-      <BlocoDoPedidoMinimo estabelecimentoId={estabelecimentoId} />
-      <BlocoDoDesconto estabelecimentoId={estabelecimentoId} />
+      <BlocoDoFuso estabelecimentoId={estabelecimentoId} />
+      <BlocoDasModalidades
+        estabelecimentoId={estabelecimentoId}
+        aoSalvar={() => definirGeracao((atual) => atual + 1)}
+      />
+      <BlocoDoPedidoMinimo key={`minimo-${geracao}`} estabelecimentoId={estabelecimentoId} />
+      <BlocoDoDesconto key={`desconto-${geracao}`} estabelecimentoId={estabelecimentoId} />
+      <BlocoDoTroco estabelecimentoId={estabelecimentoId} />
       <BlocoDasAreas estabelecimentoId={estabelecimentoId} />
     </div>
   );
@@ -71,95 +104,6 @@ function descontoLegivel(valor: number | undefined): string {
 /** Taxa zero é entrega grátis **nesta área** — e só existe porque a área existe (M11). */
 function taxaLegivel(valor: number | undefined): string {
   return valor === 0 ? 'entrega grátis' : precoLegivel(valor);
-}
-
-/** Texto do formulário para o número do contrato — leitura, não conta. Vazio vira `NaN`. */
-function numeroDe(texto: string): number {
-  return texto.trim() === '' ? Number.NaN : Number(texto.replace(',', '.'));
-}
-
-function textoDe(valor: number | undefined): string {
-  return valor === undefined ? '' : String(valor).replace('.', ',');
-}
-
-/**
- * As modalidades não estão no contrato (o mapa é de chave `string`, medido na W-E). A tela
- * mostra as chaves que a leitura devolveu, e nenhuma outra; a desconhecida aparece com o nome
- * que veio, sem conceder nada (`premissas-do-front.md` §4.1).
- */
-const ROTULO_DA_MODALIDADE: Record<string, string> = { ENTREGA: 'Entrega', RETIRADA: 'Retirada' };
-const ORDEM_DA_MODALIDADE = ['ENTREGA', 'RETIRADA'];
-
-function rotuloDaModalidade(chave: string): string {
-  return ROTULO_DA_MODALIDADE[chave] ?? chave;
-}
-
-function emOrdem(chaves: string[]): string[] {
-  const conhecidas = ORDEM_DA_MODALIDADE.filter((chave) => chaves.includes(chave));
-  const outras = chaves.filter((chave) => !ORDEM_DA_MODALIDADE.includes(chave)).sort();
-  return [...conhecidas, ...outras];
-}
-
-// ------------------------------------------------------------------ o bloco
-
-function Bloco<T>({
-  titulo,
-  descricao,
-  recurso,
-  carregando,
-  semPermissao,
-  falha,
-  children,
-}: {
-  titulo: string;
-  descricao: string;
-  recurso: Recurso<T>;
-  carregando: string;
-  semPermissao: string;
-  falha: string;
-  children: (dados: T) => ReactNode;
-}) {
-  const frase =
-    recurso.estado === 'erro' ? fraseDaRecusa(recurso.erro, { 403: semPermissao }, falha) : null;
-  return (
-    <section className="flex flex-col gap-4">
-      <header>
-        <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-50">{titulo}</h3>
-        <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{descricao}</p>
-      </header>
-      {recurso.estado === 'carregando' && (
-        <p className="text-sm text-slate-600 dark:text-slate-400">{carregando}</p>
-      )}
-      {frase !== null && <Aviso tom="erro">{frase}</Aviso>}
-      {recurso.estado === 'pronto' && children(recurso.dados)}
-    </section>
-  );
-}
-
-/** O estado de uma gravação: enviando, a recusa que voltou, e o "salvo". */
-function useGravacao(fraseDo403: string, falha: string) {
-  const token = useSessao().sessao?.token;
-  const [enviando, definirEnviando] = useState(false);
-  const [recusa, definirRecusa] = useState<string | null>(null);
-  const [salvo, definirSalvo] = useState(false);
-
-  async function gravar<R>(enviar: (token: string) => Promise<R>, aoGravar: (r: R) => void) {
-    if (token === undefined) return;
-    definirEnviando(true);
-    definirRecusa(null);
-    definirSalvo(false);
-    try {
-      aoGravar(await enviar(token));
-      definirSalvo(true);
-    } catch (erro) {
-      const frase = fraseDaRecusa(erro, { 403: fraseDo403 }, falha);
-      if (frase !== null) definirRecusa(frase);
-    } finally {
-      definirEnviando(false);
-    }
-  }
-
-  return { enviando, recusa, salvo, gravar, mexeu: () => definirSalvo(false) };
 }
 
 // ------------------------------------------------------------------ o pedido mínimo

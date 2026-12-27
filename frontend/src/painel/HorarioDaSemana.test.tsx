@@ -307,4 +307,16 @@ describe('HorarioDaSemana · C, salvar', () => {
     expect(campo('Sexta-feira, faixa 1: fecha às')).toHaveValue('22:30');
     expect(screen.queryByText('Horário salvo.')).toBeNull();
   });
+
+  it('17 · a recusa sai quando uma faixa muda (ADR-067 §5)', async () => {
+    servidor(SEXTA, () => Promise.reject(new ErroDaApi(400, 'faixa repetida')));
+    montar();
+    await screen.findByRole('button', { name: 'Salvar horário' });
+    await salvar();
+    await screen.findByRole('alert');
+
+    digitar('Sexta-feira, faixa 1: fecha às', '22:30');
+
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
 });

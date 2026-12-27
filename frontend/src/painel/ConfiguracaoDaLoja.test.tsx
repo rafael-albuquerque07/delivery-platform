@@ -55,6 +55,11 @@ function servidor(
     'pedido-minimo': MINIMO,
     'desconto-retirada': DESCONTO,
     'areas-entrega': { areasDeEntrega: [AFOGADOS, CENTRO] },
+    // Os do cadastro (W-L), que têm teste próprio no BlocosDoCadastro.test.tsx.
+    'dados-da-loja': {},
+    'fuso-horario': { fusoHorario: 'America/Recife' },
+    modalidades: {},
+    troco: {},
     ...lido,
   };
   chamarFalso.mockImplementation((caminho: string, opcoes?: Opcoes) => {
@@ -69,7 +74,7 @@ function servidor(
 function montar() {
   return render(
     <SessaoProvider>
-      <ConfiguracaoDaLoja estabelecimentoId="p1" />
+      <ConfiguracaoDaLoja estabelecimentoId="p1" administrador={false} aoRenomear={vi.fn()} />
     </SessaoProvider>,
   );
 }

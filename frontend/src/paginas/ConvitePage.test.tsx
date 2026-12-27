@@ -316,6 +316,8 @@ describe('ConvitePage', () => {
 
       expect(await screen.findByText('Aceitando o convite…')).toBeInTheDocument();
       expect(screen.queryByRole('button', { name: 'Aceitar convite' })).toBeNull();
+      // A frase aparece um instante antes de o pedido sair; soltar antes dele não soltaria nada.
+      await waitFor(() => expect(aceitesPedidos()).toBe(1));
       soltar({ estabelecimentoId: 'p1', papel: 'COLABORADOR', permissoes: [] });
       await waitFor(() => expect(onde()).toHaveTextContent('/painel/lojas/p1'));
       expect(aceitesPedidos()).toBe(1);

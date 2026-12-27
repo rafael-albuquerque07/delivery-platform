@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, useLocation } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
@@ -24,6 +24,8 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  // A desmontagem antes do reset: um efeito pendente da tela que sai não pode cair no dublê já zerado.
+  cleanup();
   chamarFalso.mockReset();
 });
 
@@ -227,6 +229,40 @@ describe('PainelPage', () => {
     await waitFor(() => expect(onde()).toHaveTextContent('/painel/lojas/q3/configuracao'));
     expect(await screen.findByRole('heading', { name: 'Horário' })).toBeInTheDocument();
     expect(caminhosPedidos()).toContain('/api/v1/merchants/q3/settings/horario');
+  });
+
+  it('19 · corrigir o nome da loja muda o seletor na hora, sem reler as lojas nem apagar o "salvo" (W-L)', async () => {
+    responder([QUIOSQUE, CANTINA]);
+    const ler = chamarFalso.getMockImplementation() as (caminho: string) => Promise<unknown>;
+    chamarFalso.mockImplementation((caminho: string, opcoes?: { corpo?: unknown }) =>
+      caminho.endsWith('/settings/dados-da-loja')
+        ? Promise.resolve(opcoes?.corpo ?? { nome: 'Quiosque' })
+        : ler(caminho),
+    );
+
+    montar('/painel/lojas/q3/configuracao');
+    const nome = await screen.findByLabelText('Nome da loja');
+    await userEvent.clear(nome);
+    await userEvent.type(nome, 'Quiosque da Praia');
+    await userEvent.click(screen.getByRole('button', { name: 'Salvar dados' }));
+
+    expect(await screen.findByRole('option', { name: /Quiosque da Praia/ })).toBeInTheDocument();
+    expect(screen.getByText('Dados da loja salvos.')).toBeInTheDocument();
+    expect(caminhosPedidos().filter((um) => um === '/api/v1/me/estabelecimentos')).toHaveLength(1);
+  });
+
+  it('20 · o bloco do documento aparece para o administrador, e não para o colaborador que configura (W-L)', async () => {
+    responder([QUIOSQUE, { ...CANTINA, papel: 'COLABORADOR', permissoes: ['CONFIGURAR_LOJA'] }]);
+
+    // Por texto, e não por papel: nove blocos na tela, e a busca por papel percorre todos.
+    const primeira = montar('/painel/lojas/q3/configuracao');
+    expect(await screen.findByText('CPF ou CNPJ')).toBeInTheDocument();
+    primeira.unmount();
+
+    montar('/painel/lojas/c2/configuracao');
+    expect(await screen.findByText('Dados da loja')).toBeInTheDocument();
+    expect(screen.queryByText('CPF ou CNPJ')).toBeNull();
+    expect(caminhosPedidos()).not.toContain('/api/v1/merchants/c2/settings/documento');
   });
 
   it('C11 · o nome na lista leva ao endereço do produto', async () => {

@@ -168,12 +168,22 @@ export function ProdutoDaSecao({ secao }: { secao: Secao }) {
 }
 
 /**
- * `/painel/lojas/:id/configuracao` — o horário, o pedido mínimo, o desconto de retirada e as
- * áreas de entrega, um bloco cada (ADR-082). A `key` remonta os quatro ao trocar de loja.
+ * `/painel/lojas/:id/configuracao` — um bloco por sub-recurso da loja (ADR-082, ADR-092). A
+ * `key` remonta todos ao trocar de loja. O papel abre o bloco do documento, e o nome salvo vai
+ * para o seletor.
  */
 export function ConfiguracaoDaLojaDoPainel() {
   const { estabelecimentoId = '' } = useParams();
-  return <ConfiguracaoDaLoja key={estabelecimentoId} estabelecimentoId={estabelecimentoId} />;
+  const { lojas, renomearLoja } = useContextoDoPainel();
+  const loja = lojas.find((uma) => uma.estabelecimentoId === estabelecimentoId);
+  return (
+    <ConfiguracaoDaLoja
+      key={estabelecimentoId}
+      estabelecimentoId={estabelecimentoId}
+      administrador={loja?.papel === 'ADMINISTRADOR'}
+      aoRenomear={(nome) => renomearLoja(estabelecimentoId, nome)}
+    />
+  );
 }
 
 /** `/painel/lojas/:id/horario`, o endereço da W-H: o horário mora dentro da configuração. */

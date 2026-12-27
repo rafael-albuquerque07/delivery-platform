@@ -6,6 +6,7 @@ import { ErroDaApi, SemResposta } from '../api/cliente';
 import { Aviso } from '../componentes/Aviso';
 import { Botao } from '../componentes/Botao';
 import { Campo } from '../componentes/Campo';
+import { CampoDeSenha } from '../componentes/CampoDeSenha';
 
 /**
  * Cadastro em dois passos, porque a API tem dois passos.
@@ -184,9 +185,8 @@ export function CadastrarPage() {
             value={nome}
             onChange={(evento) => setNome(evento.target.value)}
           />
-          <Campo
+          <CampoDeSenha
             rotulo="Senha"
-            type="password"
             autoComplete="new-password"
             value={senha}
             onChange={(evento) => setSenha(evento.target.value)}
