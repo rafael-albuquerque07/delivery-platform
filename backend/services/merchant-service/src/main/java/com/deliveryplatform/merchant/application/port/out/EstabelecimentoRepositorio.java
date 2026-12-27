@@ -27,6 +27,16 @@ public interface EstabelecimentoRepositorio {
     Optional<Estabelecimento> buscarPorId(UUID id);
 
     /**
+     * A loja, com a linha dela travada até o fim da transação de quem chama (E-11, ADR-092). É por
+     * aqui que toda alteração da loja a lê: a gravação é do agregado inteiro, e duas alterações
+     * simultâneas lidas com {@link #buscarPorId} gravariam uma por cima da outra — ou, juntas, uma
+     * loja que o agregado recusa construir de volta.
+     *
+     * <p>Exige transação aberta: sem ela o cadeado morreria antes da escrita.
+     */
+    Optional<Estabelecimento> buscarParaAlterar(UUID id);
+
+    /**
      * Todos os estabelecimentos, sem paginação. O único chamador é a varredura de
      * abertura (ADR-046), que precisa perguntar a cada loja se está dentro do
      * horário. É exceção deliberada à paginação obrigatória, com custo e gatilho

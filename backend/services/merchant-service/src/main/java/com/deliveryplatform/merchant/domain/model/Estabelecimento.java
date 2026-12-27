@@ -1,5 +1,6 @@
 package com.deliveryplatform.merchant.domain.model;
 
+import com.deliveryplatform.merchant.domain.exception.FusoComALojaNoHorario;
 import com.deliveryplatform.valuetypes.Money;
 
 import java.time.DayOfWeek;
@@ -35,7 +36,9 @@ import java.util.UUID;
  * <p><b>Imutável, e a alteração devolve outra loja.</b> O primeiro ato que altera a
  * loja é {@link #comHorario} (E-4, ADR-073); {@link #comDescontoDeRetirada} e
  * {@link #comPedidoMinimo} (E-9, ADR-080) e {@link #comAreasDeEntrega} (E-10, ADR-081)
- * seguem a mesma forma. O horário segue o
+ * seguem a mesma forma, e a E-11 (ADR-092) lhe deu a correção do que o cadastro gravou:
+ * {@link #comDados}, {@link #comDocumento}, {@link #comFusoHorario}, {@link #comModalidades} e
+ * {@link #comPoliticaDeTroco}. O horário segue o
  * {@code Disponibilidade.com(Pausa)}: os campos continuam {@code final}, e a loja nova
  * passa pelo mesmo construtor e pelas mesmas verificações. O horário não tem evento
  * próprio — o que ele muda é {@code aberto}, e quem publica isso é a varredura da
@@ -245,6 +248,58 @@ public final class Estabelecimento {
     public Estabelecimento comAreasDeEntrega(List<AreaDeEntrega> areas) {
         return new Estabelecimento(
                 id, identificacao, operacao, politicaDeTroco, disponibilidade, areas);
+    }
+
+    /** A mesma loja com o nome, o telefone e o endereço corrigidos (E-11, ADR-092). */
+    public Estabelecimento comDados(
+            String nome, Telefone telefone, String enderecoTextual, String bairro) {
+        return comIdentificacao(identificacao.comDados(nome, telefone, enderecoTextual, bairro));
+    }
+
+    /**
+     * A mesma loja com outro documento (E-11, ADR-092). <b>Quem pode trocá-lo, e o registro do que
+     * saiu, são do caso de uso</b>: o agregado não sabe quem pede.
+     */
+    public Estabelecimento comDocumento(Documento outro) {
+        return comIdentificacao(identificacao.comDocumento(outro));
+    }
+
+    /**
+     * A mesma loja em outro fuso — <b>só com ela fora do horário de funcionamento</b> (E-11,
+     * ADR-092). Com uma faixa em curso, trocar o relógio moveria o começo e o fim do expediente que
+     * está acontecendo.
+     *
+     * <p><b>Pergunta {@code inicioDaFaixaEm}, e não {@code abertaEm}</b>, pelo motivo de
+     * {@link #expedienteParaCarimbo}: a pausa acontece dentro de um expediente, e a loja pausada às
+     * 20h continua no expediente dela. Loja sem horário nunca está em um, e troca quando quiser.
+     *
+     * <p>O fuso igual ao que já está não é troca, e passa a qualquer hora.
+     */
+    public Estabelecimento comFusoHorario(FusoHorario outro, Instant agora) {
+        if (outro.equals(identificacao.fusoHorario())) {
+            return this;
+        }
+        if (disponibilidade.inicioDaFaixaEm(agora, identificacao.fusoHorario()).isPresent()) {
+            throw new FusoComALojaNoHorario();
+        }
+        return comIdentificacao(identificacao.comFusoHorario(outro));
+    }
+
+    /** A mesma loja com outro tipo e outras modalidades (E-11, ADR-092); ver {@link Operacao#comModalidades}. */
+    public Estabelecimento comModalidades(
+            TipoDeOperacao tipo, Map<Modalidade, Set<MetodoPagamento>> metodos) {
+        return comOperacao(operacao.comModalidades(tipo, metodos));
+    }
+
+    /** A mesma loja com outra política de troco (E-11, ADR-092). */
+    public Estabelecimento comPoliticaDeTroco(PoliticaDeTroco outra) {
+        return new Estabelecimento(
+                id, identificacao, operacao, outra, disponibilidade, areasDeEntrega);
+    }
+
+    private Estabelecimento comIdentificacao(Identificacao outra) {
+        return new Estabelecimento(
+                id, outra, operacao, politicaDeTroco, disponibilidade, areasDeEntrega);
     }
 
     private Estabelecimento comOperacao(Operacao outra) {

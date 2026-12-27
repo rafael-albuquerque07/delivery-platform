@@ -49,7 +49,7 @@ public class DefinirPedidoMinimoService implements DefinirPedidoMinimo {
                 .filter(vinculo -> vinculo.pode(Permissao.CONFIGURAR_LOJA))
                 .orElseThrow(AcessoNegado::new);
 
-        Estabelecimento loja = estabelecimentos.buscarPorId(lojaId).orElseThrow(AcessoNegado::new);
+        Estabelecimento loja = estabelecimentos.buscarParaAlterar(lojaId).orElseThrow(AcessoNegado::new);
 
         Map<Modalidade, Money> emReais = new EnumMap<>(Modalidade.class);
         minimos.forEach((modalidade, valor) -> emReais.put(modalidade, Money.de(valor)));

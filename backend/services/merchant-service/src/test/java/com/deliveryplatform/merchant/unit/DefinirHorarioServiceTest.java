@@ -82,7 +82,7 @@ class DefinirHorarioServiceTest {
     void com_a_permissao_grava() {
         when(membros.buscarPorUsuarioELoja(AUTOR, LOJA))
                 .thenReturn(Optional.of(vinculoCom(Permissao.CONFIGURAR_LOJA)));
-        when(estabelecimentos.buscarPorId(LOJA)).thenReturn(Optional.of(LojaDeTeste.pizzaria()));
+        when(estabelecimentos.buscarParaAlterar(LOJA)).thenReturn(Optional.of(LojaDeTeste.pizzaria()));
         when(estabelecimentos.salvar(any())).thenAnswer(chamada -> chamada.getArgument(0));
 
         var horario = servico().definir(LOJA, AUTOR, SEXTA);
@@ -112,7 +112,7 @@ class DefinirHorarioServiceTest {
     void traduz_faixa_repetida() {
         when(membros.buscarPorUsuarioELoja(AUTOR, LOJA))
                 .thenReturn(Optional.of(vinculoCom(Permissao.CONFIGURAR_LOJA)));
-        when(estabelecimentos.buscarPorId(LOJA)).thenReturn(Optional.of(LojaDeTeste.pizzaria()));
+        when(estabelecimentos.buscarParaAlterar(LOJA)).thenReturn(Optional.of(LojaDeTeste.pizzaria()));
         var almoco = new FaixaPedida(LocalTime.of(11, 0), LocalTime.of(14, 0));
         var repetida = Map.of(DayOfWeek.MONDAY, List.of(almoco, almoco));
 

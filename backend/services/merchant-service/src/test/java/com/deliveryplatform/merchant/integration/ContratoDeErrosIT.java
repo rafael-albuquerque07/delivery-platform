@@ -5,6 +5,7 @@ import com.deliveryplatform.merchant.application.port.out.MembroRepositorio;
 import com.deliveryplatform.merchant.domain.model.EstadoDoMembro;
 import com.deliveryplatform.merchant.domain.model.Membro;
 import com.deliveryplatform.merchant.domain.model.Papel;
+import com.deliveryplatform.merchant.domain.model.Pausa;
 import com.deliveryplatform.merchant.domain.model.Permissao;
 import com.deliveryplatform.merchant.support.IdentityDeMentira;
 import com.deliveryplatform.merchant.support.Infraestrutura;
@@ -109,6 +110,67 @@ class ContratoDeErrosIT extends Infraestrutura {
     }
 
     private List<Provocacao> provocacoes() {
+        return Stream.concat(dasOutrasRotas().stream(), daCorrecaoDoCadastro()).toList();
+    }
+
+    /**
+     * Os cinco sub-recursos da correção do cadastro (ADR-092): 200, 400, 401 e 403 em cada operação, e o
+     * 409 do fuso. O documento é do administrador: quem o provoca com 403 é um colaborador com
+     * {@code CONFIGURAR_LOJA}.
+     */
+    private Stream<Provocacao> daCorrecaoDoCadastro() {
+        Map<String, String> recusados = Map.of(
+                CadastroDaLojaIT.DADOS_DA_LOJA, CadastroDaLojaIT.CORPOS.get(CadastroDaLojaIT.DADOS_DA_LOJA)
+                        .replace("(81) 98765-4321", "abc"),
+                CadastroDaLojaIT.DOCUMENTO, "{\"documento\":\"123\"}",
+                CadastroDaLojaIT.FUSO, "{\"fusoHorario\":\"Europe/Lisbon\"}",
+                CadastroDaLojaIT.MODALIDADES, "{\"tipoDeOperacao\":\"MISTA\",\"metodosPorModalidade\":{}}",
+                CadastroDaLojaIT.TROCO,
+                "{\"fundoMaximoDeTroco\":-1,\"aceitaPedidoSemTrocoDisponivel\":true}");
+
+        Stream<Provocacao> comuns = recusados.entrySet().stream().flatMap(entrada -> {
+            String uri = entrada.getKey();
+            String caminho = uri.formatted("{estabelecimentoId}");
+            String corpo = CadastroDaLojaIT.CORPOS.get(uri);
+            Permissao quaseLa = uri.equals(CadastroDaLojaIT.DOCUMENTO)
+                    ? Permissao.CONFIGURAR_LOJA : Permissao.GERENCIAR_EQUIPE;
+            return Stream.of(
+                    new Provocacao("GET", caminho, 400, "identificador da loja que não é UUID",
+                            () -> get(uri.formatted("nao-e-uuid"), estranho())),
+                    new Provocacao("GET", caminho, 401, "sem token",
+                            () -> get(uri.formatted(UUID.randomUUID()), null)),
+                    new Provocacao("GET", caminho, 403, "colaborador só com " + quaseLa,
+                            () -> {
+                                UUID loja = loja();
+                                return get(uri.formatted(loja), IDENTITY.tokenDe(vinculado(loja, quaseLa)));
+                            }),
+                    new Provocacao("PUT", caminho, 400, "corpo que o domínio recusa",
+                            () -> {
+                                UUID loja = loja();
+                                return put(uri.formatted(loja), entrada.getValue(), IDENTITY.tokenDe(dono(loja)));
+                            }),
+                    new Provocacao("PUT", caminho, 401, "sem token",
+                            () -> put(uri.formatted(UUID.randomUUID()), corpo, null)),
+                    new Provocacao("PUT", caminho, 403, "colaborador só com " + quaseLa,
+                            () -> {
+                                UUID loja = loja();
+                                return put(uri.formatted(loja), corpo,
+                                        IDENTITY.tokenDe(vinculado(loja, quaseLa)));
+                            }));
+        });
+
+        return Stream.concat(comuns, Stream.of(new Provocacao(
+                "PUT", CadastroDaLojaIT.FUSO.formatted("{estabelecimentoId}"), 409,
+                "a loja está no horário de funcionamento",
+                () -> {
+                    UUID aberta = lojas.salvar(CadastroDaLojaIT.sempreNoHorario(Pausa.nenhuma())).getId();
+                    return put(CadastroDaLojaIT.FUSO.formatted(aberta),
+                            CadastroDaLojaIT.CORPOS.get(CadastroDaLojaIT.FUSO),
+                            IDENTITY.tokenDe(dono(aberta)));
+                })));
+    }
+
+    private List<Provocacao> dasOutrasRotas() {
         return List.of(
                 new Provocacao("GET", CONTEXTO, 400, "identificador da loja que não é UUID",
                         () -> get("/internal/merchants/nao-e-uuid/me/contexto-de-acesso", estranho())),
@@ -410,6 +472,12 @@ class ContratoDeErrosIT extends Infraestrutura {
         membros.salvar(Membro.reconstituir(UUID.randomUUID(), pessoa, loja,
                 Papel.COLABORADOR, EnumSet.of(permissao), EstadoDoMembro.ATIVO, agora, agora));
         return pessoa;
+    }
+
+    /** O fundador da loja: administrador, com todas as permissões. */
+    private UUID dono(UUID loja) {
+        return membros.salvar(Membro.fundador(UUID.randomUUID(), loja,
+                Instant.now().truncatedTo(ChronoUnit.MICROS))).getUsuarioId();
     }
 
     /** Um convite emitido pela rota de verdade, oferecendo uma permissão que o dono tem. */

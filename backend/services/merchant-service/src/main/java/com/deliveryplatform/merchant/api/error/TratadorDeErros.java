@@ -9,6 +9,7 @@ import com.deliveryplatform.merchant.application.exception.AreasRecusadas;
 import com.deliveryplatform.merchant.application.exception.HorarioRecusado;
 import com.deliveryplatform.merchant.application.exception.OperacaoRecusada;
 import com.deliveryplatform.merchant.domain.exception.ConviteInvalido;
+import com.deliveryplatform.merchant.domain.exception.FusoComALojaNoHorario;
 import com.deliveryplatform.merchant.domain.exception.JaPertenceAEquipe;
 import com.deliveryplatform.merchant.application.exception.SemExpedientePorHorario;
 import org.springframework.http.HttpStatus;
@@ -23,7 +24,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 /**
- * Catorze tratadores, e cada um devolve o código que monta no {@code ProblemDetail}:
+ * Quinze tratadores, e cada um devolve o código que monta no {@code ProblemDetail}:
  *
  * <ul>
  *   <li>{@code AcessoNegado} → 403, o mesmo corpo para os três casos de M7;</li>
@@ -37,13 +38,14 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
  *   <li>{@code ConviteInvalido} → 404, a mesma frase para os quatro casos (ADR-069 §3);</li>
  *   <li>{@code ConviteSemAutoridade} → 409 (ADR-069 §5);</li>
  *   <li>{@code JaPertenceAEquipe} → 409;</li>
+ *   <li>{@code FusoComALojaNoHorario} → 409 (E-11, ADR-092);</li>
  *   <li>{@code MethodArgumentNotValidException} → 400, com a lista dos {@code campos} (T-1, ADR-089);</li>
  *   <li>{@code HttpMessageNotReadableException} → 400 (T-1, ADR-089);</li>
  *   <li>{@code MethodArgumentTypeMismatchException} → 400 (T-1, ADR-089).</li>
  * </ul>
  *
- * <p>Até a I-1 esta frase dizia "Dois tratadores": o arquivo tinha onze antes da T-1, e catorze
- * depois.
+ * <p>Até a I-1 esta frase dizia "Dois tratadores": o arquivo tinha onze antes da T-1, catorze
+ * depois, e quinze desde a E-11.
  *
  * <p><b>O contrato não sai daqui.</b> Cada rota declara as próprias recusas em
  * {@code @ApiResponses}, e o {@code ContratoDeErrosIT} prova as duas direções
@@ -88,10 +90,10 @@ public class TratadorDeErros {
     }
 
     /**
-     * 400 para a loja que o agregado recusa (ADR-060). Nasce de um ponto só — a
-     * construção no {@code CriarEstabelecimentoService} —, e por isso é tipo próprio e
-     * não {@code IllegalArgumentException}: um tratador desse tipo transformaria em 400
-     * todo defeito que o lançasse.
+     * 400 para a loja que o agregado recusa (ADR-060), ao nascer ou ao ser corrigida (ADR-092).
+     * Nasce de um ponto só — o {@code CadastroDeLojaRecusado.recusando}, em volta de cada
+     * construção —, e por isso é tipo próprio e não {@code IllegalArgumentException}: um tratador
+     * desse tipo transformaria em 400 todo defeito que o lançasse.
      *
      * <p><b>O {@code detail} é escrito aqui, por motivo — nunca
      * {@code excecao.getMessage()}</b> (W-E). A tela o mostra como veio (ADR-055), e a
@@ -182,6 +184,16 @@ public class TratadorDeErros {
     }
 
     /**
+     * 409: trocar o fuso com a loja no horário de funcionamento (ADR-092). O mesmo pedido passa
+     * depois que ela fechar, e a frase diz isso.
+     */
+    @ExceptionHandler(FusoComALojaNoHorario.class)
+    public ProblemDetail fusoComALojaNoHorario(FusoComALojaNoHorario excecao) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT,
+                "a loja está no horário de funcionamento; troque o fuso depois que ela fechar");
+    }
+
+    /**
      * O {@code instance} fixo, e não o caminho do pedido. Sem isto o Spring o preenche com a
      * URI — e a URI do convite <b>contém o token</b>: toda recusa o ecoaria no corpo, um lugar
      * a mais onde a credencial aparece (ADR-069 §1). Medido na E-2, ao escrever o teste.
@@ -243,8 +255,9 @@ public class TratadorDeErros {
     }
 
     /**
-     * 400: o corpo veio fora da forma do DTO — campo ausente, em branco, nulo, ou mais longo do
-     * que o DTO aceita: o nome da área de entrega, o bairro e o CEP das condições (ADR-089).
+     * 400: o corpo veio fora da forma do DTO — campo ausente, em branco, nulo, ou maior do
+     * que o DTO aceita: o nome da área de entrega, o bairro e o CEP das condições (ADR-089), e o
+     * nome, o endereço, o bairro e o fundo de troco da loja (E-11).
      *
      * <p>O {@code detail} é para gente, porque a tela o mostra como veio (ADR-055). Os nomes dos
      * campos recusados vão na propriedade {@code campos}, para quem chama a API sem tela. O valor

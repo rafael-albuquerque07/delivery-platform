@@ -184,6 +184,28 @@ class CriarEstabelecimentoIT extends Infraestrutura {
         assertThat(resposta.get("campos")).isEqualTo(List.of("identificacao.nome"));
     }
 
+    /** Até a E-11, o valor maior que a coluna passava do DTO e caía no banco, como 500. */
+    @Test
+    void fundo_de_troco_maior_que_a_coluna_e_400_e_nao_500() {
+        Map<?, ?> resposta = criar(IDENTITY.tokenDe(UUID.randomUUID()),
+                CORPO.formatted("Cantina", "123.456.789-09").replace("50.00", "100000000000000000"))
+                .expectStatus().isBadRequest()
+                .expectBody(Map.class).returnResult().getResponseBody();
+
+        assertThat(resposta.get("campos")).isEqualTo(List.of("politicaDeTroco.fundoMaximoDeTroco"));
+    }
+
+    /** O mesmo defeito, no texto. */
+    @Test
+    void texto_maior_que_a_coluna_e_400_e_nao_500() {
+        Map<?, ?> resposta = criar(IDENTITY.tokenDe(UUID.randomUUID()),
+                CORPO.formatted("z".repeat(121), "123.456.789-09"))
+                .expectStatus().isBadRequest()
+                .expectBody(Map.class).returnResult().getResponseBody();
+
+        assertThat(resposta.get("campos")).isEqualTo(List.of("identificacao.nome"));
+    }
+
     @Test
     void json_quebrado_e_400_com_frase_fixa() {
         String resposta = criar(IDENTITY.tokenDe(UUID.randomUUID()),

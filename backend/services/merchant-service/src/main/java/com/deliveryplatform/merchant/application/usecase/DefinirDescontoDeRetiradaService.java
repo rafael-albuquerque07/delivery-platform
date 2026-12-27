@@ -39,7 +39,7 @@ public class DefinirDescontoDeRetiradaService implements DefinirDescontoDeRetira
                 .filter(vinculo -> vinculo.pode(Permissao.CONFIGURAR_LOJA))
                 .orElseThrow(AcessoNegado::new);
 
-        Estabelecimento loja = estabelecimentos.buscarPorId(lojaId).orElseThrow(AcessoNegado::new);
+        Estabelecimento loja = estabelecimentos.buscarParaAlterar(lojaId).orElseThrow(AcessoNegado::new);
 
         Estabelecimento comDesconto;
         try {

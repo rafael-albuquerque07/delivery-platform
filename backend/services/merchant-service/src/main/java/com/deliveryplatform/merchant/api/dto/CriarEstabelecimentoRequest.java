@@ -6,8 +6,10 @@ import com.deliveryplatform.merchant.domain.model.Modalidade;
 import com.deliveryplatform.merchant.domain.model.TipoDeOperacao;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 import java.math.BigDecimal;
 import java.util.Map;
@@ -17,8 +19,8 @@ import java.util.Set;
  * O corpo de {@code POST /api/v1/me/estabelecimentos} — quatro coisas e nada mais
  * (ADR-060 §2): o que o agregado exige para a loja nascer.
  *
- * <p><b>Bean Validation cobre a forma</b>: o que falta, o que vem em branco, e o
- * {@code null} dentro do mapa. <b>O mapa vazio não é forma</b>: é a M12, e vai ao
+ * <p><b>Bean Validation cobre a forma</b>: o que falta, o que vem em branco, o texto e o fundo de troco
+ * maiores que a coluna (E-11: até ela, caíam no banco como 500) e o {@code null} dentro do mapa. <b>O mapa vazio não é forma</b>: é a M12, e vai ao
  * agregado — até a W-E um {@code @NotEmpty} a repetia aqui, e o mapa vazio nunca
  * chegava ao tratador que escreve a frase dela. <b>O que só o agregado sabe</b> —
  * documento com 11 ou 14 dígitos, telefone, fuso do conjunto brasileiro (M16),
@@ -33,11 +35,11 @@ public record CriarEstabelecimentoRequest(
         @NotNull Map<Modalidade, @NotNull Set<@NotNull MetodoPagamento>> metodosPorModalidade) {
 
     public record IdentificacaoRequest(
-            @NotBlank String nome,
+            @NotBlank @Size(min = 1, max = 120) String nome,
             @NotBlank String documento,
             @NotBlank String telefone,
-            @NotBlank String enderecoTextual,
-            @NotBlank String bairro,
+            @NotBlank @Size(min = 1, max = 240) String enderecoTextual,
+            @NotBlank @Size(min = 1, max = 80) String bairro,
             @Schema(
                     description = "Identificador IANA do conjunto brasileiro (M16, ADR-025). "
                             + "O conjunto é o de FusoHorario.identificadoresAceitos(), e o "
@@ -55,7 +57,7 @@ public record CriarEstabelecimentoRequest(
     }
 
     public record PoliticaDeTrocoRequest(
-            @NotNull BigDecimal fundoMaximoDeTroco,
+            @NotNull @DecimalMax("99999999999999999.99") BigDecimal fundoMaximoDeTroco,
             boolean aceitaPedidoSemTrocoDisponivel) {
     }
 

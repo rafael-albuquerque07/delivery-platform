@@ -57,7 +57,7 @@ public class DefinirHorarioService implements DefinirHorario {
                 .orElseThrow(AcessoNegado::new);
 
         Map<DayOfWeek, List<Faixa>> horario = faixas(horarioDeFuncionamento);
-        Estabelecimento loja = estabelecimentos.buscarPorId(lojaId).orElseThrow(AcessoNegado::new);
+        Estabelecimento loja = estabelecimentos.buscarParaAlterar(lojaId).orElseThrow(AcessoNegado::new);
 
         Estabelecimento comHorarioNovo;
         try {

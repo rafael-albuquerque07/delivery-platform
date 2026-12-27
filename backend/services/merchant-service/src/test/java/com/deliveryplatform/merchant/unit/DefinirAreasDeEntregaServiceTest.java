@@ -63,7 +63,7 @@ class DefinirAreasDeEntregaServiceTest {
     private void comPermissao() {
         when(membros.buscarPorUsuarioELoja(AUTOR, LOJA))
                 .thenReturn(Optional.of(vinculoCom(Permissao.CONFIGURAR_LOJA)));
-        lenient().when(estabelecimentos.buscarPorId(LOJA)).thenReturn(Optional.of(LojaDeTeste.pizzaria()));
+        lenient().when(estabelecimentos.buscarParaAlterar(LOJA)).thenReturn(Optional.of(LojaDeTeste.pizzaria()));
     }
 
     @Test

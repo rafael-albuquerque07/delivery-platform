@@ -4,6 +4,30 @@
  */
 
 export interface paths {
+    "/api/v1/merchants/{estabelecimentoId}/settings/troco": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Lê a política de troco da loja
+         * @description Exige CONFIGURAR_LOJA.
+         */
+        get: operations["lerPoliticaDeTroco"];
+        /**
+         * Define a política de troco da loja
+         * @description Exige CONFIGURAR_LOJA. Substitui os dois campos.
+         */
+        put: operations["definirPoliticaDeTroco"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/merchants/{estabelecimentoId}/settings/pedido-minimo": {
         parameters: {
             query?: never;
@@ -21,6 +45,30 @@ export interface paths {
          * @description Exige CONFIGURAR_LOJA. Substitui todos; uma entrada por modalidade aceita. Zero vale como "sem mínimo".
          */
         put: operations["definirPedidoMinimo"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/merchants/{estabelecimentoId}/settings/modalidades": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Lê o tipo de operação e as modalidades da loja
+         * @description Exige CONFIGURAR_LOJA.
+         */
+        get: operations["lerModalidades"];
+        /**
+         * Define o tipo de operação e as modalidades da loja
+         * @description Exige CONFIGURAR_LOJA. Substitui a matriz inteira. A modalidade que sai leva o pedido mínimo junto; a que entra começa sem mínimo; e sem RETIRADA o desconto de retirada volta a zero.
+         */
+        put: operations["definirModalidades"];
         post?: never;
         delete?: never;
         options?: never;
@@ -52,6 +100,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/merchants/{estabelecimentoId}/settings/fuso-horario": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Lê o fuso horário da loja
+         * @description Exige CONFIGURAR_LOJA.
+         */
+        get: operations["lerFusoHorario"];
+        /**
+         * Define o fuso horário da loja
+         * @description Exige CONFIGURAR_LOJA, e a loja fora do horário de funcionamento. O mesmo fuso não é troca, e passa a qualquer hora.
+         */
+        put: operations["definirFusoHorario"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/merchants/{estabelecimentoId}/settings/documento": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Lê o documento da loja e o histórico dele
+         * @description Exige CONFIGURAR_LOJA e o papel de administrador.
+         */
+        get: operations["lerDocumento"];
+        /**
+         * Corrige o documento da loja
+         * @description Exige CONFIGURAR_LOJA e o papel de administrador. A troca fica no histórico, com quem e quando; o mesmo documento não é troca.
+         */
+        put: operations["corrigirDocumento"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/merchants/{estabelecimentoId}/settings/desconto-retirada": {
         parameters: {
             query?: never;
@@ -69,6 +165,30 @@ export interface paths {
          * @description Exige CONFIGURAR_LOJA. Valor fixo, para a loja inteira; zero é sem desconto.
          */
         put: operations["definirDescontoDeRetirada"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/merchants/{estabelecimentoId}/settings/dados-da-loja": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Lê os dados da loja
+         * @description Exige CONFIGURAR_LOJA. O documento e o fuso têm leitura própria.
+         */
+        get: operations["lerDadosDaLoja"];
+        /**
+         * Corrige os dados da loja
+         * @description Exige CONFIGURAR_LOJA. Substitui os quatro.
+         */
+        put: operations["corrigirDadosDaLoja"];
         post?: never;
         delete?: never;
         options?: never;
@@ -288,6 +408,19 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        PoliticaDeTrocoDaLojaRequest: {
+            /**
+             * @description Em reais. O maior troco que a loja consegue dar.
+             * @example 50
+             */
+            fundoMaximoDeTroco: number;
+            /** @description Se a loja aceita o pedido cujo troco passa do fundo. */
+            aceitaPedidoSemTrocoDisponivel: boolean;
+        };
+        PoliticaDeTrocoResponse: {
+            fundoMaximoDeTroco?: number;
+            aceitaPedidoSemTrocoDisponivel?: boolean;
+        };
         PedidoMinimoRequest: {
             /** @description Por modalidade, o mínimo sobre o valor dos itens, sem a taxa de entrega, em reais. Uma entrada para cada modalidade que a loja aceita, e para nenhuma outra. Zero vale como "sem mínimo". */
             pedidoMinimoPorModalidade: {
@@ -297,6 +430,21 @@ export interface components {
         PedidoMinimoResponse: {
             pedidoMinimoPorModalidade?: {
                 [key: string]: number;
+            };
+        };
+        ModalidadesRequest: {
+            /** @enum {string} */
+            tipoDeOperacao: "PRODUCAO" | "SEPARACAO" | "MISTA";
+            /** @description Uma entrada por modalidade que a loja aceita, com as formas de pagar dela. A que sai leva o pedido mínimo junto; a que entra começa sem mínimo; e sem RETIRADA o desconto de retirada volta a zero. */
+            metodosPorModalidade: {
+                [key: string]: ("DINHEIRO" | "CARTAO" | "PIX")[];
+            };
+        };
+        ModalidadesResponse: {
+            /** @enum {string} */
+            tipoDeOperacao?: "PRODUCAO" | "SEPARACAO" | "MISTA";
+            metodosPorModalidade?: {
+                [key: string]: ("DINHEIRO" | "CARTAO" | "PIX")[];
             };
         };
         FaixaDeHorarioRequest: {
@@ -326,6 +474,41 @@ export interface components {
                 [key: string]: components["schemas"]["FaixaDeHorarioResponse"][];
             };
         };
+        FusoHorarioRequest: {
+            /**
+             * @description Identificador IANA do conjunto brasileiro (M16) — os mesmos valores do cadastro da loja.
+             * @example America/Recife
+             */
+            fusoHorario: string;
+        };
+        FusoHorarioResponse: {
+            /**
+             * @description Identificador IANA.
+             * @example America/Recife
+             */
+            fusoHorario?: string;
+        };
+        DocumentoRequest: {
+            /** @description CPF ou CNPJ. A máscara é aceita, e volta só com dígitos. */
+            documento: string;
+        };
+        DocumentoResponse: {
+            /** @description Só dígitos: 11 (CPF) ou 14 (CNPJ). */
+            documento?: string;
+            /** @description Da mais nova para a mais antiga. Vazia quando o documento nunca mudou. */
+            trocas?: components["schemas"]["TrocaResponse"][];
+        };
+        TrocaResponse: {
+            /** @description O que saiu nesta troca, só dígitos. */
+            documentoAnterior?: string;
+            /**
+             * Format: uuid
+             * @description O usuário que trocou.
+             */
+            trocadoPor?: string;
+            /** Format: date-time */
+            trocadoEm?: string;
+        };
         DescontoDeRetiradaRequest: {
             /**
              * @description Em reais, abatido do pedido de quem retira no balcão. Zero é sem desconto; negativo é recusado.
@@ -335,6 +518,26 @@ export interface components {
         };
         DescontoDeRetiradaResponse: {
             descontoDeRetirada?: number;
+        };
+        DadosDaLojaRequest: {
+            nome: string;
+            /**
+             * @description Com DDD. A máscara é aceita, e volta em E.164.
+             * @example (81) 98765-4321
+             */
+            telefone: string;
+            enderecoTextual: string;
+            bairro: string;
+        };
+        DadosDaLojaResponse: {
+            nome?: string;
+            /**
+             * @description E.164.
+             * @example +5581987654321
+             */
+            telefone?: string;
+            enderecoTextual?: string;
+            bairro?: string;
         };
         AreaRequest: {
             /**
@@ -421,10 +624,6 @@ export interface components {
             taxaDeEntrega?: number;
             /** @description Só na entrega não atendida: os nomes das áreas ativas (ADR-020). */
             bairrosAtendidos?: string[];
-        };
-        PoliticaDeTrocoResponse: {
-            fundoMaximoDeTroco?: number;
-            aceitaPedidoSemTrocoDisponivel?: boolean;
         };
         /** @description O convite: o telefone de quem vai entrar e as permissões oferecidas. */
         ConviteRequest: {
@@ -564,6 +763,96 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    lerPoliticaDeTroco: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                estabelecimentoId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A política gravada */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PoliticaDeTrocoResponse"];
+                };
+            };
+            /** @description Identificador da loja malformado */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem token, ou token inválido */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem vínculo, sem CONFIGURAR_LOJA ou loja inexistente — a mesma recusa */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    definirPoliticaDeTroco: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                estabelecimentoId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PoliticaDeTrocoDaLojaRequest"];
+            };
+        };
+        responses: {
+            /** @description A política como ficou gravada */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PoliticaDeTrocoResponse"];
+                };
+            };
+            /** @description Corpo malformado, identificador da loja malformado, ou fundo negativo */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem token, ou token inválido */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem vínculo, sem CONFIGURAR_LOJA ou loja inexistente — a mesma recusa */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     lerPedidoMinimo: {
         parameters: {
             query?: never;
@@ -632,6 +921,96 @@ export interface operations {
                 };
             };
             /** @description Corpo malformado, modalidade desconhecida, identificador da loja malformado, ou mínimos que o domínio recusa — modalidade aceita sem entrada, entrada para modalidade que a loja não aceita, ou valor negativo (M17) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem token, ou token inválido */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem vínculo, sem CONFIGURAR_LOJA ou loja inexistente — a mesma recusa */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    lerModalidades: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                estabelecimentoId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description O tipo de operação, e as formas de pagar por modalidade */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModalidadesResponse"];
+                };
+            };
+            /** @description Identificador da loja malformado */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem token, ou token inválido */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem vínculo, sem CONFIGURAR_LOJA ou loja inexistente — a mesma recusa */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    definirModalidades: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                estabelecimentoId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ModalidadesRequest"];
+            };
+        };
+        responses: {
+            /** @description O tipo e a matriz como ficaram gravados */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModalidadesResponse"];
+                };
+            };
+            /** @description Corpo malformado, valor desconhecido, identificador da loja malformado, ou matriz que o domínio recusa — nenhuma modalidade, ou modalidade sem forma de pagar (M12) */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -744,6 +1123,193 @@ export interface operations {
             };
         };
     };
+    lerFusoHorario: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                estabelecimentoId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description O fuso gravado */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FusoHorarioResponse"];
+                };
+            };
+            /** @description Identificador da loja malformado */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem token, ou token inválido */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem vínculo, sem CONFIGURAR_LOJA ou loja inexistente — a mesma recusa */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    definirFusoHorario: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                estabelecimentoId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FusoHorarioRequest"];
+            };
+        };
+        responses: {
+            /** @description O fuso como ficou gravado */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FusoHorarioResponse"];
+                };
+            };
+            /** @description Corpo malformado, identificador da loja malformado, ou fuso fora do conjunto brasileiro (M16) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem token, ou token inválido */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem vínculo, sem CONFIGURAR_LOJA ou loja inexistente — a mesma recusa */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A loja está no horário de funcionamento */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    lerDocumento: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                estabelecimentoId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description O documento em vigor, e as trocas */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentoResponse"];
+                };
+            };
+            /** @description Identificador da loja malformado */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem token, ou token inválido */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem vínculo, sem CONFIGURAR_LOJA, sem ser administrador ou loja inexistente — a mesma recusa */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    corrigirDocumento: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                estabelecimentoId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DocumentoRequest"];
+            };
+        };
+        responses: {
+            /** @description O documento como ficou gravado, e as trocas */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentoResponse"];
+                };
+            };
+            /** @description Corpo malformado, identificador da loja malformado, ou documento que não tem 11 nem 14 dígitos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem token, ou token inválido */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem vínculo, sem CONFIGURAR_LOJA, sem ser administrador ou loja inexistente — a mesma recusa */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     lerDescontoDeRetirada: {
         parameters: {
             query?: never;
@@ -812,6 +1378,96 @@ export interface operations {
                 };
             };
             /** @description Corpo malformado, identificador da loja malformado, ou desconto negativo (M15) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem token, ou token inválido */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem vínculo, sem CONFIGURAR_LOJA ou loja inexistente — a mesma recusa */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    lerDadosDaLoja: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                estabelecimentoId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description O nome, o telefone, o endereço e o bairro gravados */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DadosDaLojaResponse"];
+                };
+            };
+            /** @description Identificador da loja malformado */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem token, ou token inválido */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem vínculo, sem CONFIGURAR_LOJA ou loja inexistente — a mesma recusa */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    corrigirDadosDaLoja: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                estabelecimentoId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DadosDaLojaRequest"];
+            };
+        };
+        responses: {
+            /** @description Os dados como ficaram gravados */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DadosDaLojaResponse"];
+                };
+            };
+            /** @description Corpo malformado, campo em branco ou longo demais, identificador da loja malformado, ou telefone que não é telefone */
             400: {
                 headers: {
                     [name: string]: unknown;

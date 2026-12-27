@@ -44,7 +44,8 @@ import java.util.UUID;
  * A configuração da loja, sob {@code /settings} — o prefixo que o gateway já roteia para
  * o {@code merchant} ({@code merchant-settings}, ADR-012). O horário (ADR-073), o pedido
  * mínimo e o desconto de retirada (ADR-080) e as áreas de entrega (ADR-081), cada um
- * sub-recurso irmão, lido e escrito, sob a mesma {@code CONFIGURAR_LOJA}.
+ * sub-recurso irmão, lido e escrito, sob a mesma {@code CONFIGURAR_LOJA}. O que o cadastro gravou se
+ * corrige no {@code CadastroDaLojaController}, sob o mesmo prefixo (ADR-092).
  *
  * <p>O {@code estabelecimentoId} da URL <b>autoriza</b>: o caso de uso o confronta com o
  * vínculo do {@code sub} antes de buscar a loja (invariante 9).

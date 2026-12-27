@@ -43,8 +43,9 @@ public enum Permissao {
     GERENCIAR_JORNADA,
 
     /**
-     * A configuração da loja inteira — o horário de funcionamento desde a E-4, e o que
-     * mais da H1.2 ganhar rota (ADR-073 §2). Ampla de propósito: ninguém pediu "pode
+     * A configuração da loja inteira — o horário de funcionamento desde a E-4 (ADR-073 §2), o
+     * resto da H1.2 desde a E-9 e a E-11 (ADR-092), e as áreas desde a E-10; a pausa não tem rota.
+     * O documento pede também o papel de administrador. Ampla de propósito: ninguém pediu "pode
      * mexer no horário mas não nas taxas". O fundador a recebe na criação, por
      * {@code EnumSet.allOf}, e a migration {@code V9} a deu aos fundadores anteriores a ela; o convite
      * não a oferece na tela.

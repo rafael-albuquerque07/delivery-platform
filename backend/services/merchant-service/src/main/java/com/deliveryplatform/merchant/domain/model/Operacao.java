@@ -127,6 +127,30 @@ public record Operacao(
         return new Operacao(tipoDeOperacao, metodosPorModalidade, descontoDeRetirada, minimos);
     }
 
+    /**
+     * A mesma operação com outro tipo e outra matriz de modalidades e métodos, <b>substituída
+     * inteira</b> (E-11, ADR-092). O que depende da modalidade acompanha a matriz:
+     *
+     * <ul>
+     *   <li>a modalidade que fica mantém o mínimo dela;</li>
+     *   <li>a que entra começa em zero, "sem mínimo", como na loja que nasce;</li>
+     *   <li>a que sai leva o mínimo junto — a M17 recusa mínimo de modalidade não aceita;</li>
+     *   <li>sem {@code RETIRADA}, o desconto de retirada volta a zero: guardado, ele viraria ativo
+     *       sozinho no dia em que a retirada voltasse.</li>
+     * </ul>
+     *
+     * <p>Passa pelo construtor canônico, que cobra a M12.
+     */
+    public Operacao comModalidades(
+            TipoDeOperacao tipo, Map<Modalidade, Set<MetodoPagamento>> metodos) {
+        Objects.requireNonNull(metodos, "metodos");
+        Map<Modalidade, Money> minimos = new EnumMap<>(Modalidade.class);
+        metodos.keySet().forEach(modalidade -> minimos.put(
+                modalidade, pedidoMinimoPorModalidade.getOrDefault(modalidade, Money.ZERO)));
+        Money desconto = metodos.containsKey(Modalidade.RETIRADA) ? descontoDeRetirada : Money.ZERO;
+        return new Operacao(tipo, metodos, desconto, minimos);
+    }
+
     /** Derivado, não campo. É {@code metodosPorModalidade.keySet()}, e essa é a decisão. */
     public Set<Modalidade> modalidadesAceitas() {
         return metodosPorModalidade.keySet();

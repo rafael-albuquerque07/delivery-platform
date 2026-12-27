@@ -55,7 +55,7 @@ public class DefinirAreasDeEntregaService implements DefinirAreasDeEntrega {
         for (AreaPedida pedida : pedidas) {
             areas.add(area(pedida));
         }
-        Estabelecimento loja = estabelecimentos.buscarPorId(lojaId).orElseThrow(AcessoNegado::new);
+        Estabelecimento loja = estabelecimentos.buscarParaAlterar(lojaId).orElseThrow(AcessoNegado::new);
 
         Estabelecimento comAreas;
         try {

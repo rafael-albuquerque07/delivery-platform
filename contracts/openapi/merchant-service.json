@@ -20,6 +20,90 @@
     "description" : "Consumido por outro serviço, com o token de quem pediu encaminhado. Não roteado pelo gateway — ADR-045."
   } ],
   "paths" : {
+    "/api/v1/merchants/{estabelecimentoId}/settings/troco" : {
+      "get" : {
+        "tags" : [ "cadastro-da-loja-controller" ],
+        "summary" : "Lê a política de troco da loja",
+        "description" : "Exige CONFIGURAR_LOJA.",
+        "operationId" : "lerPoliticaDeTroco",
+        "parameters" : [ {
+          "name" : "estabelecimentoId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "A política gravada",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PoliticaDeTrocoResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Identificador da loja malformado"
+          },
+          "401" : {
+            "description" : "Sem token, ou token inválido"
+          },
+          "403" : {
+            "description" : "Sem vínculo, sem CONFIGURAR_LOJA ou loja inexistente — a mesma recusa"
+          }
+        }
+      },
+      "put" : {
+        "tags" : [ "cadastro-da-loja-controller" ],
+        "summary" : "Define a política de troco da loja",
+        "description" : "Exige CONFIGURAR_LOJA. Substitui os dois campos.",
+        "operationId" : "definirPoliticaDeTroco",
+        "parameters" : [ {
+          "name" : "estabelecimentoId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PoliticaDeTrocoDaLojaRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "A política como ficou gravada",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PoliticaDeTrocoResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Corpo malformado, identificador da loja malformado, ou fundo negativo"
+          },
+          "401" : {
+            "description" : "Sem token, ou token inválido"
+          },
+          "403" : {
+            "description" : "Sem vínculo, sem CONFIGURAR_LOJA ou loja inexistente — a mesma recusa"
+          }
+        }
+      }
+    },
     "/api/v1/merchants/{estabelecimentoId}/settings/pedido-minimo" : {
       "get" : {
         "tags" : [ "configuracao-da-loja-controller" ],
@@ -94,6 +178,90 @@
           },
           "400" : {
             "description" : "Corpo malformado, modalidade desconhecida, identificador da loja malformado, ou mínimos que o domínio recusa — modalidade aceita sem entrada, entrada para modalidade que a loja não aceita, ou valor negativo (M17)"
+          },
+          "401" : {
+            "description" : "Sem token, ou token inválido"
+          },
+          "403" : {
+            "description" : "Sem vínculo, sem CONFIGURAR_LOJA ou loja inexistente — a mesma recusa"
+          }
+        }
+      }
+    },
+    "/api/v1/merchants/{estabelecimentoId}/settings/modalidades" : {
+      "get" : {
+        "tags" : [ "cadastro-da-loja-controller" ],
+        "summary" : "Lê o tipo de operação e as modalidades da loja",
+        "description" : "Exige CONFIGURAR_LOJA.",
+        "operationId" : "lerModalidades",
+        "parameters" : [ {
+          "name" : "estabelecimentoId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "O tipo de operação, e as formas de pagar por modalidade",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ModalidadesResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Identificador da loja malformado"
+          },
+          "401" : {
+            "description" : "Sem token, ou token inválido"
+          },
+          "403" : {
+            "description" : "Sem vínculo, sem CONFIGURAR_LOJA ou loja inexistente — a mesma recusa"
+          }
+        }
+      },
+      "put" : {
+        "tags" : [ "cadastro-da-loja-controller" ],
+        "summary" : "Define o tipo de operação e as modalidades da loja",
+        "description" : "Exige CONFIGURAR_LOJA. Substitui a matriz inteira. A modalidade que sai leva o pedido mínimo junto; a que entra começa sem mínimo; e sem RETIRADA o desconto de retirada volta a zero.",
+        "operationId" : "definirModalidades",
+        "parameters" : [ {
+          "name" : "estabelecimentoId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ModalidadesRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "O tipo e a matriz como ficaram gravados",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ModalidadesResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Corpo malformado, valor desconhecido, identificador da loja malformado, ou matriz que o domínio recusa — nenhuma modalidade, ou modalidade sem forma de pagar (M12)"
           },
           "401" : {
             "description" : "Sem token, ou token inválido"
@@ -188,6 +356,177 @@
         }
       }
     },
+    "/api/v1/merchants/{estabelecimentoId}/settings/fuso-horario" : {
+      "get" : {
+        "tags" : [ "cadastro-da-loja-controller" ],
+        "summary" : "Lê o fuso horário da loja",
+        "description" : "Exige CONFIGURAR_LOJA.",
+        "operationId" : "lerFusoHorario",
+        "parameters" : [ {
+          "name" : "estabelecimentoId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "O fuso gravado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FusoHorarioResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Identificador da loja malformado"
+          },
+          "401" : {
+            "description" : "Sem token, ou token inválido"
+          },
+          "403" : {
+            "description" : "Sem vínculo, sem CONFIGURAR_LOJA ou loja inexistente — a mesma recusa"
+          }
+        }
+      },
+      "put" : {
+        "tags" : [ "cadastro-da-loja-controller" ],
+        "summary" : "Define o fuso horário da loja",
+        "description" : "Exige CONFIGURAR_LOJA, e a loja fora do horário de funcionamento. O mesmo fuso não é troca, e passa a qualquer hora.",
+        "operationId" : "definirFusoHorario",
+        "parameters" : [ {
+          "name" : "estabelecimentoId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/FusoHorarioRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "O fuso como ficou gravado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FusoHorarioResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Corpo malformado, identificador da loja malformado, ou fuso fora do conjunto brasileiro (M16)"
+          },
+          "401" : {
+            "description" : "Sem token, ou token inválido"
+          },
+          "403" : {
+            "description" : "Sem vínculo, sem CONFIGURAR_LOJA ou loja inexistente — a mesma recusa"
+          },
+          "409" : {
+            "description" : "A loja está no horário de funcionamento"
+          }
+        }
+      }
+    },
+    "/api/v1/merchants/{estabelecimentoId}/settings/documento" : {
+      "get" : {
+        "tags" : [ "cadastro-da-loja-controller" ],
+        "summary" : "Lê o documento da loja e o histórico dele",
+        "description" : "Exige CONFIGURAR_LOJA e o papel de administrador.",
+        "operationId" : "lerDocumento",
+        "parameters" : [ {
+          "name" : "estabelecimentoId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "O documento em vigor, e as trocas",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DocumentoResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Identificador da loja malformado"
+          },
+          "401" : {
+            "description" : "Sem token, ou token inválido"
+          },
+          "403" : {
+            "description" : "Sem vínculo, sem CONFIGURAR_LOJA, sem ser administrador ou loja inexistente — a mesma recusa"
+          }
+        }
+      },
+      "put" : {
+        "tags" : [ "cadastro-da-loja-controller" ],
+        "summary" : "Corrige o documento da loja",
+        "description" : "Exige CONFIGURAR_LOJA e o papel de administrador. A troca fica no histórico, com quem e quando; o mesmo documento não é troca.",
+        "operationId" : "corrigirDocumento",
+        "parameters" : [ {
+          "name" : "estabelecimentoId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DocumentoRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "O documento como ficou gravado, e as trocas",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DocumentoResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Corpo malformado, identificador da loja malformado, ou documento que não tem 11 nem 14 dígitos"
+          },
+          "401" : {
+            "description" : "Sem token, ou token inválido"
+          },
+          "403" : {
+            "description" : "Sem vínculo, sem CONFIGURAR_LOJA, sem ser administrador ou loja inexistente — a mesma recusa"
+          }
+        }
+      }
+    },
     "/api/v1/merchants/{estabelecimentoId}/settings/desconto-retirada" : {
       "get" : {
         "tags" : [ "configuracao-da-loja-controller" ],
@@ -262,6 +601,90 @@
           },
           "400" : {
             "description" : "Corpo malformado, identificador da loja malformado, ou desconto negativo (M15)"
+          },
+          "401" : {
+            "description" : "Sem token, ou token inválido"
+          },
+          "403" : {
+            "description" : "Sem vínculo, sem CONFIGURAR_LOJA ou loja inexistente — a mesma recusa"
+          }
+        }
+      }
+    },
+    "/api/v1/merchants/{estabelecimentoId}/settings/dados-da-loja" : {
+      "get" : {
+        "tags" : [ "cadastro-da-loja-controller" ],
+        "summary" : "Lê os dados da loja",
+        "description" : "Exige CONFIGURAR_LOJA. O documento e o fuso têm leitura própria.",
+        "operationId" : "lerDadosDaLoja",
+        "parameters" : [ {
+          "name" : "estabelecimentoId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "O nome, o telefone, o endereço e o bairro gravados",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DadosDaLojaResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Identificador da loja malformado"
+          },
+          "401" : {
+            "description" : "Sem token, ou token inválido"
+          },
+          "403" : {
+            "description" : "Sem vínculo, sem CONFIGURAR_LOJA ou loja inexistente — a mesma recusa"
+          }
+        }
+      },
+      "put" : {
+        "tags" : [ "cadastro-da-loja-controller" ],
+        "summary" : "Corrige os dados da loja",
+        "description" : "Exige CONFIGURAR_LOJA. Substitui os quatro.",
+        "operationId" : "corrigirDadosDaLoja",
+        "parameters" : [ {
+          "name" : "estabelecimentoId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DadosDaLojaRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "Os dados como ficaram gravados",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DadosDaLojaResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Corpo malformado, campo em branco ou longo demais, identificador da loja malformado, ou telefone que não é telefone"
           },
           "401" : {
             "description" : "Sem token, ou token inválido"
@@ -739,6 +1162,33 @@
   },
   "components" : {
     "schemas" : {
+      "PoliticaDeTrocoDaLojaRequest" : {
+        "type" : "object",
+        "properties" : {
+          "fundoMaximoDeTroco" : {
+            "type" : "number",
+            "description" : "Em reais. O maior troco que a loja consegue dar.",
+            "example" : 50.0,
+            "maximum" : 1.0E17
+          },
+          "aceitaPedidoSemTrocoDisponivel" : {
+            "type" : "boolean",
+            "description" : "Se a loja aceita o pedido cujo troco passa do fundo."
+          }
+        },
+        "required" : [ "aceitaPedidoSemTrocoDisponivel", "fundoMaximoDeTroco" ]
+      },
+      "PoliticaDeTrocoResponse" : {
+        "type" : "object",
+        "properties" : {
+          "fundoMaximoDeTroco" : {
+            "type" : "number"
+          },
+          "aceitaPedidoSemTrocoDisponivel" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "PedidoMinimoRequest" : {
         "type" : "object",
         "properties" : {
@@ -759,6 +1209,48 @@
             "type" : "object",
             "additionalProperties" : {
               "type" : "number"
+            }
+          }
+        }
+      },
+      "ModalidadesRequest" : {
+        "type" : "object",
+        "properties" : {
+          "tipoDeOperacao" : {
+            "type" : "string",
+            "enum" : [ "PRODUCAO", "SEPARACAO", "MISTA" ]
+          },
+          "metodosPorModalidade" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "array",
+              "items" : {
+                "type" : "string",
+                "enum" : [ "DINHEIRO", "CARTAO", "PIX" ]
+              },
+              "uniqueItems" : true
+            },
+            "description" : "Uma entrada por modalidade que a loja aceita, com as formas de pagar dela. A que sai leva o pedido mínimo junto; a que entra começa sem mínimo; e sem RETIRADA o desconto de retirada volta a zero."
+          }
+        },
+        "required" : [ "metodosPorModalidade", "tipoDeOperacao" ]
+      },
+      "ModalidadesResponse" : {
+        "type" : "object",
+        "properties" : {
+          "tipoDeOperacao" : {
+            "type" : "string",
+            "enum" : [ "PRODUCAO", "SEPARACAO", "MISTA" ]
+          },
+          "metodosPorModalidade" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "array",
+              "items" : {
+                "type" : "string",
+                "enum" : [ "DINHEIRO", "CARTAO", "PIX" ]
+              },
+              "uniqueItems" : true
             }
           }
         }
@@ -820,6 +1312,73 @@
           }
         }
       },
+      "FusoHorarioRequest" : {
+        "type" : "object",
+        "properties" : {
+          "fusoHorario" : {
+            "type" : "string",
+            "description" : "Identificador IANA do conjunto brasileiro (M16) — os mesmos valores do cadastro da loja.",
+            "example" : "America/Recife",
+            "minLength" : 1
+          }
+        },
+        "required" : [ "fusoHorario" ]
+      },
+      "FusoHorarioResponse" : {
+        "type" : "object",
+        "properties" : {
+          "fusoHorario" : {
+            "type" : "string",
+            "description" : "Identificador IANA.",
+            "example" : "America/Recife"
+          }
+        }
+      },
+      "DocumentoRequest" : {
+        "type" : "object",
+        "properties" : {
+          "documento" : {
+            "type" : "string",
+            "description" : "CPF ou CNPJ. A máscara é aceita, e volta só com dígitos.",
+            "minLength" : 1
+          }
+        },
+        "required" : [ "documento" ]
+      },
+      "DocumentoResponse" : {
+        "type" : "object",
+        "properties" : {
+          "documento" : {
+            "type" : "string",
+            "description" : "Só dígitos: 11 (CPF) ou 14 (CNPJ)."
+          },
+          "trocas" : {
+            "type" : "array",
+            "description" : "Da mais nova para a mais antiga. Vazia quando o documento nunca mudou.",
+            "items" : {
+              "$ref" : "#/components/schemas/TrocaResponse"
+            }
+          }
+        }
+      },
+      "TrocaResponse" : {
+        "type" : "object",
+        "properties" : {
+          "documentoAnterior" : {
+            "type" : "string",
+            "description" : "O que saiu nesta troca, só dígitos."
+          },
+          "trocadoPor" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "O usuário que trocou."
+          },
+          "trocadoEm" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
       "DescontoDeRetiradaRequest" : {
         "type" : "object",
         "properties" : {
@@ -836,6 +1395,52 @@
         "properties" : {
           "descontoDeRetirada" : {
             "type" : "number"
+          }
+        }
+      },
+      "DadosDaLojaRequest" : {
+        "type" : "object",
+        "properties" : {
+          "nome" : {
+            "type" : "string",
+            "maxLength" : 120,
+            "minLength" : 1
+          },
+          "telefone" : {
+            "type" : "string",
+            "description" : "Com DDD. A máscara é aceita, e volta em E.164.",
+            "example" : "(81) 98765-4321",
+            "minLength" : 1
+          },
+          "enderecoTextual" : {
+            "type" : "string",
+            "maxLength" : 240,
+            "minLength" : 1
+          },
+          "bairro" : {
+            "type" : "string",
+            "maxLength" : 80,
+            "minLength" : 1
+          }
+        },
+        "required" : [ "bairro", "enderecoTextual", "nome", "telefone" ]
+      },
+      "DadosDaLojaResponse" : {
+        "type" : "object",
+        "properties" : {
+          "nome" : {
+            "type" : "string"
+          },
+          "telefone" : {
+            "type" : "string",
+            "description" : "E.164.",
+            "example" : "+5581987654321"
+          },
+          "enderecoTextual" : {
+            "type" : "string"
+          },
+          "bairro" : {
+            "type" : "string"
           }
         }
       },
@@ -1021,17 +1626,6 @@
           }
         }
       },
-      "PoliticaDeTrocoResponse" : {
-        "type" : "object",
-        "properties" : {
-          "fundoMaximoDeTroco" : {
-            "type" : "number"
-          },
-          "aceitaPedidoSemTrocoDisponivel" : {
-            "type" : "boolean"
-          }
-        }
-      },
       "ConviteRequest" : {
         "type" : "object",
         "description" : "O convite: o telefone de quem vai entrar e as permissões oferecidas.",
@@ -1109,6 +1703,7 @@
         "properties" : {
           "nome" : {
             "type" : "string",
+            "maxLength" : 120,
             "minLength" : 1
           },
           "documento" : {
@@ -1121,10 +1716,12 @@
           },
           "enderecoTextual" : {
             "type" : "string",
+            "maxLength" : 240,
             "minLength" : 1
           },
           "bairro" : {
             "type" : "string",
+            "maxLength" : 80,
             "minLength" : 1
           },
           "fusoHorario" : {
@@ -1141,7 +1738,8 @@
         "type" : "object",
         "properties" : {
           "fundoMaximoDeTroco" : {
-            "type" : "number"
+            "type" : "number",
+            "maximum" : 1.0E17
           },
           "aceitaPedidoSemTrocoDisponivel" : {
             "type" : "boolean"

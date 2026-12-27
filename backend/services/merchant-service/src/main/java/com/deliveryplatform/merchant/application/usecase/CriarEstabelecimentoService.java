@@ -6,9 +6,6 @@ import com.deliveryplatform.merchant.application.port.in.CriarEstabelecimento;
 import com.deliveryplatform.merchant.application.port.in.LojaDoUsuario;
 import com.deliveryplatform.merchant.application.port.out.EstabelecimentoRepositorio;
 import com.deliveryplatform.merchant.application.port.out.MembroRepositorio;
-import com.deliveryplatform.merchant.domain.exception.DocumentoInvalido;
-import com.deliveryplatform.merchant.domain.exception.FusoHorarioInvalido;
-import com.deliveryplatform.merchant.domain.exception.TelefoneInvalido;
 import com.deliveryplatform.merchant.domain.model.Disponibilidade;
 import com.deliveryplatform.merchant.domain.model.Documento;
 import com.deliveryplatform.merchant.domain.model.Estabelecimento;
@@ -27,7 +24,8 @@ import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.UUID;
-import java.util.function.Supplier;
+
+import static com.deliveryplatform.merchant.application.exception.CadastroDeLojaRecusado.recusando;
 
 /**
  * A loja e o fundador dela, na mesma transação (ADR-060).
@@ -35,7 +33,7 @@ import java.util.function.Supplier;
  * <h2>A ordem, e por que não é estilo</h2>
  *
  * <ol>
- *   <li>a loja é construída — e é <b>só aqui</b> que a recusa do agregado vira
+ *   <li>a loja é construída — e, <b>nesta criação, só aqui</b> a recusa do agregado vira
  *       {@link CadastroDeLojaRecusado}, que o tratador responde com 400;</li>
  *   <li>a loja é salva <b>antes</b> do vínculo: a chave estrangeira de {@code membro}
  *       aponta para {@code estabelecimento} sem {@code cascade}
@@ -88,11 +86,8 @@ public class CriarEstabelecimentoService implements CriarEstabelecimento {
     }
 
     /**
-     * O único ponto em que a recusa do agregado vira 400 — e, desde a W-E, com o
-     * {@link Motivo} de cada parte. Cada parte do agregado é construída no seu próprio
-     * bloco, porque três delas lançam o mesmo {@code IllegalArgumentException} por razões
-     * diferentes, e o tipo sozinho não diz qual foi. Nada fora desta construção é
-     * capturado.
+     * O único ponto desta criação em que a recusa do agregado vira 400 — e, desde a W-E, com o
+     * {@link Motivo} de cada parte, pelo {@link CadastroDeLojaRecusado#recusando}.
      */
     private static Estabelecimento construir(NovoEstabelecimento pedido) {
         Documento documento = recusando(Motivo.DOCUMENTO, () -> new Documento(pedido.documento()));
@@ -106,14 +101,5 @@ public class CriarEstabelecimentoService implements CriarEstabelecimento {
                 Money.de(pedido.fundoMaximoDeTroco()), pedido.aceitaPedidoSemTrocoDisponivel()));
         return Estabelecimento.novo(
                 identificacao, operacao, troco, Disponibilidade.semHorario(), List.of());
-    }
-
-    private static <T> T recusando(Motivo motivo, Supplier<T> parte) {
-        try {
-            return parte.get();
-        } catch (IllegalArgumentException | DocumentoInvalido | TelefoneInvalido
-                 | FusoHorarioInvalido recusa) {
-            throw new CadastroDeLojaRecusado(motivo, recusa);
-        }
     }
 }

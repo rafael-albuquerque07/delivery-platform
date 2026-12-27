@@ -35,6 +35,22 @@ public record Identificacao(
         Objects.requireNonNull(fusoHorario, "fusoHorario");
     }
 
+    /**
+     * O nome, o telefone e o endereço corrigidos (E-11, ADR-092). O documento e o fuso ficam como
+     * estavam: cada um tem a sua regra, e o seu método.
+     */
+    public Identificacao comDados(String nome, Telefone telefone, String enderecoTextual, String bairro) {
+        return new Identificacao(nome, documento, telefone, enderecoTextual, bairro, fusoHorario);
+    }
+
+    public Identificacao comDocumento(Documento outro) {
+        return new Identificacao(nome, outro, telefone, enderecoTextual, bairro, fusoHorario);
+    }
+
+    public Identificacao comFusoHorario(FusoHorario outro) {
+        return new Identificacao(nome, documento, telefone, enderecoTextual, bairro, outro);
+    }
+
     private static String exigirTexto(String valor, String campo) {
         if (valor == null || valor.isBlank()) {
             throw new IllegalArgumentException(campo + " é obrigatório e não pode ser vazio");

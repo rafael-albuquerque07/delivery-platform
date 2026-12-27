@@ -11,7 +11,7 @@ import org.springframework.stereotype.Service;
 import java.util.UUID;
 
 /**
- * A leitura do pedido mínimo e do desconto de retirada (ADR-080), no molde do
+ * A leitura do pedido mínimo, do desconto de retirada (ADR-080) e das modalidades (ADR-092), no molde do
  * {@code ConsultarHorarioService}: <b>autoriza antes de buscar</b>, com a mesma permissão da
  * escrita; sem vínculo ativo com {@code CONFIGURAR_LOJA} é o 403 único (M7), loja que não
  * existe inclusive (ADR-056).

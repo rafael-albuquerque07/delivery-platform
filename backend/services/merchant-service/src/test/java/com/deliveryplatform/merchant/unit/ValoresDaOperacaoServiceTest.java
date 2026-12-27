@@ -89,7 +89,7 @@ class ValoresDaOperacaoServiceTest {
     void m17_traduzida() {
         when(membros.buscarPorUsuarioELoja(AUTOR, LOJA))
                 .thenReturn(Optional.of(vinculoCom(Permissao.CONFIGURAR_LOJA)));
-        when(estabelecimentos.buscarPorId(LOJA)).thenReturn(Optional.of(LojaDeTeste.pizzaria()));
+        when(estabelecimentos.buscarParaAlterar(LOJA)).thenReturn(Optional.of(LojaDeTeste.pizzaria()));
 
         assertThatThrownBy(() -> minimos().definir(LOJA, AUTOR,
                 Map.of(Modalidade.ENTREGA, new BigDecimal("10.00"))))
@@ -106,7 +106,7 @@ class ValoresDaOperacaoServiceTest {
     void m15_traduzida() {
         when(membros.buscarPorUsuarioELoja(AUTOR, LOJA))
                 .thenReturn(Optional.of(vinculoCom(Permissao.CONFIGURAR_LOJA)));
-        when(estabelecimentos.buscarPorId(LOJA)).thenReturn(Optional.of(LojaDeTeste.pizzaria()));
+        when(estabelecimentos.buscarParaAlterar(LOJA)).thenReturn(Optional.of(LojaDeTeste.pizzaria()));
 
         assertThatThrownBy(() -> descontos().definir(LOJA, AUTOR, new BigDecimal("-1")))
                 .isInstanceOf(OperacaoRecusada.class)
@@ -121,7 +121,7 @@ class ValoresDaOperacaoServiceTest {
     void grava() {
         when(membros.buscarPorUsuarioELoja(AUTOR, LOJA))
                 .thenReturn(Optional.of(vinculoCom(Permissao.CONFIGURAR_LOJA)));
-        when(estabelecimentos.buscarPorId(LOJA)).thenReturn(Optional.of(LojaDeTeste.pizzaria()));
+        when(estabelecimentos.buscarParaAlterar(LOJA)).thenReturn(Optional.of(LojaDeTeste.pizzaria()));
         when(estabelecimentos.salvar(any())).thenAnswer(chamada -> chamada.getArgument(0));
 
         var operacao = descontos().definir(LOJA, AUTOR, new BigDecimal("3"));
