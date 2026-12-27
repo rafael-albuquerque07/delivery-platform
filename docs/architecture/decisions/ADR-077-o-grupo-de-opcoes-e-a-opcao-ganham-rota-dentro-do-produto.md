@@ -1,6 +1,6 @@
 # ADR-077 — O grupo de opções e a opção ganham rota, dentro do produto
 
-- **Status:** aceita · **emendada em 08/11/2026**: o caminho de volta tem rota
+- **Status:** aceita · **emendada em 08/11/2026**: o caminho de volta tem rota · **emendada em 27/12/2026**: alguém pediu para corrigir (ADR-090)
 - **Data:** 08/11/2026
 - **Rodada:** E-6
 - **Relacionada:** ADR-065 (o produto nasce por rota), ADR-056 (o id de outra loja é 404),
@@ -116,3 +116,12 @@ A rota é `DELETE .../produtos/{produtoId}/publicacao` (ADR-078). Num produto pu
 grupo novo entra assim: tirar do ar, criar o grupo, criar as opções, publicar — e a publicação
 recusa pela C4 enquanto o grupo estiver vazio. A sugestão da frase passa a ser alcançável por
 esse caminho; a frase não foi reescrita.
+
+## Emenda de 27/12/2026, R-22 — alguém pediu para corrigir
+
+**A condição do primeiro gatilho desta ADR chegou.** O Rafael andou as telas em 13/12/2026 e pediu para
+corrigir o que o comerciante cadastra — o grupo e a opção entre o resto (ADR-090). As rotas de alterar e a
+regra do que uma correção pode mudar num produto publicado são da rodada do cardápio.
+
+*"Nada se corrige nem se remove"* continua verdadeira até ela. O segundo gatilho, o de remover, não chegou:
+corrigir não é remover.

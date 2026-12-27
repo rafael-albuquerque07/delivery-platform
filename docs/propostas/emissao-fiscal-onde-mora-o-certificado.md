@@ -269,3 +269,23 @@ do projeto, e os três portões passam a ter quem os abra.
 
 ⚠ *Várias destas fontes são de empresas que vendem software ou consultoria fiscal. O que vale é
 a norma.*
+
+## Emenda de 27/12/2026, R-22 — o fiscal vem antes da primeira venda
+
+**O Rafael decidiu em 26/12/2026** que a primeira venda espera a emissão fiscal (ADR-091). O corpo fica como está, e
+três coisas mudam nele:
+
+- **o §3-B dizia que o CNPJ e o contador chegam com o lojista que pagar.** Agora vêm antes: o portão 1 se abre
+  com o piloto; o 2 continua fechado pela R3, e o 3, pela R5. As regras R3 a R6 não mudam, e a R5 é decisão do Rafael desde
+  27/12/2026, até um advogado ler o art. 22 (D4). A R1 vale até o piloto;
+- **o §2.2 diz que o Simples e o MEI entram em 01/01/2027.** Duas fontes secundárias, lidas em 26/12/2026, dizem que,
+  na NF-e e na NFC-e, o Simples passa para **01/03/2027**, pelo Ato Conjunto RFB/CGIBS nº 7, de 11/11/2026, e que o
+  MEI não informa o grupo de IBS e CBS. *A norma não foi aberta*
+  ([Gerador DANFE](https://www.geradordanfe.com.br/artigos/ato-conjunto-rfb-cgibs-7-2026-simples-nacional),
+  [e-Simples](https://blog.esimplesauditoria.com.br/nt-2026-005-simples-nacional-nfe-nfce/));
+- **a §4 ganha uma pergunta para o contador:** a Sefaz-PE diz que, na entrega em domicílio, a NFC-e identifica o
+  destinatário por CPF, CNPJ ou documento de estrangeiro, com o endereço
+  ([perguntas e respostas](https://www.sefaz.pe.gov.br/Legislacao/Tributaria/Documents/Legislacao/Informativos%20Fiscais/NFC-e%20-%20NOTA%20FISCAL%20CONSUMIDOR%20ELETR%C3%94NICA.pdf),
+  itens 1.4 e 2.5). **Vale para todo pedido entregue, de qualquer valor?** O pedido não guarda esse dado.
+
+O plano está em `docs/propostas/pronto-para-vender.md`, §5.

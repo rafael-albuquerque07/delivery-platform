@@ -77,7 +77,7 @@
 | 074 | A tela do horário, e a tela que não valida o que o domínio decide | ✅ aceita · **emendada** (19/10/2026: marcar o que acabou não espera a varredura) |
 | 075 | O pedido nasce no canal, e o 7a vem antes do marco 3 | ✅ aceita · **emendada** (17/11/2026: a primeira porta passa a ser o painel — ADR-083) · **emendada** (13/12/2026: as três perguntas ganham gatilho — S-11) |
 | 076 | O convite aceita antes de entrar | ✅ aceita |
-| 077 | O grupo de opções e a opção ganham rota, dentro do produto | ✅ aceita · **emendada** (08/11/2026: o caminho de volta tem rota — ADR-078) |
+| 077 | O grupo de opções e a opção ganham rota, dentro do produto | ✅ aceita · **emendada** (08/11/2026: o caminho de volta tem rota — ADR-078; 27/12/2026: alguém pediu para corrigir — ADR-090) |
 | 078 | O produto sai do cardápio, sob a permissão que já existia | ✅ aceita · **emendada** (10/11/2026: o rascunho responde 409, e a atribuição estava errada) |
 | 079 | A tela dos grupos, e o produto que sai do ar para mudar de forma | ✅ aceita |
 | 080 | Duas configurações ganham rota, e a lista das escritas que faltam encolhe | ✅ aceita |
@@ -90,8 +90,10 @@
 | 087 | A operação da loja e as condições do pedido, em duas consultas | ✅ aceita |
 | 088 | A cotação do catálogo: a loja na URL, o vínculo basta, e o 409 traz tudo o que caiu | ✅ aceita |
 | 089 | O 400 da forma é um `ProblemDetail`: frase para gente, e os campos à parte | ✅ aceita · **emendada** (13/12/2026: o `identity` declara as recusas — I-1) |
+| 090 | O que se cadastra se corrige; o que aconteceu se ajusta | ✅ aceita · **emenda a 077** |
+| 091 | Vende-se completo: o atendente e o fiscal vêm antes da primeira venda | ✅ aceita |
 
-**Oitenta e cinco escritas, duas sem objeto — estas com registro próprio desde
+**Oitenta e oito escritas, duas sem objeto — estas com registro próprio desde
 25/08/2026 —, nenhuma a escrever.**
 
 ## Onde mora o quê

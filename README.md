@@ -283,7 +283,7 @@ A numeração é a de [`docs/PRD.md`](docs/PRD.md) §10, e é a única que vale.
 |---|---|---|
 | 0 | ✅ Esqueleto: build, módulos, Compose, CI | — |
 | 1 | Conta, estabelecimento, equipe e permissões | Cadastrar a loja e o time, com poderes diferentes |
-| 2 | ✅ Cardápio com opções e disponibilidade qualitativa | Publicar o cardápio e marcar o que acabou |
+| 2 | Cardápio com opções e disponibilidade qualitativa | Publicar o cardápio e marcar o que acabou |
 | 3 | Painel de pedidos e ciclo de preparo | Receber e acompanhar pedidos numa tela |
 | 4 | Liquidação presencial, troco e Pix confirmado | Registrar como cada pedido foi pago de verdade |
 | 5 | Entregadores, vínculo, remuneração e despacho | Despachar e saber quem está com cada pedido |
@@ -294,7 +294,8 @@ A numeração é a de [`docs/PRD.md`](docs/PRD.md) §10, e é a única que vale.
 | 10 | Controle quantitativo e substituição de item | Operar minimercado com contagem de estoque |
 | 11 | Rastreamento e telemetria | Mostrar a entrega no mapa |
 
-**Ao fim do marco 6 existe produto completo e vendável.** A loja cadastra equipe
+**Ao fim do marco 6 a loja opera inteira.** A loja cadastra equipe
 e cardápio, recebe e prepara pedidos, despacha com entregador próprio, registra
 como cada pedido foi liquidado e fecha o expediente com extrato. Os marcos 7 a 9
-ampliam o alcance; 10 e 11 abrem segmentos novos.
+ampliam o alcance; 10 e 11 abrem segmentos novos. **A primeira venda espera o
+atendente do 9 e a nota do 8, nesta ordem** (ADR-091).

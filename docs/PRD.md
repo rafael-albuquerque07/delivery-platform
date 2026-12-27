@@ -105,6 +105,11 @@ Estas premissas determinam o desenho. Se alguma deixar de valer, o escopo precis
 | P5 | A taxa de entrega é por **área nomeada**, não por distância | Volta a ser necessário cálculo de rota e geoprocessamento |
 | P6 | A maioria dos produtos opera em **disponibilidade qualitativa**, não em saldo contado | Controle quantitativo volta ao caminho principal |
 
+**Emenda de 27/12/2026.** A conversa da P4 é a do cliente com a loja, mesmo quando quem escreve
+por ele é um agente pessoal. O pedido que chegar por outra porta de agente, sem passar por essa conversa,
+entra na mesma fila. A P4 é revista se essa porta trouxer mais pedidos do que a conversa
+(`docs/propostas/os-agentes-de-terceiros-e-o-canal.md`).
+
 ---
 
 ## 6. Escopo funcional
@@ -127,6 +132,7 @@ Requisitos organizados por épico. Cada história traz critérios de aceite veri
 - Pausa manual imediata — *espera o primeiro comerciante que pedir para fechar a loja agora* (ADR-073)
 - Desconto para quem retira no balcão, quando o comerciante quiser oferecê-lo
 - Pedido mínimo por modalidade, sobre o valor dos itens — sem a taxa de entrega —, com zero valendo como "sem mínimo"
+- Corrigir o que o cadastro da loja gravou: nome, telefone, endereço, bairro, tipo de operação, modalidades, métodos de pagamento e troco — o documento e o fuso têm regra própria (ADR-090)
 
 **H1.3** Como comerciante, quero definir minhas áreas de entrega e taxas por bairro.
 - Cadastro de bairros ou faixas de CEP atendidos, com taxa por área
@@ -155,11 +161,15 @@ Requisitos organizados por épico. Cada história traz critérios de aceite veri
 - Grupos de opções com mínimo e máximo de escolhas: tamanho obrigatório, adicionais opcionais, remoções
 - Cada opção com seu acréscimo de preço
 - Produto rascunho não aparece para o cliente — *Entra a partir do 7a*
+- Corrigir nome, descrição, seção e preço de um produto já criado, no cardápio ou fora dele (ADR-090)
+- Corrigir nome, mínimo e máximo de um grupo, e nome e acréscimo de uma opção, já criados (ADR-090)
+- Renomear uma seção do cardápio (ADR-090)
 
 **H3.2** Como comerciante, quero marcar o que acabou sem precisar contar estoque.
 - Estado por produto: disponível, acabando, esgotado hoje, esgotado por tempo indeterminado
 - **Esgotado hoje volta automaticamente a disponível na abertura do expediente seguinte**
 - Produto esgotado não é oferecido no canal nem aceito no rascunho da conversa — *Entra a partir do 7a*
+- Quem só pode marcar o que acabou não altera o produto nem o preço (ADR-090)
 
 > A reativação automática é o que faz o recurso ser usado de verdade. Se o comerciante precisar lembrar de reativar doze itens toda manhã, ele para de usar na segunda semana.
 
@@ -399,7 +409,7 @@ Cada marco entrega valor operável, não uma camada técnica.
 | **6** | **Fechamento de expediente** | Fechar o dia com extrato por entregador | H7.1, H7.2, H7.3 |
 | **7** | Canal WhatsApp determinístico — **o 7a vem logo depois do marco 3** (ADR-083) | Receber pedido pelo WhatsApp com menu numerado | 7a: H4.2, H8.1, H8.2 · 7b: H8.3 |
 | **8** | Pagamento online e emissão fiscal | Cobrar antecipado e emitir documento | H10.1 |
-| **9** | Atendimento assistido e escalonamento | Atender sozinho a maior parte dos pedidos | H9.1, H9.2, H9.3 |
+| **9** | Atendimento assistido e escalonamento — **vem antes do 8** (ADR-091) | Atender sozinho a maior parte dos pedidos | H9.1, H9.2, H9.3 |
 | **10** | Controle quantitativo e substituição de item | Operar minimercado com contagem de estoque | H3.3, H4.3 |
 | **11** | Rastreamento e telemetria — **condicionado pelo §7** | Mostrar a entrega no mapa | — |
 
@@ -408,6 +418,10 @@ até o pedido confirmado (ADR-075) — e **7b**, o resto. O 7a é executado **lo
 a primeira porta por onde um pedido nasce é o lançamento no painel, a H4.5, que entra com o marco
 3 (ADR-083). O canal continua sendo a fundação do produto (P4); o que se constrói antes é a porta
 que não depende de nada externo. Os números ficam como estão.
+
+**A ordem inteira, desde 27/12/2026 (ADR-091):** 1 · 2 · 3 · 7a · 4 · 5 · 6 · 7b · 9 · 8, a nota · **primeira venda** · 10 · 11.
+O pagamento online, que também é do 8, não segura a venda.
+O cardápio e a loja ganham edição antes da fatia 4 do marco 3 (ADR-090).
 
 **A coluna "Histórias"** segue, nesta ordem: a anotação *"Entra a partir do marco N"* da própria
 história; o recorte do 7a da ADR-075 §1; e o épico, para o resto — E1 e E2 no marco 1, E3 no 2, E4
@@ -433,6 +447,9 @@ manual. *"Os marcos 7 a 9 ampliam o alcance"* vale para o 7b, o 8 e o 9.
 H4.5. O canal continua sendo a entrada de pedido do produto, como a P4 diz; a primeira entrada a
 ser construída é a do painel.
 
+**Emenda de 27/12/2026.** Com a ADR-091, ao fim do marco 6 a loja opera, e ainda não se vende: a primeira
+venda espera o atendente do 9 e a nota do 8. O título desta seção vale para a operação completa, e não para o começo da venda.
+
 ---
 
 ## 11. Riscos de produto
@@ -446,6 +463,7 @@ ser construída é a do painel.
 | **Entregador contesta o acerto** | Atrito e abandono do recurso | Extrato imutável, com lançamentos rastreáveis e correção por ajuste, nunca por edição |
 | **Dependência de um único canal externo** | Interrupção total do recebimento | Canal é a entrada de pedido do produto (ADR-075), e por isso o risco é maior do que esta linha dizia. A mitigação é a **H4.5**, o lançamento manual no painel: com ela, o pedido que chega por telefone ou no balcão entra na mesma fila. Desde a ADR-083 ela entra com o marco 3, antes do canal: o balcão e o telefone têm entrada desde o primeiro pedido. |
 | **Dados pessoais em conversa** | Exposição regulatória | Retenção definida por tipo; áudio com prazo curto; exclusão que alcança a conversa; contrato com o provedor de interpretação |
+| **O cliente passa a pedir por um agente pessoal, e não na conversa com a loja** | O canal deixa de ser onde o pedido nasce, e a P4 cai | Várias portas e uma fila só, desde a H4.5; valor sempre da cotação; a loja é nomeada por quem pede, nunca sugerida; o que vende o produto continua sendo o fechamento |
 
 ---
 

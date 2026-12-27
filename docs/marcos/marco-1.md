@@ -7,8 +7,8 @@ H1.1, H1.2, H1.3, H2.1 e H2.2.
 medidas na R-16, em `5fdcfe4`; teste medido na S-3, sobre `3ff45f8`, e conferido pelo `auditor-de-marco` na A-1; exercida, pelo
 `docs/operacao/passagem-humana.md`.
 
-**Estado:** 17 critérios contam; 5 com as quatro colunas, 3 deles em parte; 17 com teste, 4 deles
-em parte; 6 exercidos, 4 deles em parte; a 2.2d não tem tela. O marco não fecha.
+**Estado:** 18 critérios contam; 5 com as quatro colunas, 3 deles em parte; 17 com teste, 4 deles
+em parte; 6 exercidos, 4 deles em parte; a 2.2d não tem tela; a 1.2i não tem nada (ADR-090). O marco não fecha.
 
 | # | Critério | Rota | Tela | Teste | Exercida |
 |---|---|---|---|---|---|
@@ -22,7 +22,8 @@ em parte; 6 exercidos, 4 deles em parte; a 2.2d não tem tela. O marco não fech
 | 1.2e | Horário de funcionamento | `PUT …/settings/horario` | `HorarioDaSemana` | `DefinirHorarioIT` — "13 e 16 · grava pelo repositório de verdade, e o que ficou é o corpo inteiro"; `HorarioDaSemana.test.tsx` — "11 e 12 · manda o corpo do contrato, e só os dias com faixa" | 19/10, itens 8 a 12 |
 | 1.2f | Pausa manual imediata | *espera o primeiro comerciante que pedir* (ADR-073) — fora da conta | | | |
 | 1.2g | Desconto para quem retira no balcão, quando o comerciante quiser oferecê-lo | `PUT …/settings/desconto-retirada` | `ConfiguracaoDaLoja` | `PedidoMinimoEDescontoIT` — "3 · grava o desconto de retirada, o GET lê de volta, e zero é aceito"; `ConfiguracaoDaLoja.test.tsx` — "5 · grava o desconto zero — zero é valor, e entra" | — |
-| 1.2h | Pedido mínimo por modalidade, sobre o valor dos itens — sem a taxa de entrega —, com zero valendo como "sem mínimo" | `PUT …/settings/pedido-minimo` | `ConfiguracaoDaLoja` | em parte: `PedidoMinimoEDescontoIT` — "2 · zero vale como "sem mínimo": entra, fica, volta na leitura — e omitir não é zero"; `ConfiguracaoDaLoja.test.tsx` — "2 · o mínimo zero aparece como "sem mínimo", e não como R$ 0,00 (M17)". A metade *"sobre o valor dos itens — sem a taxa de entrega"* não tem teste, porque não existe pedido: quem a prova é o Verificável da H4.5 (`PRD.md`:204), no marco 3 (A-1) | — |
+| 1.2h | Pedido mínimo por modalidade, sobre o valor dos itens — sem a taxa de entrega —, com zero valendo como "sem mínimo" | `PUT …/settings/pedido-minimo` | `ConfiguracaoDaLoja` | em parte: `PedidoMinimoEDescontoIT` — "2 · zero vale como "sem mínimo": entra, fica, volta na leitura — e omitir não é zero"; `ConfiguracaoDaLoja.test.tsx` — "2 · o mínimo zero aparece como "sem mínimo", e não como R$ 0,00 (M17)". A metade *"sobre o valor dos itens — sem a taxa de entrega"* não tem teste, porque não existe pedido: quem a prova é o Verificável da H4.5 (`PRD.md`:214), no marco 3 (A-1) | — |
+| 1.2i | Corrigir o que o cadastro da loja gravou: nome, telefone, endereço, bairro, tipo de operação, modalidades, métodos de pagamento e troco (ADR-090) | — | — | nenhum | — |
 | 1.3a | Cadastro de bairros ou faixas de CEP atendidos, com taxa por área | `PUT …/settings/areas-entrega` | `ConfiguracaoDaLoja` | `AreasDeEntregaIT` — "1 · grava duas áreas pelo repositório de verdade, e o GET as lê de volta, com a taxa de cada uma"; `ConfiguracaoDaLoja.test.tsx` — "6 · acrescenta e tira áreas, com e sem faixa de CEP — o corpo é a lista inteira" | — |
 | 1.3b | Endereço fora da área é recusado no momento do pedido | *Entra a partir do marco 3* — fora da conta | | | |
 | 1.3c | Taxa zero é valor válido e distinto de área não atendida | a mesma das áreas, e `POST /internal/merchants/{estabelecimentoId}/condicoes-do-pedido` | `ConfiguracaoDaLoja` | `AreasDeEntregaIT` — "2 · bairro sem área não é entrega grátis: o Centro é zero, e a Boa Viagem que saiu não existe"; `ConfiguracaoDaLoja.test.tsx` — "3 · bairro que não está na lista não aparece com taxa zero — ausência não é zero (M11)"; `CondicoesDoPedidoControllerIT` — "8 · bairro não atendido: 200, atendida falso, sem taxa (M11), e os bairros atendidos (ADR-020)" e "10 · área com taxa zero: atendida, e a taxa é zero — entrega grátis não é área ausente" | — |

@@ -1,7 +1,7 @@
 # Fechar um marco
 
 **As fontes:** o §10 do `docs/PRD.md` diz que histórias cada marco entrega, na coluna "Histórias";
-a ordem de construção é a da ADR-083; os critérios de aceite estão nas histórias, no §6.
+a ordem de construção é a da ADR-083 e da ADR-091; os critérios de aceite estão nas histórias, no §6.
 
 **A tabela mora no repositório:** `docs/marcos/marco-N.md`, uma por marco (ADR-084, emenda de
 17/11/2026). Toda rodada que toca um critério atualiza a linha dele.
