@@ -1,6 +1,7 @@
 # ADR-029 — Recuperação do administrador único
 
-**Status:** Aceita — 24/08/2026 · emendada em 16/11/2026: de onde o operador lê a origem do pagamento
+**Status:** Aceita — 24/08/2026 · emendada em 16/11/2026: de onde o operador lê a origem do pagamento ·
+emendada em 27/12/2026: o documento muda, e tem histórico (ADR-092)
 **Fecha a pendência de:** `docs/dominio/estabelecimento.md` §9
 **Relacionada:** ADR-011 (autorização contextual), ADR-013 (dados pessoais), ADR-015 (emissão do JWT)
 **Detalhada em:** `docs/operacao/recuperacao-de-acesso.md`
@@ -213,3 +214,13 @@ ou o pagador do boleto (`docs/operacao/recuperacao-de-acesso.md` §2).
 esta prova. Nenhum provedor está contratado, e esta emenda não nomeia um. O corpo fica como está.
 
 Gatilho escrito: nenhum.
+
+## Emenda de 27/12/2026, E-11 — o documento muda, e tem histórico
+
+O §3 pede o documento do titular *"batendo com o cadastro"*, e o cadastro da loja passou a ser corrigível
+(ADR-092). **Bater com o cadastro de hoje não basta: o operador lê o histórico** (`troca_de_documento`, no banco do
+`merchant`) e confronta também o documento anterior, quem o trocou e quando
+(`docs/operacao/recuperacao-de-acesso.md` §2).
+
+O telefone da loja também muda, e sem histórico: controlar o número do canal prova menos do que provava, e nunca
+prova sozinho.

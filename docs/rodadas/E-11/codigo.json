@@ -1,0 +1,283 @@
+{
+ "novos": {
+  "testes": [
+   "backend/services/merchant-service/src/test/java/com/deliveryplatform/merchant/integration/CadastroDaLojaIT.java"
+  ],
+  "codigo": [
+   "backend/services/merchant-service/src/main/java/com/deliveryplatform/merchant/api/controller/CadastroDaLojaController.java",
+   "backend/services/merchant-service/src/main/java/com/deliveryplatform/merchant/api/dto/DadosDaLojaRequest.java",
+   "backend/services/merchant-service/src/main/java/com/deliveryplatform/merchant/api/dto/DadosDaLojaResponse.java",
+   "backend/services/merchant-service/src/main/java/com/deliveryplatform/merchant/api/dto/DocumentoRequest.java",
+   "backend/services/merchant-service/src/main/java/com/deliveryplatform/merchant/api/dto/DocumentoResponse.java",
+   "backend/services/merchant-service/src/main/java/com/deliveryplatform/merchant/api/dto/FusoHorarioRequest.java",
+   "backend/services/merchant-service/src/main/java/com/deliveryplatform/merchant/api/dto/FusoHorarioResponse.java",
+   "backend/services/merchant-service/src/main/java/com/deliveryplatform/merchant/api/dto/ModalidadesRequest.java",
+   "backend/services/merchant-service/src/main/java/com/deliveryplatform/merchant/api/dto/ModalidadesResponse.java",
+   "backend/services/merchant-service/src/main/java/com/deliveryplatform/merchant/api/dto/PoliticaDeTrocoDaLojaRequest.java",
+   "backend/services/merchant-service/src/main/java/com/deliveryplatform/merchant/api/dto/PoliticaDeTrocoResponse.java",
+   "backend/services/merchant-service/src/main/java/com/deliveryplatform/merchant/application/port/in/ConsultarCadastroDaLoja.java",
+   "backend/services/merchant-service/src/main/java/com/deliveryplatform/merchant/application/port/in/CorrigirDadosDaLoja.java",
+   "backend/services/merchant-service/src/main/java/com/deliveryplatform/merchant/application/port/in/CorrigirDocumento.java",
+   "backend/services/merchant-service/src/main/java/com/deliveryplatform/merchant/application/port/in/DefinirFusoHorario.java",
+   "backend/services/merchant-service/src/main/java/com/deliveryplatform/merchant/application/port/in/DefinirModalidades.java",
+   "backend/services/merchant-service/src/main/java/com/deliveryplatform/merchant/application/port/in/DefinirPoliticaDeTroco.java",
+   "backend/services/merchant-service/src/main/java/com/deliveryplatform/merchant/application/port/out/TrocaDeDocumentoRepositorio.java",
+   "backend/services/merchant-service/src/main/java/com/deliveryplatform/merchant/application/usecase/ConsultarCadastroDaLojaService.java",
+   "backend/services/merchant-service/src/main/java/com/deliveryplatform/merchant/application/usecase/CorrigirDadosDaLojaService.java",
+   "backend/services/merchant-service/src/main/java/com/deliveryplatform/merchant/application/usecase/CorrigirDocumentoService.java",
+   "backend/services/merchant-service/src/main/java/com/deliveryplatform/merchant/application/usecase/DefinirFusoHorarioService.java",
+   "backend/services/merchant-service/src/main/java/com/deliveryplatform/merchant/application/usecase/DefinirModalidadesService.java",
+   "backend/services/merchant-service/src/main/java/com/deliveryplatform/merchant/application/usecase/DefinirPoliticaDeTrocoService.java",
+   "backend/services/merchant-service/src/main/java/com/deliveryplatform/merchant/domain/exception/FusoComALojaNoHorario.java",
+   "backend/services/merchant-service/src/main/java/com/deliveryplatform/merchant/domain/model/TrocaDeDocumento.java",
+   "backend/services/merchant-service/src/main/java/com/deliveryplatform/merchant/infrastructure/persistence/entity/TrocaDeDocumentoJpaEntity.java",
+   "backend/services/merchant-service/src/main/java/com/deliveryplatform/merchant/infrastructure/persistence/repository/TrocaDeDocumentoRepositorioJpa.java",
+   "backend/services/merchant-service/src/main/java/com/deliveryplatform/merchant/infrastructure/persistence/repository/TrocaDeDocumentoSpringDataRepository.java",
+   "backend/services/merchant-service/src/main/resources/db/migration/V10__cria_troca_de_documento.sql",
+   "backend/services/merchant-service/src/test/java/com/deliveryplatform/merchant/integration/AlteracaoConcorrenteIT.java",
+   "backend/services/merchant-service/src/test/java/com/deliveryplatform/merchant/unit/CorrecaoDoCadastroServiceTest.java",
+   "backend/services/merchant-service/src/test/java/com/deliveryplatform/merchant/unit/CorrecaoDoCadastroTest.java"
+  ]
+ },
+ "trocas": {
+  "testes": [
+   {
+    "arquivo": "backend/services/merchant-service/src/test/java/com/deliveryplatform/merchant/integration/ContratoDeErrosIT.java",
+    "de": "import com.deliveryplatform.merchant.domain.model.Papel;\n",
+    "para": "import com.deliveryplatform.merchant.domain.model.Papel;\nimport com.deliveryplatform.merchant.domain.model.Pausa;\n"
+   },
+   {
+    "arquivo": "backend/services/merchant-service/src/test/java/com/deliveryplatform/merchant/integration/ContratoDeErrosIT.java",
+    "de": "    private List<Provocacao> provocacoes() {\n",
+    "para": "    private List<Provocacao> provocacoes() {\n        return Stream.concat(dasOutrasRotas().stream(), daCorrecaoDoCadastro()).toList();\n    }\n\n    /**\n     * Os cinco sub-recursos da correção do cadastro (ADR-092): 200, 400, 401 e 403 em cada operação, e o\n     * 409 do fuso. O documento é do administrador: quem o provoca com 403 é um colaborador com\n     * {@code CONFIGURAR_LOJA}.\n     */\n    private Stream<Provocacao> daCorrecaoDoCadastro() {\n        Map<String, String> recusados = Map.of(\n                CadastroDaLojaIT.DADOS_DA_LOJA, CadastroDaLojaIT.CORPOS.get(CadastroDaLojaIT.DADOS_DA_LOJA)\n                        .replace(\"(81) 98765-4321\", \"abc\"),\n                CadastroDaLojaIT.DOCUMENTO, \"{\\\"documento\\\":\\\"123\\\"}\",\n                CadastroDaLojaIT.FUSO, \"{\\\"fusoHorario\\\":\\\"Europe/Lisbon\\\"}\",\n                CadastroDaLojaIT.MODALIDADES, \"{\\\"tipoDeOperacao\\\":\\\"MISTA\\\",\\\"metodosPorModalidade\\\":{}}\",\n                CadastroDaLojaIT.TROCO,\n                \"{\\\"fundoMaximoDeTroco\\\":-1,\\\"aceitaPedidoSemTrocoDisponivel\\\":true}\");\n\n        Stream<Provocacao> comuns = recusados.entrySet().stream().flatMap(entrada -> {\n            String uri = entrada.getKey();\n            String caminho = uri.formatted(\"{estabelecimentoId}\");\n            String corpo = CadastroDaLojaIT.CORPOS.get(uri);\n            Permissao quaseLa = uri.equals(CadastroDaLojaIT.DOCUMENTO)\n                    ? Permissao.CONFIGURAR_LOJA : Permissao.GERENCIAR_EQUIPE;\n            return Stream.of(\n                    new Provocacao(\"GET\", caminho, 400, \"identificador da loja que não é UUID\",\n                            () -> get(uri.formatted(\"nao-e-uuid\"), estranho())),\n                    new Provocacao(\"GET\", caminho, 401, \"sem token\",\n                            () -> get(uri.formatted(UUID.randomUUID()), null)),\n                    new Provocacao(\"GET\", caminho, 403, \"colaborador só com \" + quaseLa,\n                            () -> {\n                                UUID loja = loja();\n                                return get(uri.formatted(loja), IDENTITY.tokenDe(vinculado(loja, quaseLa)));\n                            }),\n                    new Provocacao(\"PUT\", caminho, 400, \"corpo que o domínio recusa\",\n                            () -> {\n                                UUID loja = loja();\n                                return put(uri.formatted(loja), entrada.getValue(), IDENTITY.tokenDe(dono(loja)));\n                            }),\n                    new Provocacao(\"PUT\", caminho, 401, \"sem token\",\n                            () -> put(uri.formatted(UUID.randomUUID()), corpo, null)),\n                    new Provocacao(\"PUT\", caminho, 403, \"colaborador só com \" + quaseLa,\n                            () -> {\n                                UUID loja = loja();\n                                return put(uri.formatted(loja), corpo,\n                                        IDENTITY.tokenDe(vinculado(loja, quaseLa)));\n                            }));\n        });\n\n        return Stream.concat(comuns, Stream.of(new Provocacao(\n                \"PUT\", CadastroDaLojaIT.FUSO.formatted(\"{estabelecimentoId}\"), 409,\n                \"a loja está no horário de funcionamento\",\n                () -> {\n                    UUID aberta = lojas.salvar(CadastroDaLojaIT.sempreNoHorario(Pausa.nenhuma())).getId();\n                    return put(CadastroDaLojaIT.FUSO.formatted(aberta),\n                            CadastroDaLojaIT.CORPOS.get(CadastroDaLojaIT.FUSO),\n                            IDENTITY.tokenDe(dono(aberta)));\n                })));\n    }\n\n    private List<Provocacao> dasOutrasRotas() {\n"
+   },
+   {
+    "arquivo": "backend/services/merchant-service/src/test/java/com/deliveryplatform/merchant/integration/ContratoDeErrosIT.java",
+    "de": "        return pessoa;\n    }\n\n",
+    "para": "        return pessoa;\n    }\n\n    /** O fundador da loja: administrador, com todas as permissões. */\n    private UUID dono(UUID loja) {\n        return membros.salvar(Membro.fundador(UUID.randomUUID(), loja,\n                Instant.now().truncatedTo(ChronoUnit.MICROS))).getUsuarioId();\n    }\n\n"
+   },
+   {
+    "arquivo": "backend/services/merchant-service/src/test/java/com/deliveryplatform/merchant/integration/CriarEstabelecimentoIT.java",
+    "de": "        assertThat(resposta.get(\"campos\")).isEqualTo(List.of(\"identificacao.nome\"));\n    }\n\n",
+    "para": "        assertThat(resposta.get(\"campos\")).isEqualTo(List.of(\"identificacao.nome\"));\n    }\n\n    /** Até a E-11, o valor maior que a coluna passava do DTO e caía no banco, como 500. */\n    @Test\n    void fundo_de_troco_maior_que_a_coluna_e_400_e_nao_500() {\n        Map<?, ?> resposta = criar(IDENTITY.tokenDe(UUID.randomUUID()),\n                CORPO.formatted(\"Cantina\", \"123.456.789-09\").replace(\"50.00\", \"100000000000000000\"))\n                .expectStatus().isBadRequest()\n                .expectBody(Map.class).returnResult().getResponseBody();\n\n        assertThat(resposta.get(\"campos\")).isEqualTo(List.of(\"politicaDeTroco.fundoMaximoDeTroco\"));\n    }\n\n    /** O mesmo defeito, no texto. */\n    @Test\n    void texto_maior_que_a_coluna_e_400_e_nao_500() {\n        Map<?, ?> resposta = criar(IDENTITY.tokenDe(UUID.randomUUID()),\n                CORPO.formatted(\"z\".repeat(121), \"123.456.789-09\"))\n                .expectStatus().isBadRequest()\n                .expectBody(Map.class).returnResult().getResponseBody();\n\n        assertThat(resposta.get(\"campos\")).isEqualTo(List.of(\"identificacao.nome\"));\n    }\n\n"
+   }
+  ],
+  "codigo": [
+   {
+    "arquivo": "backend/services/merchant-service/src/main/java/com/deliveryplatform/merchant/api/controller/ConfiguracaoDaLojaController.java",
+    "de": " * sub-recurso irmão, lido e escrito, sob a mesma {@code CONFIGURAR_LOJA}.\n",
+    "para": " * sub-recurso irmão, lido e escrito, sob a mesma {@code CONFIGURAR_LOJA}. O que o cadastro gravou se\n * corrige no {@code CadastroDaLojaController}, sob o mesmo prefixo (ADR-092).\n"
+   },
+   {
+    "arquivo": "backend/services/merchant-service/src/main/java/com/deliveryplatform/merchant/api/dto/CriarEstabelecimentoRequest.java",
+    "de": "import jakarta.validation.constraints.NotNull;\n",
+    "para": "import jakarta.validation.constraints.NotNull;\nimport jakarta.validation.constraints.Size;\n"
+   },
+   {
+    "arquivo": "backend/services/merchant-service/src/main/java/com/deliveryplatform/merchant/api/dto/CriarEstabelecimentoRequest.java",
+    "de": " * <p><b>Bean Validation cobre a forma</b>: o que falta, o que vem em branco, e o\n * {@code null} dentro do mapa. <b>O mapa vazio não é forma</b>: é a M12, e vai ao\n",
+    "para": " * <p><b>Bean Validation cobre a forma</b>: o que falta, o que vem em branco, o texto e o fundo de troco\n * maiores que a coluna (E-11: até ela, caíam no banco como 500) e o {@code null} dentro do mapa. <b>O mapa vazio não é forma</b>: é a M12, e vai ao\n"
+   },
+   {
+    "arquivo": "backend/services/merchant-service/src/main/java/com/deliveryplatform/merchant/api/dto/CriarEstabelecimentoRequest.java",
+    "de": "            @NotBlank String nome,\n            @NotBlank String documento,\n            @NotBlank String telefone,\n            @NotBlank String enderecoTextual,\n            @NotBlank String bairro,\n",
+    "para": "            @NotBlank @Size(min = 1, max = 120) String nome,\n            @NotBlank String documento,\n            @NotBlank String telefone,\n            @NotBlank @Size(min = 1, max = 240) String enderecoTextual,\n            @NotBlank @Size(min = 1, max = 80) String bairro,\n"
+   },
+   {
+    "arquivo": "backend/services/merchant-service/src/main/java/com/deliveryplatform/merchant/api/error/TratadorDeErros.java",
+    "de": "import com.deliveryplatform.merchant.domain.exception.ConviteInvalido;\n",
+    "para": "import com.deliveryplatform.merchant.domain.exception.ConviteInvalido;\nimport com.deliveryplatform.merchant.domain.exception.FusoComALojaNoHorario;\n"
+   },
+   {
+    "arquivo": "backend/services/merchant-service/src/main/java/com/deliveryplatform/merchant/api/error/TratadorDeErros.java",
+    "de": " * Catorze tratadores, e cada um devolve o código que monta no {@code ProblemDetail}:\n",
+    "para": " * Quinze tratadores, e cada um devolve o código que monta no {@code ProblemDetail}:\n"
+   },
+   {
+    "arquivo": "backend/services/merchant-service/src/main/java/com/deliveryplatform/merchant/api/error/TratadorDeErros.java",
+    "de": " *   <li>{@code JaPertenceAEquipe} → 409;</li>\n",
+    "para": " *   <li>{@code JaPertenceAEquipe} → 409;</li>\n *   <li>{@code FusoComALojaNoHorario} → 409 (E-11, ADR-092);</li>\n"
+   },
+   {
+    "arquivo": "backend/services/merchant-service/src/main/java/com/deliveryplatform/merchant/api/error/TratadorDeErros.java",
+    "de": " * <p>Até a I-1 esta frase dizia \"Dois tratadores\": o arquivo tinha onze antes da T-1, e catorze\n * depois.\n",
+    "para": " * <p>Até a I-1 esta frase dizia \"Dois tratadores\": o arquivo tinha onze antes da T-1, catorze\n * depois, e quinze desde a E-11.\n"
+   },
+   {
+    "arquivo": "backend/services/merchant-service/src/main/java/com/deliveryplatform/merchant/api/error/TratadorDeErros.java",
+    "de": "     * 400 para a loja que o agregado recusa (ADR-060). Nasce de um ponto só — a\n     * construção no {@code CriarEstabelecimentoService} —, e por isso é tipo próprio e\n     * não {@code IllegalArgumentException}: um tratador desse tipo transformaria em 400\n     * todo defeito que o lançasse.\n",
+    "para": "     * 400 para a loja que o agregado recusa (ADR-060), ao nascer ou ao ser corrigida (ADR-092).\n     * Nasce de um ponto só — o {@code CadastroDeLojaRecusado.recusando}, em volta de cada\n     * construção —, e por isso é tipo próprio e não {@code IllegalArgumentException}: um tratador\n     * desse tipo transformaria em 400 todo defeito que o lançasse.\n"
+   },
+   {
+    "arquivo": "backend/services/merchant-service/src/main/java/com/deliveryplatform/merchant/api/error/TratadorDeErros.java",
+    "de": "                \"você já faz parte da equipe desta loja\"));\n    }\n\n    /**\n",
+    "para": "                \"você já faz parte da equipe desta loja\"));\n    }\n\n    /**\n     * 409: trocar o fuso com a loja no horário de funcionamento (ADR-092). O mesmo pedido passa\n     * depois que ela fechar, e a frase diz isso.\n     */\n    @ExceptionHandler(FusoComALojaNoHorario.class)\n    public ProblemDetail fusoComALojaNoHorario(FusoComALojaNoHorario excecao) {\n        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT,\n                \"a loja está no horário de funcionamento; troque o fuso depois que ela fechar\");\n    }\n\n    /**\n"
+   },
+   {
+    "arquivo": "backend/services/merchant-service/src/main/java/com/deliveryplatform/merchant/api/error/TratadorDeErros.java",
+    "de": "     * que o DTO aceita: o nome da área de entrega, o bairro e o CEP das condições (ADR-089).\n",
+    "para": "     * que o DTO aceita: o nome da área de entrega, o bairro e o CEP das condições (ADR-089), e o\n     * nome, o endereço e o bairro da loja (E-11).\n"
+   },
+   {
+    "arquivo": "backend/services/merchant-service/src/main/java/com/deliveryplatform/merchant/application/exception/CadastroDeLojaRecusado.java",
+    "de": "import java.util.Objects;\n",
+    "para": "import com.deliveryplatform.merchant.domain.exception.DocumentoInvalido;\nimport com.deliveryplatform.merchant.domain.exception.FusoHorarioInvalido;\nimport com.deliveryplatform.merchant.domain.exception.TelefoneInvalido;\n\nimport java.util.Objects;\nimport java.util.function.Supplier;\n"
+   },
+   {
+    "arquivo": "backend/services/merchant-service/src/main/java/com/deliveryplatform/merchant/application/exception/CadastroDeLojaRecusado.java",
+    "de": " * <p>Nasce de <b>um</b> ponto só: a construção do agregado no\n * {@code CriarEstabelecimentoService}. É por isso que existe uma exceção própria, e\n * não um tratador de {@code IllegalArgumentException}: um tratador global\n",
+    "para": " * <p>Nasce de {@link #recusando}, e só dele: em volta da construção de cada parte do agregado, no\n * {@code CriarEstabelecimentoService} e, desde a E-11 (ADR-092), nos casos de uso que corrigem o que\n * o cadastro gravou — o mesmo dado, com a mesma recusa e a mesma frase. É por isso que existe uma\n * exceção própria, e não um tratador de {@code IllegalArgumentException}: um tratador global\n"
+   },
+   {
+    "arquivo": "backend/services/merchant-service/src/main/java/com/deliveryplatform/merchant/application/exception/CadastroDeLojaRecusado.java",
+    "de": "     * pelo Bean Validation. É o censo do {@code construir(...)}: cada parte do agregado\n     * e o que ela lança.\n",
+    "para": "     * pelo Bean Validation. É o censo do {@code construir(...)} do cadastro: cada parte do\n     * agregado e o que ela lança.\n"
+   },
+   {
+    "arquivo": "backend/services/merchant-service/src/main/java/com/deliveryplatform/merchant/application/exception/CadastroDeLojaRecusado.java",
+    "de": "        return motivo;\n    }\n",
+    "para": "        return motivo;\n    }\n\n    /**\n     * Constrói uma parte do agregado, e troca a recusa dela por esta exceção com o motivo. Cada parte\n     * vem no seu próprio bloco, porque três delas lançam o mesmo {@code IllegalArgumentException} por\n     * razões diferentes, e o tipo sozinho não diz qual foi. Nada fora desta construção é capturado.\n     */\n    public static <T> T recusando(Motivo motivo, Supplier<T> parte) {\n        try {\n            return parte.get();\n        } catch (IllegalArgumentException | DocumentoInvalido | TelefoneInvalido\n                 | FusoHorarioInvalido recusa) {\n            throw new CadastroDeLojaRecusado(motivo, recusa);\n        }\n    }\n"
+   },
+   {
+    "arquivo": "backend/services/merchant-service/src/main/java/com/deliveryplatform/merchant/application/port/out/EstabelecimentoRepositorio.java",
+    "de": "    /**\n",
+    "para": "    /**\n     * A loja, com a linha dela travada até o fim da transação de quem chama (E-11, ADR-092). É por\n     * aqui que toda alteração da loja a lê: a gravação é do agregado inteiro, e duas alterações\n     * simultâneas lidas com {@link #buscarPorId} gravariam uma por cima da outra — ou, juntas, uma\n     * loja que o agregado recusa construir de volta.\n     *\n     * <p>Exige transação aberta: sem ela o cadeado morreria antes da escrita.\n     */\n    Optional<Estabelecimento> buscarParaAlterar(UUID id);\n\n    /**\n"
+   },
+   {
+    "arquivo": "backend/services/merchant-service/src/main/java/com/deliveryplatform/merchant/application/usecase/CriarEstabelecimentoService.java",
+    "de": "import com.deliveryplatform.merchant.domain.exception.DocumentoInvalido;\nimport com.deliveryplatform.merchant.domain.exception.FusoHorarioInvalido;\nimport com.deliveryplatform.merchant.domain.exception.TelefoneInvalido;\n",
+    "para": ""
+   },
+   {
+    "arquivo": "backend/services/merchant-service/src/main/java/com/deliveryplatform/merchant/application/usecase/CriarEstabelecimentoService.java",
+    "de": "import java.util.function.Supplier;\n",
+    "para": "\nimport static com.deliveryplatform.merchant.application.exception.CadastroDeLojaRecusado.recusando;\n"
+   },
+   {
+    "arquivo": "backend/services/merchant-service/src/main/java/com/deliveryplatform/merchant/application/usecase/CriarEstabelecimentoService.java",
+    "de": "     * O único ponto em que a recusa do agregado vira 400 — e, desde a W-E, com o\n     * {@link Motivo} de cada parte. Cada parte do agregado é construída no seu próprio\n     * bloco, porque três delas lançam o mesmo {@code IllegalArgumentException} por razões\n     * diferentes, e o tipo sozinho não diz qual foi. Nada fora desta construção é\n     * capturado.\n",
+    "para": "     * O único ponto desta criação em que a recusa do agregado vira 400 — e, desde a W-E, com o\n     * {@link Motivo} de cada parte, pelo {@link CadastroDeLojaRecusado#recusando}.\n"
+   },
+   {
+    "arquivo": "backend/services/merchant-service/src/main/java/com/deliveryplatform/merchant/application/usecase/CriarEstabelecimentoService.java",
+    "de": "\n    private static <T> T recusando(Motivo motivo, Supplier<T> parte) {\n        try {\n            return parte.get();\n        } catch (IllegalArgumentException | DocumentoInvalido | TelefoneInvalido\n                 | FusoHorarioInvalido recusa) {\n            throw new CadastroDeLojaRecusado(motivo, recusa);\n        }\n    }\n",
+    "para": ""
+   },
+   {
+    "arquivo": "backend/services/merchant-service/src/main/java/com/deliveryplatform/merchant/application/usecase/DefinirAreasDeEntregaService.java",
+    "de": "        Estabelecimento loja = estabelecimentos.buscarPorId(lojaId).orElseThrow(AcessoNegado::new);\n",
+    "para": "        Estabelecimento loja = estabelecimentos.buscarParaAlterar(lojaId).orElseThrow(AcessoNegado::new);\n"
+   },
+   {
+    "arquivo": "backend/services/merchant-service/src/main/java/com/deliveryplatform/merchant/application/usecase/DefinirDescontoDeRetiradaService.java",
+    "de": "        Estabelecimento loja = estabelecimentos.buscarPorId(lojaId).orElseThrow(AcessoNegado::new);\n",
+    "para": "        Estabelecimento loja = estabelecimentos.buscarParaAlterar(lojaId).orElseThrow(AcessoNegado::new);\n"
+   },
+   {
+    "arquivo": "backend/services/merchant-service/src/main/java/com/deliveryplatform/merchant/application/usecase/DefinirHorarioService.java",
+    "de": "        Estabelecimento loja = estabelecimentos.buscarPorId(lojaId).orElseThrow(AcessoNegado::new);\n",
+    "para": "        Estabelecimento loja = estabelecimentos.buscarParaAlterar(lojaId).orElseThrow(AcessoNegado::new);\n"
+   },
+   {
+    "arquivo": "backend/services/merchant-service/src/main/java/com/deliveryplatform/merchant/application/usecase/DefinirPedidoMinimoService.java",
+    "de": "        Estabelecimento loja = estabelecimentos.buscarPorId(lojaId).orElseThrow(AcessoNegado::new);\n",
+    "para": "        Estabelecimento loja = estabelecimentos.buscarParaAlterar(lojaId).orElseThrow(AcessoNegado::new);\n"
+   },
+   {
+    "arquivo": "backend/services/merchant-service/src/main/java/com/deliveryplatform/merchant/domain/model/Estabelecimento.java",
+    "de": "package com.deliveryplatform.merchant.domain.model;\n\n",
+    "para": "package com.deliveryplatform.merchant.domain.model;\n\nimport com.deliveryplatform.merchant.domain.exception.FusoComALojaNoHorario;\n"
+   },
+   {
+    "arquivo": "backend/services/merchant-service/src/main/java/com/deliveryplatform/merchant/domain/model/Estabelecimento.java",
+    "de": " * seguem a mesma forma. O horário segue o\n",
+    "para": " * seguem a mesma forma, e a E-11 (ADR-092) lhe deu a correção do que o cadastro gravou:\n * {@link #comDados}, {@link #comDocumento}, {@link #comFusoHorario}, {@link #comModalidades} e\n * {@link #comPoliticaDeTroco}. O horário segue o\n"
+   },
+   {
+    "arquivo": "backend/services/merchant-service/src/main/java/com/deliveryplatform/merchant/domain/model/Estabelecimento.java",
+    "de": "                id, identificacao, operacao, politicaDeTroco, disponibilidade, areas);\n    }\n\n",
+    "para": "                id, identificacao, operacao, politicaDeTroco, disponibilidade, areas);\n    }\n\n    /** A mesma loja com o nome, o telefone e o endereço corrigidos (E-11, ADR-092). */\n    public Estabelecimento comDados(\n            String nome, Telefone telefone, String enderecoTextual, String bairro) {\n        return comIdentificacao(identificacao.comDados(nome, telefone, enderecoTextual, bairro));\n    }\n\n    /**\n     * A mesma loja com outro documento (E-11, ADR-092). <b>Quem pode trocá-lo, e o registro do que\n     * saiu, são do caso de uso</b>: o agregado não sabe quem pede.\n     */\n    public Estabelecimento comDocumento(Documento outro) {\n        return comIdentificacao(identificacao.comDocumento(outro));\n    }\n\n    /**\n     * A mesma loja em outro fuso — <b>só com ela fora do horário de funcionamento</b> (E-11,\n     * ADR-092). Com uma faixa em curso, trocar o relógio moveria o começo e o fim do expediente que\n     * está acontecendo.\n     *\n     * <p><b>Pergunta {@code inicioDaFaixaEm}, e não {@code abertaEm}</b>, pelo motivo de\n     * {@link #expedienteParaCarimbo}: a pausa acontece dentro de um expediente, e a loja pausada às\n     * 20h continua no expediente dela. Loja sem horário nunca está em um, e troca quando quiser.\n     *\n     * <p>O fuso igual ao que já está não é troca, e passa a qualquer hora.\n     */\n    public Estabelecimento comFusoHorario(FusoHorario outro, Instant agora) {\n        if (outro.equals(identificacao.fusoHorario())) {\n            return this;\n        }\n        if (disponibilidade.inicioDaFaixaEm(agora, identificacao.fusoHorario()).isPresent()) {\n            throw new FusoComALojaNoHorario();\n        }\n        return comIdentificacao(identificacao.comFusoHorario(outro));\n    }\n\n    /** A mesma loja com outro tipo e outras modalidades (E-11, ADR-092); ver {@link Operacao#comModalidades}. */\n    public Estabelecimento comModalidades(\n            TipoDeOperacao tipo, Map<Modalidade, Set<MetodoPagamento>> metodos) {\n        return comOperacao(operacao.comModalidades(tipo, metodos));\n    }\n\n    /** A mesma loja com outra política de troco (E-11, ADR-092). */\n    public Estabelecimento comPoliticaDeTroco(PoliticaDeTroco outra) {\n        return new Estabelecimento(\n                id, identificacao, operacao, outra, disponibilidade, areasDeEntrega);\n    }\n\n    private Estabelecimento comIdentificacao(Identificacao outra) {\n        return new Estabelecimento(\n                id, outra, operacao, politicaDeTroco, disponibilidade, areasDeEntrega);\n    }\n\n"
+   },
+   {
+    "arquivo": "backend/services/merchant-service/src/main/java/com/deliveryplatform/merchant/domain/model/Identificacao.java",
+    "de": "    }\n\n",
+    "para": "    }\n\n    /**\n     * O nome, o telefone e o endereço corrigidos (E-11, ADR-092). O documento e o fuso ficam como\n     * estavam: cada um tem a sua regra, e o seu método.\n     */\n    public Identificacao comDados(String nome, Telefone telefone, String enderecoTextual, String bairro) {\n        return new Identificacao(nome, documento, telefone, enderecoTextual, bairro, fusoHorario);\n    }\n\n    public Identificacao comDocumento(Documento outro) {\n        return new Identificacao(nome, outro, telefone, enderecoTextual, bairro, fusoHorario);\n    }\n\n    public Identificacao comFusoHorario(FusoHorario outro) {\n        return new Identificacao(nome, documento, telefone, enderecoTextual, bairro, outro);\n    }\n\n"
+   },
+   {
+    "arquivo": "backend/services/merchant-service/src/main/java/com/deliveryplatform/merchant/domain/model/Operacao.java",
+    "de": "        return new Operacao(tipoDeOperacao, metodosPorModalidade, descontoDeRetirada, minimos);\n    }\n\n",
+    "para": "        return new Operacao(tipoDeOperacao, metodosPorModalidade, descontoDeRetirada, minimos);\n    }\n\n    /**\n     * A mesma operação com outro tipo e outra matriz de modalidades e métodos, <b>substituída\n     * inteira</b> (E-11, ADR-092). O que depende da modalidade acompanha a matriz:\n     *\n     * <ul>\n     *   <li>a modalidade que fica mantém o mínimo dela;</li>\n     *   <li>a que entra começa em zero, \"sem mínimo\", como na loja que nasce;</li>\n     *   <li>a que sai leva o mínimo junto — a M17 recusa mínimo de modalidade não aceita;</li>\n     *   <li>sem {@code RETIRADA}, o desconto de retirada volta a zero: guardado, ele viraria ativo\n     *       sozinho no dia em que a retirada voltasse.</li>\n     * </ul>\n     *\n     * <p>Passa pelo construtor canônico, que cobra a M12.\n     */\n    public Operacao comModalidades(\n            TipoDeOperacao tipo, Map<Modalidade, Set<MetodoPagamento>> metodos) {\n        Objects.requireNonNull(metodos, \"metodos\");\n        Map<Modalidade, Money> minimos = new EnumMap<>(Modalidade.class);\n        metodos.keySet().forEach(modalidade -> minimos.put(\n                modalidade, pedidoMinimoPorModalidade.getOrDefault(modalidade, Money.ZERO)));\n        Money desconto = metodos.containsKey(Modalidade.RETIRADA) ? descontoDeRetirada : Money.ZERO;\n        return new Operacao(tipo, metodos, desconto, minimos);\n    }\n\n"
+   },
+   {
+    "arquivo": "backend/services/merchant-service/src/main/java/com/deliveryplatform/merchant/domain/model/Papel.java",
+    "de": " * {@link Permissao#GERENCIAR_EQUIPE} sozinha não alcança (M3).\n",
+    "para": " * {@link Permissao#GERENCIAR_EQUIPE} sozinha não alcança (M3). O documento da\n * loja pergunta por ele pela mesma razão: quem o troca muda o cadastro contra o qual a\n * titularidade se confere (ADR-029 §3, ADR-092).\n"
+   },
+   {
+    "arquivo": "backend/services/merchant-service/src/main/java/com/deliveryplatform/merchant/infrastructure/persistence/repository/EstabelecimentoRepositorioJpa.java",
+    "de": "import org.springframework.stereotype.Repository;\n",
+    "para": "import org.springframework.stereotype.Repository;\nimport org.springframework.transaction.annotation.Propagation;\nimport org.springframework.transaction.annotation.Transactional;\n"
+   },
+   {
+    "arquivo": "backend/services/merchant-service/src/main/java/com/deliveryplatform/merchant/infrastructure/persistence/repository/EstabelecimentoRepositorioJpa.java",
+    "de": "        return springDataRepository.findById(id).map(mapper::paraDominio);\n    }\n\n",
+    "para": "        return springDataRepository.findById(id).map(mapper::paraDominio);\n    }\n\n    /**\n     * Cadeado primeiro, leitura depois, na mesma forma do {@code MembroRepositorioJpa}: lida antes do\n     * cadeado, a loja seria um retrato vencido. {@code MANDATORY} pelo motivo de lá.\n     */\n    @Override\n    @Transactional(propagation = Propagation.MANDATORY)\n    public Optional<Estabelecimento> buscarParaAlterar(UUID id) {\n        return springDataRepository.travar(id).flatMap(this::buscarPorId);\n    }\n\n"
+   },
+   {
+    "arquivo": "backend/services/merchant-service/src/main/java/com/deliveryplatform/merchant/infrastructure/persistence/repository/EstabelecimentoSpringDataRepository.java",
+    "de": "import org.springframework.data.jpa.repository.JpaRepository;\n\n",
+    "para": "import org.springframework.data.jpa.repository.JpaRepository;\nimport org.springframework.data.jpa.repository.Query;\nimport org.springframework.data.repository.query.Param;\n\nimport java.util.Optional;\n"
+   },
+   {
+    "arquivo": "backend/services/merchant-service/src/main/java/com/deliveryplatform/merchant/infrastructure/persistence/repository/EstabelecimentoSpringDataRepository.java",
+    "de": "interface EstabelecimentoSpringDataRepository extends JpaRepository<EstabelecimentoJpaEntity, UUID> {\n",
+    "para": "interface EstabelecimentoSpringDataRepository extends JpaRepository<EstabelecimentoJpaEntity, UUID> {\n\n    /**\n     * O cadeado da linha da loja, em SQL nativo pelas duas razões do\n     * {@code MembroSpringDataRepository#travarEstabelecimento} — e é <b>a mesma linha</b>: alterar a\n     * loja e alterar a equipe dela esperam uma pela outra.\n     */\n    @Query(value = \"select id from estabelecimento where id = :id for update\", nativeQuery = true)\n    Optional<UUID> travar(@Param(\"id\") UUID id);\n"
+   },
+   {
+    "arquivo": "backend/services/merchant-service/src/test/java/com/deliveryplatform/merchant/unit/DefinirAreasDeEntregaServiceTest.java",
+    "de": "        lenient().when(estabelecimentos.buscarPorId(LOJA)).thenReturn(Optional.of(LojaDeTeste.pizzaria()));\n",
+    "para": "        lenient().when(estabelecimentos.buscarParaAlterar(LOJA)).thenReturn(Optional.of(LojaDeTeste.pizzaria()));\n"
+   },
+   {
+    "arquivo": "backend/services/merchant-service/src/test/java/com/deliveryplatform/merchant/unit/DefinirHorarioServiceTest.java",
+    "de": "    void com_a_permissao_grava() {\n        when(membros.buscarPorUsuarioELoja(AUTOR, LOJA))\n                .thenReturn(Optional.of(vinculoCom(Permissao.CONFIGURAR_LOJA)));\n        when(estabelecimentos.buscarPorId(LOJA)).thenReturn(Optional.of(LojaDeTeste.pizzaria()));\n",
+    "para": "    void com_a_permissao_grava() {\n        when(membros.buscarPorUsuarioELoja(AUTOR, LOJA))\n                .thenReturn(Optional.of(vinculoCom(Permissao.CONFIGURAR_LOJA)));\n        when(estabelecimentos.buscarParaAlterar(LOJA)).thenReturn(Optional.of(LojaDeTeste.pizzaria()));\n"
+   },
+   {
+    "arquivo": "backend/services/merchant-service/src/test/java/com/deliveryplatform/merchant/unit/DefinirHorarioServiceTest.java",
+    "de": "    void traduz_faixa_repetida() {\n        when(membros.buscarPorUsuarioELoja(AUTOR, LOJA))\n                .thenReturn(Optional.of(vinculoCom(Permissao.CONFIGURAR_LOJA)));\n        when(estabelecimentos.buscarPorId(LOJA)).thenReturn(Optional.of(LojaDeTeste.pizzaria()));\n",
+    "para": "    void traduz_faixa_repetida() {\n        when(membros.buscarPorUsuarioELoja(AUTOR, LOJA))\n                .thenReturn(Optional.of(vinculoCom(Permissao.CONFIGURAR_LOJA)));\n        when(estabelecimentos.buscarParaAlterar(LOJA)).thenReturn(Optional.of(LojaDeTeste.pizzaria()));\n"
+   },
+   {
+    "arquivo": "backend/services/merchant-service/src/test/java/com/deliveryplatform/merchant/unit/ValoresDaOperacaoServiceTest.java",
+    "de": "    void m17_traduzida() {\n        when(membros.buscarPorUsuarioELoja(AUTOR, LOJA))\n                .thenReturn(Optional.of(vinculoCom(Permissao.CONFIGURAR_LOJA)));\n        when(estabelecimentos.buscarPorId(LOJA)).thenReturn(Optional.of(LojaDeTeste.pizzaria()));\n",
+    "para": "    void m17_traduzida() {\n        when(membros.buscarPorUsuarioELoja(AUTOR, LOJA))\n                .thenReturn(Optional.of(vinculoCom(Permissao.CONFIGURAR_LOJA)));\n        when(estabelecimentos.buscarParaAlterar(LOJA)).thenReturn(Optional.of(LojaDeTeste.pizzaria()));\n"
+   },
+   {
+    "arquivo": "backend/services/merchant-service/src/test/java/com/deliveryplatform/merchant/unit/ValoresDaOperacaoServiceTest.java",
+    "de": "    void m15_traduzida() {\n        when(membros.buscarPorUsuarioELoja(AUTOR, LOJA))\n                .thenReturn(Optional.of(vinculoCom(Permissao.CONFIGURAR_LOJA)));\n        when(estabelecimentos.buscarPorId(LOJA)).thenReturn(Optional.of(LojaDeTeste.pizzaria()));\n",
+    "para": "    void m15_traduzida() {\n        when(membros.buscarPorUsuarioELoja(AUTOR, LOJA))\n                .thenReturn(Optional.of(vinculoCom(Permissao.CONFIGURAR_LOJA)));\n        when(estabelecimentos.buscarParaAlterar(LOJA)).thenReturn(Optional.of(LojaDeTeste.pizzaria()));\n"
+   },
+   {
+    "arquivo": "backend/services/merchant-service/src/test/java/com/deliveryplatform/merchant/unit/ValoresDaOperacaoServiceTest.java",
+    "de": "    void grava() {\n        when(membros.buscarPorUsuarioELoja(AUTOR, LOJA))\n                .thenReturn(Optional.of(vinculoCom(Permissao.CONFIGURAR_LOJA)));\n        when(estabelecimentos.buscarPorId(LOJA)).thenReturn(Optional.of(LojaDeTeste.pizzaria()));\n",
+    "para": "    void grava() {\n        when(membros.buscarPorUsuarioELoja(AUTOR, LOJA))\n                .thenReturn(Optional.of(vinculoCom(Permissao.CONFIGURAR_LOJA)));\n        when(estabelecimentos.buscarParaAlterar(LOJA)).thenReturn(Optional.of(LojaDeTeste.pizzaria()));\n"
+   },
+   {
+    "arquivo": "backend/services/merchant-service/src/main/java/com/deliveryplatform/merchant/api/dto/CriarEstabelecimentoRequest.java",
+    "de": "import jakarta.validation.Valid;\n",
+    "para": "import jakarta.validation.Valid;\nimport jakarta.validation.constraints.DecimalMax;\n"
+   },
+   {
+    "arquivo": "backend/services/merchant-service/src/main/java/com/deliveryplatform/merchant/api/dto/CriarEstabelecimentoRequest.java",
+    "de": "            @NotNull BigDecimal fundoMaximoDeTroco,",
+    "para": "            @NotNull @DecimalMax(\"99999999999999999.99\") BigDecimal fundoMaximoDeTroco,"
+   },
+   {
+    "arquivo": "backend/services/merchant-service/src/main/java/com/deliveryplatform/merchant/application/usecase/CriarEstabelecimentoService.java",
+    "de": "a loja é construída — e é <b>só aqui</b> que a recusa do agregado vira",
+    "para": "a loja é construída — e, <b>nesta criação, só aqui</b> a recusa do agregado vira"
+   }
+  ]
+ }
+}

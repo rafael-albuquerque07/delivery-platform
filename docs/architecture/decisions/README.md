@@ -12,7 +12,7 @@
 | 008 | MongoDB como replica set de nó único | ✅ aceita · **emendada** (27/09/2026: `withReplicaSet()` na Testcontainers 2; `spring.mongodb.uri` no Boot 4) |
 | 009 | Modelo de valores do pedido | ✅ aceita · **emendada pela v1.1** · **emendada** (27/09/2026: `Money` em documento é texto) |
 | 010 | Saga do pedido: pivô em `PRONTO`, pagamento fora da transação | ✅ aceita · **reescrita pela v1.1** |
-| 011 | Autorização comercial: cache em processo, invalidação por evento, fail-closed | ✅ aceita · **emendada** (26/09/2026: a porta não recebe `usuarioId` — ADR-045; 28/09/2026: primeiro consumidor, sem cache até a G-B4; 29/09/2026: `topic` com fila exclusiva, e o cache existe; 17/10/2026: `CONFIGURAR_LOJA`, e por que ela é ampla; 19/10/2026: a permissão não alcança quem já era membro; 23/11/2026: a `LANCAR_PEDIDO`, e a dívida de 19/10 paga) |
+| 011 | Autorização comercial: cache em processo, invalidação por evento, fail-closed | ✅ aceita · **emendada** (26/09/2026: a porta não recebe `usuarioId` — ADR-045; 28/09/2026: primeiro consumidor, sem cache até a G-B4; 29/09/2026: `topic` com fila exclusiva, e o cache existe; 17/10/2026: `CONFIGURAR_LOJA`, e por que ela é ampla; 19/10/2026: a permissão não alcança quem já era membro; 23/11/2026: a `LANCAR_PEDIDO`, e a dívida de 19/10 paga; 27/12/2026: o papel estreita, no documento — ADR-092) |
 | 012 | Roteamento do gateway por recurso, não por serviço | ✅ aceita · **emendada** (24/09/2026: limite de taxa e `correlationId` fora do marco 1; 30/09/2026: `/api/v1/me` compartilhado, a ordem decide; 16/10/2026: a tabela não acompanhou o gateway; 16/10/2026 (2): a tabela deixa de ser a lista, e o teste deriva do gateway) |
 | 013 | Retenção, anonimização e exclusão de dados pessoais | ✅ aceita |
 | 014 | Não adotar H2; Testcontainers como fonte de verdade | ✅ aceita · **emendada pela v1.1** · **emendada** (27/09/2026: todo contêiner prova que é o usado — `ConteinerDeVerdadeIT`) |
@@ -26,11 +26,11 @@
 | 022 | A remuneração do entregador pertence ao vínculo | ✅ aceita |
 | 023 | Fronteira `order` × `payment`: pedido é dono do registro | ✅ aceita |
 | 024 | Desconto de retirada, não preço por modalidade | ✅ aceita · **emendada** (07/10/2026: o `cotar` é marco 3, e o prazo desta decisão vai com ele) · **emendada** (22/11/2026: o prazo chegou, e a decisão está confirmada) |
-| 025 | Fuso horário do estabelecimento e o dia operacional | ✅ aceita · **emendada** (26/09/2026: um evento de abertura por dia operacional — ADR-046) · **emendada** (12/12/2026: a numeração reinicia a cada dia operacional) |
+| 025 | Fuso horário do estabelecimento e o dia operacional | ✅ aceita · **emendada** (26/09/2026: um evento de abertura por dia operacional — ADR-046) · **emendada** (12/12/2026: a numeração reinicia a cada dia operacional) · **emendada** (27/12/2026: o fuso só troca com a loja fechada — ADR-092) |
 | 026 | Fila morta, retentativa e reprocessamento | ✅ aceita · **emendada** (29/09/2026: consumidor de invalidação não tem retentativa nem fila morta) · **emendada** (10/10/2026: recusa definitiva vai à fila morta na primeira entrega) |
 | 027 | O que conta como mudança compatível num evento | ✅ aceita · **emendada** (17/10/2026: a exceção do §2, medida no primeiro valor novo num enum publicado) |
 | 028 | Pedido mínimo por modalidade, sobre o subtotal dos itens | ✅ aceita |
-| 029 | Recuperação do administrador único | ✅ aceita |
+| 029 | Recuperação do administrador único | ✅ aceita · **emendada** (16/11/2026: de onde se lê a origem do pagamento; 27/12/2026: o documento muda, e tem histórico — ADR-092) |
 | 030 | Devolução não é estorno | ✅ aceita |
 | 031 | Nome de evento é único no repositório | ✅ aceita |
 | 032 | A guarda da conferência pergunta, não escuta | ✅ aceita |
@@ -80,7 +80,7 @@
 | 077 | O grupo de opções e a opção ganham rota, dentro do produto | ✅ aceita · **emendada** (08/11/2026: o caminho de volta tem rota — ADR-078; 27/12/2026: alguém pediu para corrigir — ADR-090) |
 | 078 | O produto sai do cardápio, sob a permissão que já existia | ✅ aceita · **emendada** (10/11/2026: o rascunho responde 409, e a atribuição estava errada) |
 | 079 | A tela dos grupos, e o produto que sai do ar para mudar de forma | ✅ aceita |
-| 080 | Duas configurações ganham rota, e a lista das escritas que faltam encolhe | ✅ aceita |
+| 080 | Duas configurações ganham rota, e a lista das escritas que faltam encolhe | ✅ aceita · **emendada** (27/12/2026: as modalidades ganham rota — ADR-092) |
 | 081 | A última escrita do merchant, e a lista que o semeador sustentava | ✅ aceita |
 | 082 | A segunda tela da CONFIGURAR_LOJA, e o zero que não é ausência | ✅ aceita |
 | 083 | A primeira porta do pedido é o painel, e o canal vem logo depois | ✅ aceita |
@@ -92,8 +92,9 @@
 | 089 | O 400 da forma é um `ProblemDetail`: frase para gente, e os campos à parte | ✅ aceita · **emendada** (13/12/2026: o `identity` declara as recusas — I-1) |
 | 090 | O que se cadastra se corrige; o que aconteceu se ajusta | ✅ aceita · **emenda a 077** |
 | 091 | Vende-se completo: o atendente e o fiscal vêm antes da primeira venda | ✅ aceita |
+| 092 | A loja corrige o que o cadastro gravou | ✅ aceita · **emenda a 011, a 025, a 029 e a 080** |
 
-**Oitenta e oito escritas, duas sem objeto — estas com registro próprio desde
+**Oitenta e nove escritas, duas sem objeto — estas com registro próprio desde
 25/08/2026 —, nenhuma a escrever.**
 
 ## Onde mora o quê

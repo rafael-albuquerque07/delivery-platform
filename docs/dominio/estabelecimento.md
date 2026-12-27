@@ -121,8 +121,8 @@ LANCAR_PEDIDO
 ```
 
 > **`CONFIGURAR_LOJA` é acréscimo ao PRD**, da E-4 (ADR-011, emenda de 17/10/2026; ADR-073).
-> Governa a configuração da loja inteira — o horário desde a E-4, e o resto da H1.2 quando
-> ganhar rota. O **fundador** a recebe com todas as outras, na criação, e **a tela de convite não a
+> Governa a configuração da loja inteira — o horário desde a E-4, o resto da H1.2 desde a E-9 e a
+> E-11 (ADR-092), e as áreas desde a E-10; a pausa não tem rota. O **fundador** a recebe com todas as outras, na criação, e **a tela de convite não a
 > oferece**: a rota de convite a aceita, sob a A2, e a tela não a mostra.
 
 > **`LANCAR_PEDIDO` nasce da H4.5**, que pede *"uma permissão própria, que nenhuma das permissões
@@ -146,6 +146,10 @@ LANCAR_PEDIDO
 **`papel` não é uma lista de permissões.** Tem só dois valores e uma função:
 `ADMINISTRADOR` é quem `GERENCIAR_EQUIPE` **não** pode tocar. Toda autorização
 real é feita pela lista de permissões; o papel existe para impedir escalada.
+
+> **O documento da loja pergunta pelo papel, e pela mesma razão** (E-11, ADR-092). Lê-lo e trocá-lo exige
+> `CONFIGURAR_LOJA` **e** `ADMINISTRADOR`: o documento faz parte do cadastro contra o qual a titularidade se confere (ADR-029
+> §3), e quem recupera a loja vira administrador. O papel estreita a permissão; não a substitui.
 
 Presets — "Atendente", "Gerente" — são conveniência de tela que expande para um
 conjunto de permissões no momento do convite. **Não são armazenados**, e nenhuma
@@ -516,6 +520,20 @@ inteira — ativas e desativadas — e passa pelo construtor, que recobra a M9 e
 vazia é aceita, e o bairro que sai da lista deixa de ser entrega, e não vira taxa zero (M11).
 Substituir inteiro é seguro porque ninguém guarda o identificador de uma área: o pedido congela
 nome e taxa por valor (ADR-020).
+
+**E o que o cadastro gravou se corrige por mais cinco irmãos** (E-11, ADR-092), cada um com o seu `GET`:
+
+| Rota, sob `.../settings/` | O que troca | O que mais ela faz |
+|---|---|---|
+| `dados-da-loja` | nome, telefone, endereço e bairro | — |
+| `documento` | o CPF ou CNPJ — **só o administrador** | grava o que saiu, quem trocou e quando, em `troca_de_documento` |
+| `fuso-horario` | o fuso — **só fora do horário de funcionamento**, e a pausa não conta como fechada; dentro dele é 409 | — |
+| `modalidades` | o tipo de operação e a matriz de métodos | a modalidade que sai leva o mínimo; a que entra começa em zero; sem retirada, o desconto dela volta a zero |
+| `troco` | a política de troco | — |
+
+**Toda alteração da loja entra em fila.** A gravação é do agregado inteiro, e o `buscarParaAlterar` trava a linha da
+loja antes de ler: sem ele, duas alterações simultâneas gravam uma por cima da outra, ou deixam a loja sem modalidade
+nenhuma, que a M12 recusa ler de volta. Alteração nova da loja lê por ele.
 
 **E a assimetria é deliberada:** horário vazio **fecha** a loja, operação padrão a
 **abriria** — prometendo uma forma de pagar que o comerciante não escolheu, com dinheiro

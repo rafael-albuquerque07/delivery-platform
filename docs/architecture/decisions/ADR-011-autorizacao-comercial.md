@@ -9,7 +9,8 @@ desde a G-B3; o cache fica para a G-B4, com o evento que o invalida ·
 **emendada em 29/09/2026**: a topologia é `topic` com fila exclusiva, e o
 cache existe desde a G-B4 · **emendada em 17/10/2026**: `CONFIGURAR_LOJA`, e por que ela é ampla ·
 **emendada em 19/10/2026**: a permissão não alcança quem já era membro · **emendada em 23/11/2026**:
-a `LANCAR_PEDIDO`, e a dívida de 19/10 paga (M3-3)
+a `LANCAR_PEDIDO`, e a dívida de 19/10 paga (M3-3) · **emendada em 27/12/2026**: o papel estreita, no
+documento da loja (ADR-092)
 **Relacionada:** ADR-012 (roteamento do gateway), ADR-015 (JWT com `NimbusJwtEncoder`)
 **Detalha:** `docs/dominio/estabelecimento.md` §2 e §3
 **Invariantes do `CLAUDE.md`:** 8 (nenhum serviço lê o banco de outro), 9 (identificador da URL não é confiável)
@@ -373,3 +374,14 @@ A exceção da ADR-027 (emenda de 17/10), medida de novo para o valor novo nos t
 `OuvinteDeVinculoAlterado` do `catalog` não lê `permissoes`; `contracts/events/` não tem esquema do
 `VinculoAlteradoV1`, só o envelope, que não declara o enum; e o `PermissaoDoCatalogo.de` devolve
 vazio para o que não conhece. O corpo fica como está.
+
+## Emenda de 27/12/2026, E-11 — o papel estreita a permissão, num lugar só
+
+A emenda de 17/10/2026 diz *"E permissão, não papel"*, porque autorizar por papel seria um segundo critério
+no lugar deste. **Continua valendo, e ganha uma exceção que não troca o critério:** ler e trocar o documento da
+loja exige a `CONFIGURAR_LOJA` **e** o papel de `ADMINISTRADOR` (ADR-092, Decisão 2). A permissão sozinha não
+basta, e o papel sozinho também não.
+
+A razão é a do papel no `estabelecimento.md` §2, impedir escalada: o documento faz parte do cadastro contra o qual a
+titularidade se confere, e a recuperação promove a administrador. **É a única rota que pergunta pelo papel para
+autorizar.** As operações de equipe já o consultam, no domínio, pela A1, e isso não muda.

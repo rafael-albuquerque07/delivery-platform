@@ -383,12 +383,12 @@ Três comandos, no WSL. **Nada no repositório sabe apagar dado** — é receita
 bandeira (ADR-059, emenda da W-D).
 
 ```bash
-docker compose --profile marco2 exec -T postgres sh -c 'psql -U "$POSTGRES_USER" -d merchant_db -v ON_ERROR_STOP=1 -c "begin; delete from abertura_de_expediente where estabelecimento_id = '"'"'5eed0000-0000-4000-8000-000000000001'"'"'; delete from membro where estabelecimento_id = '"'"'5eed0000-0000-4000-8000-000000000001'"'"'; delete from estabelecimento where id = '"'"'5eed0000-0000-4000-8000-000000000001'"'"'; commit;"'
+docker compose --profile marco2 exec -T postgres sh -c 'psql -U "$POSTGRES_USER" -d merchant_db -v ON_ERROR_STOP=1 -c "begin; delete from troca_de_documento where estabelecimento_id = '"'"'5eed0000-0000-4000-8000-000000000001'"'"'; delete from abertura_de_expediente where estabelecimento_id = '"'"'5eed0000-0000-4000-8000-000000000001'"'"'; delete from membro where estabelecimento_id = '"'"'5eed0000-0000-4000-8000-000000000001'"'"'; delete from estabelecimento where id = '"'"'5eed0000-0000-4000-8000-000000000001'"'"'; commit;"'
 docker compose --profile marco2 exec -T mongodb mongosh --quiet --eval 'const l = UUID("5eed0000-0000-4000-8000-000000000001"); const c = db.getSiblingDB("catalog_db"); c.produtos.deleteMany({estabelecimentoId: l}); c.categorias.deleteMany({estabelecimentoId: l})'
 docker compose --profile marco2 up -d --force-recreate --no-deps --wait merchant-service catalog-service
 ```
 
-A ordem do primeiro comando é a das chaves estrangeiras: a marca d'água e o vínculo
+A ordem do primeiro comando é a das chaves estrangeiras: o histórico do documento, a marca d'água e o vínculo
 apontam para a loja sem `cascade`; o resto da loja cai junto com ela. O usuário do
 `identity` fica — ele não depende da loja.
 

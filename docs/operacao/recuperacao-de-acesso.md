@@ -67,6 +67,11 @@ Exige-se a combinação:
 Uma prova só do primeiro grupo **não basta**. Um ex-funcionário sabe o CNPJ; um
 estranho também.
 
+**Antes de aceitar, leia o histórico do documento** (ADR-092). O cadastro é corrigível, e "bate com o cadastro" só
+vale se o cadastro não mudou para bater. A tabela `troca_de_documento`, no banco do `merchant`, tem uma linha por
+troca: `estabelecimento_id`, `documento_anterior`, `trocado_por` e `trocado_em`. Havendo troca, confronte também o
+documento anterior, e registre no pedido que ela existe. O telefone da loja muda sem histórico: ele nunca vale sozinho.
+
 **Caso sem resposta boa:** o aparelho perdido levou junto o chip do negócio. Aí
 sobra o documento e o pagamento, o julgamento humano pesa mais, e o prazo de
 espera vale ainda mais. Registre explicitamente que foi este o caso.

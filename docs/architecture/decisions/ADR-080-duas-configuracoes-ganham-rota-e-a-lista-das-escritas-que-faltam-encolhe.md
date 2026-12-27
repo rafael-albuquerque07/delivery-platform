@@ -1,6 +1,6 @@
 # ADR-080 — Duas configurações ganham rota, e a lista das escritas que faltam encolhe
 
-- **Status:** aceita
+- **Status:** aceita · **emendada em 27/12/2026**: as modalidades ganham rota (ADR-092)
 - **Data:** 10/11/2026
 - **Rodada:** E-9
 - **Relacionada:** ADR-028 (o pedido mínimo), ADR-024 (o desconto de retirada), ADR-073 (o
@@ -106,3 +106,12 @@ ganham chamador, e a `CONFIGURAR_LOJA` passa a ter a segunda tela — que é o g
 **A primeira loja que, sem aceitar retirada, gravar desconto de retirada.** Aí o
 `estabelecimento.md` decide se o desconto de uma loja sem retirada é recusado, como a M17
 recusa o mínimo de modalidade não aceita.
+
+## Emenda de 27/12/2026, E-11 — as modalidades ganham rota
+
+O §3 e a terceira alternativa se apoiam em que nenhuma rota muda as modalidades da loja. **Agora uma muda**
+(ADR-092). **A recusa continua 400:** o corpo contradiz uma configuração que o próprio chamador lê, e quem acabou de
+trocar as modalidades relê o mínimo. O que a troca faz com o mínimo e com o desconto está na ADR-092, Decisão 4.
+
+**E quem tira a retirada não guarda desconto morto:** ele volta a zero. Uma loja só de entrega ainda pode gravar um
+desconto pela rota desta ADR; a condição do segundo gatilho continua a mesma.
