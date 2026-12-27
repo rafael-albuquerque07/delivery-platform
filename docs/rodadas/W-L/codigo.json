@@ -1,0 +1,168 @@
+{
+ "novos": {
+  "testes": [
+   "frontend/src/componentes/CampoDeSenha.test.tsx",
+   "frontend/src/painel/BlocosDoCadastro.test.tsx"
+  ],
+  "codigo": [
+   "frontend/src/componentes/CampoDeSenha.tsx",
+   "frontend/src/painel/Bloco.tsx",
+   "frontend/src/painel/BlocosDoCadastro.tsx",
+   "frontend/src/painel/legivel.ts",
+   "frontend/src/painel/listasDaLoja.ts",
+   "frontend/src/painel/numeros.ts",
+   "frontend/src/painel/useGravacao.ts"
+  ]
+ },
+ "trocas": {
+  "testes": [
+   {
+    "arquivo": "frontend/src/paginas/PainelPage.test.tsx",
+    "de": "    expect(caminhosPedidos()).toContain('/api/v1/merchants/q3/settings/horario');\n  });\n\n",
+    "para": "    expect(caminhosPedidos()).toContain('/api/v1/merchants/q3/settings/horario');\n  });\n\n  it('19 · corrigir o nome da loja muda o seletor na hora, sem reler as lojas nem apagar o \"salvo\" (W-L)', async () => {\n    responder([QUIOSQUE, CANTINA]);\n    const ler = chamarFalso.getMockImplementation() as (caminho: string) => Promise<unknown>;\n    chamarFalso.mockImplementation((caminho: string, opcoes?: { corpo?: unknown }) =>\n      caminho.endsWith('/settings/dados-da-loja')\n        ? Promise.resolve(opcoes?.corpo ?? { nome: 'Quiosque' })\n        : ler(caminho),\n    );\n\n    montar('/painel/lojas/q3/configuracao');\n    const nome = await screen.findByLabelText('Nome da loja');\n    await userEvent.clear(nome);\n    await userEvent.type(nome, 'Quiosque da Praia');\n    await userEvent.click(screen.getByRole('button', { name: 'Salvar dados' }));\n\n    expect(await screen.findByRole('option', { name: /Quiosque da Praia/ })).toBeInTheDocument();\n    expect(screen.getByText('Dados da loja salvos.')).toBeInTheDocument();\n    expect(caminhosPedidos().filter((um) => um === '/api/v1/me/estabelecimentos')).toHaveLength(1);\n  });\n\n  it('20 · o bloco do documento aparece para o administrador, e não para o colaborador que configura (W-L)', async () => {\n    responder([QUIOSQUE, { ...CANTINA, papel: 'COLABORADOR', permissoes: ['CONFIGURAR_LOJA'] }]);\n\n    // Por texto, e não por papel: nove blocos na tela, e a busca por papel percorre todos.\n    const primeira = montar('/painel/lojas/q3/configuracao');\n    expect(await screen.findByText('CPF ou CNPJ')).toBeInTheDocument();\n    primeira.unmount();\n\n    montar('/painel/lojas/c2/configuracao');\n    expect(await screen.findByText('Dados da loja')).toBeInTheDocument();\n    expect(screen.queryByText('CPF ou CNPJ')).toBeNull();\n    expect(caminhosPedidos()).not.toContain('/api/v1/merchants/c2/settings/documento');\n  });\n\n"
+   },
+   {
+    "arquivo": "frontend/src/painel/ConfiguracaoDaLoja.test.tsx",
+    "de": "    'areas-entrega': { areasDeEntrega: [AFOGADOS, CENTRO] },\n",
+    "para": "    'areas-entrega': { areasDeEntrega: [AFOGADOS, CENTRO] },\n    // Os do cadastro (W-L), que têm teste próprio no BlocosDoCadastro.test.tsx.\n    'dados-da-loja': {},\n    'fuso-horario': { fusoHorario: 'America/Recife' },\n    modalidades: {},\n    troco: {},\n"
+   },
+   {
+    "arquivo": "frontend/src/painel/ConfiguracaoDaLoja.test.tsx",
+    "de": "      <ConfiguracaoDaLoja estabelecimentoId=\"p1\" />\n",
+    "para": "      <ConfiguracaoDaLoja estabelecimentoId=\"p1\" administrador={false} aoRenomear={vi.fn()} />\n"
+   },
+   {
+    "arquivo": "frontend/src/painel/HorarioDaSemana.test.tsx",
+    "de": "    expect(screen.queryByText('Horário salvo.')).toBeNull();\n  });\n});\n",
+    "para": "    expect(screen.queryByText('Horário salvo.')).toBeNull();\n  });\n\n  it('17 · a recusa sai quando uma faixa muda (ADR-067 §5)', async () => {\n    servidor(SEXTA, () => Promise.reject(new ErroDaApi(400, 'faixa repetida')));\n    montar();\n    await screen.findByRole('button', { name: 'Salvar horário' });\n    await salvar();\n    await screen.findByRole('alert');\n\n    digitar('Sexta-feira, faixa 1: fecha às', '22:30');\n\n    expect(screen.queryByRole('alert')).toBeNull();\n  });\n});\n"
+   }
+  ],
+  "codigo": [
+   {
+    "arquivo": "frontend/src/api/configuracao.ts",
+    "de": " * Os três irmãos do horário sob `/settings` (ADR-080, ADR-081): o pedido mínimo, o desconto de\n * retirada e as áreas de entrega. Cada um lê e substitui no mesmo caminho, sob\n * `CONFIGURAR_LOJA`, e responde com o que ficou gravado. Os tipos são os **gerados** do\n",
+    "para": " * Os irmãos do horário sob `/settings`: o pedido mínimo, o desconto de retirada e as áreas de\n * entrega (ADR-080, ADR-081), e os cinco que corrigem o cadastro (ADR-092). Cada um lê e\n * substitui no mesmo caminho, sob `CONFIGURAR_LOJA` — o documento, só para administrador —, e\n * responde com o que ficou gravado. Os tipos são os **gerados** do\n"
+   },
+   {
+    "arquivo": "frontend/src/api/configuracao.ts",
+    "de": "export type NovasAreasDeEntrega = components['schemas']['AreasDeEntregaRequest'];\n",
+    "para": "export type NovasAreasDeEntrega = components['schemas']['AreasDeEntregaRequest'];\nexport type DadosDaLoja = components['schemas']['DadosDaLojaResponse'];\nexport type NovosDadosDaLoja = components['schemas']['DadosDaLojaRequest'];\nexport type DocumentoDaLoja = components['schemas']['DocumentoResponse'];\nexport type NovoDocumento = components['schemas']['DocumentoRequest'];\nexport type FusoDaLoja = components['schemas']['FusoHorarioResponse'];\nexport type NovoFuso = components['schemas']['FusoHorarioRequest'];\nexport type Modalidades = components['schemas']['ModalidadesResponse'];\nexport type NovasModalidades = components['schemas']['ModalidadesRequest'];\nexport type Troco = components['schemas']['PoliticaDeTrocoResponse'];\nexport type NovoTroco = components['schemas']['PoliticaDeTrocoDaLojaRequest'];\n"
+   },
+   {
+    "arquivo": "frontend/src/api/configuracao.ts",
+    "de": "  caminhoDaConfiguracao(estabelecimentoId, 'areas-entrega');\n",
+    "para": "  caminhoDaConfiguracao(estabelecimentoId, 'areas-entrega');\nexport const caminhoDosDados = (estabelecimentoId: string) =>\n  caminhoDaConfiguracao(estabelecimentoId, 'dados-da-loja');\nexport const caminhoDoDocumento = (estabelecimentoId: string) =>\n  caminhoDaConfiguracao(estabelecimentoId, 'documento');\nexport const caminhoDoFuso = (estabelecimentoId: string) =>\n  caminhoDaConfiguracao(estabelecimentoId, 'fuso-horario');\nexport const caminhoDasModalidades = (estabelecimentoId: string) =>\n  caminhoDaConfiguracao(estabelecimentoId, 'modalidades');\nexport const caminhoDoTroco = (estabelecimentoId: string) =>\n  caminhoDaConfiguracao(estabelecimentoId, 'troco');\n"
+   },
+   {
+    "arquivo": "frontend/src/api/configuracao.ts",
+    "de": "  return chamar<AreasDeEntrega>(caminhoDasAreas(estabelecimentoId), {\n    metodo: 'PUT',\n    corpo,\n    token,\n  });\n}\n",
+    "para": "  return chamar<AreasDeEntrega>(caminhoDasAreas(estabelecimentoId), {\n    metodo: 'PUT',\n    corpo,\n    token,\n  });\n}\n\nexport function definirDados(\n  estabelecimentoId: string,\n  corpo: NovosDadosDaLoja,\n  token: string,\n): Promise<DadosDaLoja> {\n  return chamar<DadosDaLoja>(caminhoDosDados(estabelecimentoId), { metodo: 'PUT', corpo, token });\n}\n\nexport function trocarDocumento(\n  estabelecimentoId: string,\n  corpo: NovoDocumento,\n  token: string,\n): Promise<DocumentoDaLoja> {\n  return chamar<DocumentoDaLoja>(caminhoDoDocumento(estabelecimentoId), {\n    metodo: 'PUT',\n    corpo,\n    token,\n  });\n}\n\nexport function definirFuso(\n  estabelecimentoId: string,\n  corpo: NovoFuso,\n  token: string,\n): Promise<FusoDaLoja> {\n  return chamar<FusoDaLoja>(caminhoDoFuso(estabelecimentoId), { metodo: 'PUT', corpo, token });\n}\n\nexport function definirModalidades(\n  estabelecimentoId: string,\n  corpo: NovasModalidades,\n  token: string,\n): Promise<Modalidades> {\n  return chamar<Modalidades>(caminhoDasModalidades(estabelecimentoId), {\n    metodo: 'PUT',\n    corpo,\n    token,\n  });\n}\n\nexport function definirTroco(\n  estabelecimentoId: string,\n  corpo: NovoTroco,\n  token: string,\n): Promise<Troco> {\n  return chamar<Troco>(caminhoDoTroco(estabelecimentoId), { metodo: 'PUT', corpo, token });\n}\n"
+   },
+   {
+    "arquivo": "frontend/src/componentes/Campo.tsx",
+    "de": "}\n\nexport function Campo({ rotulo, erro, dica, ...resto }: Props) {\n",
+    "para": "  /** O que fica dentro da caixa, à direita — o olho da senha (`CampoDeSenha`). */\n  readonly dentro?: ReactNode;\n}\n\nexport function Campo({ rotulo, erro, dica, dentro, ...resto }: Props) {\n"
+   },
+   {
+    "arquivo": "frontend/src/componentes/Campo.tsx",
+    "de": "      <input\n        {...resto}\n        id={id}\n        aria-invalid={erro !== undefined}\n        aria-describedby={descricao.length > 0 ? descricao : undefined}\n        className={[\n          'rounded-md border px-3 py-2 text-base outline-none transition',\n          'bg-white text-slate-900 placeholder:text-slate-400',\n          'dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500',\n          'focus-visible:ring-2 focus-visible:ring-offset-1',\n          erro !== undefined\n            ? 'border-red-500 focus-visible:ring-red-500'\n            : 'border-slate-300 focus-visible:ring-slate-500 dark:border-slate-700',\n        ].join(' ')}\n      />\n",
+    "para": "      <div className=\"relative flex flex-col\">\n        <input\n          {...resto}\n          id={id}\n          aria-invalid={erro !== undefined}\n          aria-describedby={descricao.length > 0 ? descricao : undefined}\n          className={[\n            'rounded-md border py-2 pl-3 text-base outline-none transition',\n            dentro === undefined ? 'pr-3' : 'pr-12',\n            'bg-white text-slate-900 placeholder:text-slate-400',\n            'dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500',\n            'focus-visible:ring-2 focus-visible:ring-offset-1',\n            erro !== undefined\n              ? 'border-red-500 focus-visible:ring-red-500'\n              : 'border-slate-300 focus-visible:ring-slate-500 dark:border-slate-700',\n          ].join(' ')}\n        />\n        {dentro}\n      </div>\n"
+   },
+   {
+    "arquivo": "frontend/src/paginas/CadastrarPage.tsx",
+    "de": "import { Campo } from '../componentes/Campo';\n",
+    "para": "import { Campo } from '../componentes/Campo';\nimport { CampoDeSenha } from '../componentes/CampoDeSenha';\n"
+   },
+   {
+    "arquivo": "frontend/src/paginas/CadastrarPage.tsx",
+    "de": "          <Campo\n            rotulo=\"Senha\"\n            type=\"password\"\n",
+    "para": "          <CampoDeSenha\n            rotulo=\"Senha\"\n"
+   },
+   {
+    "arquivo": "frontend/src/paginas/CadastroDeLojaPage.tsx",
+    "de": "\ntype TipoDeOperacao = NovaLoja['tipoDeOperacao'];\ntype FormaDePagar = NovaLoja['metodosPorModalidade'][string][number];\ntype Fuso = NovaLoja['identificacao']['fusoHorario'];\n\n/**\n * **As listas do formulário saem do contrato pelo typecheck** — o precedente do\n * `ESTADOS`/`ROTULO` da `disponibilidade.ts`. Cada `Record` abaixo é indexado pelo tipo\n * gerado: uma zona, um tipo de operação ou uma forma de pagar a mais ou a menos no\n * contrato, e o `typecheck` cai aqui. As opções em tempo de execução são as chaves dele.\n *\n * Por que não o `--enum-values` do `openapi-typescript`, que exportaria os arrays\n * prontos: medido na W-E, ele gera para os valores do mapa `metodosPorModalidade` um\n * array com tipo errado, e o arquivo gerado deixa de compilar.\n */\nconst ROTULO_DO_FUSO: Record<Fuso, string> = {\n  'America/Araguaina': 'Araguaína',\n  'America/Bahia': 'Bahia',\n  'America/Belem': 'Belém',\n  'America/Boa_Vista': 'Boa Vista',\n  'America/Campo_Grande': 'Campo Grande',\n  'America/Cuiaba': 'Cuiabá',\n  'America/Eirunepe': 'Eirunepé',\n  'America/Fortaleza': 'Fortaleza',\n  'America/Maceio': 'Maceió',\n  'America/Manaus': 'Manaus',\n  'America/Noronha': 'Fernando de Noronha',\n  'America/Porto_Velho': 'Porto Velho',\n  'America/Recife': 'Recife',\n  'America/Rio_Branco': 'Rio Branco',\n  'America/Santarem': 'Santarém',\n  'America/Sao_Paulo': 'São Paulo (horário de Brasília)',\n};\n\n/**\n * As modalidades **não** estão no contrato: o mapa `metodosPorModalidade` é declarado\n * com chave `string`, e só as formas de pagar vêm como enum (medido na W-E). Esta é a\n * única lista do formulário que a tela escreve — e uma divergência com o domínio vira\n * 400 com a frase do corpo ilegível (ADR-089), não uma regra a mais aqui. Está no `dividas.md`.\n */\nconst MODALIDADES = ['ENTREGA', 'RETIRADA'] as const;\ntype Modalidade = (typeof MODALIDADES)[number];\n\nconst ROTULO_DA_MODALIDADE: Record<Modalidade, string> = {\n  ENTREGA: 'Entrega',\n  RETIRADA: 'Retirada',\n};\n\n/** O `Record` prende os rótulos ao contrato: um valor novo regerado derruba o typecheck. */\nconst ROTULO_DO_TIPO: Record<TipoDeOperacao, string> = {\n  PRODUCAO: 'Produção (cozinha)',\n  SEPARACAO: 'Separação (balcão)',\n  MISTA: 'Mista',\n};\n\nconst ROTULO_DA_FORMA: Record<FormaDePagar, string> = {\n  DINHEIRO: 'Dinheiro',\n  CARTAO: 'Cartão',\n  PIX: 'Pix',\n};\n\nconst ZONAS = Object.keys(ROTULO_DO_FUSO) as Fuso[];\nconst TIPOS_DE_OPERACAO = Object.keys(ROTULO_DO_TIPO) as TipoDeOperacao[];\nconst FORMAS_DE_PAGAR = Object.keys(ROTULO_DA_FORMA) as FormaDePagar[];\n",
+    "para": "import {\n  FORMAS_DE_PAGAR,\n  MODALIDADES,\n  ROTULO_DA_FORMA,\n  ROTULO_DO_FUSO,\n  ROTULO_DO_TIPO,\n  TIPOS_DE_OPERACAO,\n  ZONAS,\n  rotuloDaModalidade,\n  type FormaDePagar,\n  type Fuso,\n  type Modalidade,\n  type TipoDeOperacao,\n} from '../painel/listasDaLoja';\n"
+   },
+   {
+    "arquivo": "frontend/src/paginas/CadastroDeLojaPage.tsx",
+    "de": "              aria-label={`Formas de pagar na ${ROTULO_DA_MODALIDADE[modalidade].toLowerCase()}`}\n            >\n              <p className=\"text-sm font-medium text-slate-700 dark:text-slate-200\">\n                {ROTULO_DA_MODALIDADE[modalidade]}\n",
+    "para": "              aria-label={`Formas de pagar na ${rotuloDaModalidade(modalidade).toLowerCase()}`}\n            >\n              <p className=\"text-sm font-medium text-slate-700 dark:text-slate-200\">\n                {rotuloDaModalidade(modalidade)}\n"
+   },
+   {
+    "arquivo": "frontend/src/paginas/EntrarPage.tsx",
+    "de": "import { Campo } from '../componentes/Campo';\n",
+    "para": "import { Campo } from '../componentes/Campo';\nimport { CampoDeSenha } from '../componentes/CampoDeSenha';\n"
+   },
+   {
+    "arquivo": "frontend/src/paginas/EntrarPage.tsx",
+    "de": "        <Campo\n          rotulo=\"Senha\"\n          type=\"password\"\n",
+    "para": "        <CampoDeSenha\n          rotulo=\"Senha\"\n"
+   },
+   {
+    "arquivo": "frontend/src/paginas/PainelPage.tsx",
+    "de": "  const lojas = useRecurso<LojaDoUsuario[]>('/api/v1/me/estabelecimentos');\n",
+    "para": "  const lojas = useRecurso<LojaDoUsuario[]>('/api/v1/me/estabelecimentos');\n  const [renomeadas, definirRenomeadas] = useState<Record<string, string>>({});\n"
+   },
+   {
+    "arquivo": "frontend/src/paginas/PainelPage.tsx",
+    "de": "  const contexto: ContextoDoPainel = { lojas: lojas.dados, recarregarLojas };\n",
+    "para": "  const contexto: ContextoDoPainel = {\n    lojas: lojas.dados.map((loja) => ({\n      ...loja,\n      nome: renomeadas[loja.estabelecimentoId] ?? loja.nome,\n    })),\n    recarregarLojas,\n    renomearLoja: (estabelecimentoId, nome) =>\n      definirRenomeadas((atual) => ({ ...atual, [estabelecimentoId]: nome })),\n  };\n"
+   },
+   {
+    "arquivo": "frontend/src/painel/ConfiguracaoDaLoja.tsx",
+    "de": "import { useState, type FormEvent, type ReactNode } from 'react';\n\nimport { fraseDaRecusa } from '../api/cardapio';\n",
+    "para": "import { useState, type FormEvent } from 'react';\n\n"
+   },
+   {
+    "arquivo": "frontend/src/painel/ConfiguracaoDaLoja.tsx",
+    "de": "import { useRecurso, type Recurso } from '../api/useRecurso';\nimport { useSessao } from '../auth/useSessao';\n",
+    "para": "import { useRecurso } from '../api/useRecurso';\n"
+   },
+   {
+    "arquivo": "frontend/src/painel/ConfiguracaoDaLoja.tsx",
+    "de": "import { HorarioDaSemana } from './HorarioDaSemana';\nimport { precoLegivel } from './produtos';\n\n/**\n * A seção **Configuração da loja** (ADR-082): o que a `CONFIGURAR_LOJA` cobre, numa tela — o\n * horário, o pedido mínimo, o desconto de retirada e as áreas de entrega. Cada bloco lê e\n * salva o seu sub-recurso, como as rotas são (ADR-073 §1): um `PUT` por bloco, e a tela mostra\n * o que voltou.\n",
+    "para": "import { Bloco } from './Bloco';\nimport {\n  BlocoDasModalidades,\n  BlocoDoDocumento,\n  BlocoDoFuso,\n  BlocoDoTroco,\n  BlocoDosDados,\n} from './BlocosDoCadastro';\nimport { HorarioDaSemana } from './HorarioDaSemana';\nimport { emOrdem, rotuloDaModalidade } from './listasDaLoja';\nimport { numeroDe, textoDe } from './numeros';\nimport { precoLegivel } from './produtos';\nimport { useGravacao } from './useGravacao';\n\n/**\n * A seção **Configuração da loja** (ADR-082): o que a `CONFIGURAR_LOJA` cobre, numa tela. Desde\n * a W-L, também o que o cadastro gravou (ADR-092), nos blocos do `BlocosDoCadastro.tsx`. Cada\n * bloco lê e salva o seu sub-recurso, como as rotas são (ADR-073 §1): um `PUT` por bloco, e a\n * tela mostra o que voltou.\n *\n * <h2>A modalidade que entra ou sai relê o mínimo e o desconto</h2>\n *\n * O servidor muda os dois junto: o mínimo da modalidade que entrou ou saiu, e o desconto quando a\n * retirada sai (ADR-092, Decisão 4). A `key` remonta os dois blocos, e o que estava digitado neles\n * se perde. Mudar só o tipo ou a forma de pagar não os relê, e o digitado fica.\n"
+   },
+   {
+    "arquivo": "frontend/src/painel/ConfiguracaoDaLoja.tsx",
+    "de": "export function ConfiguracaoDaLoja({ estabelecimentoId }: { estabelecimentoId: string }) {\n",
+    "para": "export function ConfiguracaoDaLoja({\n  estabelecimentoId,\n  administrador,\n  aoRenomear,\n}: {\n  estabelecimentoId: string;\n  /** Só ele vê o bloco do documento. Conveniência: quem recusa é o servidor (ADR-092). */\n  administrador: boolean;\n  aoRenomear: (nome: string) => void;\n}) {\n  const [geracao, definirGeracao] = useState(0);\n"
+   },
+   {
+    "arquivo": "frontend/src/painel/ConfiguracaoDaLoja.tsx",
+    "de": "      <HorarioDaSemana estabelecimentoId={estabelecimentoId} />\n      <BlocoDoPedidoMinimo estabelecimentoId={estabelecimentoId} />\n      <BlocoDoDesconto estabelecimentoId={estabelecimentoId} />\n",
+    "para": "      <BlocoDosDados estabelecimentoId={estabelecimentoId} aoRenomear={aoRenomear} />\n      {administrador && <BlocoDoDocumento estabelecimentoId={estabelecimentoId} />}\n      <HorarioDaSemana estabelecimentoId={estabelecimentoId} />\n      <BlocoDoFuso estabelecimentoId={estabelecimentoId} />\n      <BlocoDasModalidades\n        estabelecimentoId={estabelecimentoId}\n        aoSalvar={() => definirGeracao((atual) => atual + 1)}\n      />\n      <BlocoDoPedidoMinimo key={`minimo-${geracao}`} estabelecimentoId={estabelecimentoId} />\n      <BlocoDoDesconto key={`desconto-${geracao}`} estabelecimentoId={estabelecimentoId} />\n      <BlocoDoTroco estabelecimentoId={estabelecimentoId} />\n"
+   },
+   {
+    "arquivo": "frontend/src/painel/ConfiguracaoDaLoja.tsx",
+    "de": "}\n\n/** Texto do formulário para o número do contrato — leitura, não conta. Vazio vira `NaN`. */\nfunction numeroDe(texto: string): number {\n  return texto.trim() === '' ? Number.NaN : Number(texto.replace(',', '.'));\n}\n\nfunction textoDe(valor: number | undefined): string {\n  return valor === undefined ? '' : String(valor).replace('.', ',');\n}\n\n/**\n * As modalidades não estão no contrato (o mapa é de chave `string`, medido na W-E). A tela\n * mostra as chaves que a leitura devolveu, e nenhuma outra; a desconhecida aparece com o nome\n * que veio, sem conceder nada (`premissas-do-front.md` §4.1).\n */\nconst ROTULO_DA_MODALIDADE: Record<string, string> = { ENTREGA: 'Entrega', RETIRADA: 'Retirada' };\nconst ORDEM_DA_MODALIDADE = ['ENTREGA', 'RETIRADA'];\n\nfunction rotuloDaModalidade(chave: string): string {\n  return ROTULO_DA_MODALIDADE[chave] ?? chave;\n}\n\nfunction emOrdem(chaves: string[]): string[] {\n  const conhecidas = ORDEM_DA_MODALIDADE.filter((chave) => chaves.includes(chave));\n  const outras = chaves.filter((chave) => !ORDEM_DA_MODALIDADE.includes(chave)).sort();\n  return [...conhecidas, ...outras];\n}\n\n// ------------------------------------------------------------------ o bloco\n\nfunction Bloco<T>({\n  titulo,\n  descricao,\n  recurso,\n  carregando,\n  semPermissao,\n  falha,\n  children,\n}: {\n  titulo: string;\n  descricao: string;\n  recurso: Recurso<T>;\n  carregando: string;\n  semPermissao: string;\n  falha: string;\n  children: (dados: T) => ReactNode;\n}) {\n  const frase =\n    recurso.estado === 'erro' ? fraseDaRecusa(recurso.erro, { 403: semPermissao }, falha) : null;\n  return (\n    <section className=\"flex flex-col gap-4\">\n      <header>\n        <h3 className=\"text-lg font-semibold text-slate-900 dark:text-slate-50\">{titulo}</h3>\n        <p className=\"mt-1 text-sm text-slate-600 dark:text-slate-400\">{descricao}</p>\n      </header>\n      {recurso.estado === 'carregando' && (\n        <p className=\"text-sm text-slate-600 dark:text-slate-400\">{carregando}</p>\n      )}\n      {frase !== null && <Aviso tom=\"erro\">{frase}</Aviso>}\n      {recurso.estado === 'pronto' && children(recurso.dados)}\n    </section>\n  );\n}\n\n/** O estado de uma gravação: enviando, a recusa que voltou, e o \"salvo\". */\nfunction useGravacao(fraseDo403: string, falha: string) {\n  const token = useSessao().sessao?.token;\n  const [enviando, definirEnviando] = useState(false);\n  const [recusa, definirRecusa] = useState<string | null>(null);\n  const [salvo, definirSalvo] = useState(false);\n\n  async function gravar<R>(enviar: (token: string) => Promise<R>, aoGravar: (r: R) => void) {\n    if (token === undefined) return;\n    definirEnviando(true);\n    definirRecusa(null);\n    definirSalvo(false);\n    try {\n      aoGravar(await enviar(token));\n      definirSalvo(true);\n    } catch (erro) {\n      const frase = fraseDaRecusa(erro, { 403: fraseDo403 }, falha);\n      if (frase !== null) definirRecusa(frase);\n    } finally {\n      definirEnviando(false);\n    }\n  }\n\n  return { enviando, recusa, salvo, gravar, mexeu: () => definirSalvo(false) };\n",
+    "para": ""
+   },
+   {
+    "arquivo": "frontend/src/painel/LojaDoPainel.tsx",
+    "de": " * `/painel/lojas/:id/configuracao` — o horário, o pedido mínimo, o desconto de retirada e as\n * áreas de entrega, um bloco cada (ADR-082). A `key` remonta os quatro ao trocar de loja.\n",
+    "para": " * `/painel/lojas/:id/configuracao` — um bloco por sub-recurso da loja (ADR-082, ADR-092). A\n * `key` remonta todos ao trocar de loja. O papel abre o bloco do documento, e o nome salvo vai\n * para o seletor.\n"
+   },
+   {
+    "arquivo": "frontend/src/painel/LojaDoPainel.tsx",
+    "de": "  return <ConfiguracaoDaLoja key={estabelecimentoId} estabelecimentoId={estabelecimentoId} />;\n",
+    "para": "  const { lojas, renomearLoja } = useContextoDoPainel();\n  const loja = lojas.find((uma) => uma.estabelecimentoId === estabelecimentoId);\n  return (\n    <ConfiguracaoDaLoja\n      key={estabelecimentoId}\n      estabelecimentoId={estabelecimentoId}\n      administrador={loja?.papel === 'ADMINISTRADOR'}\n      aoRenomear={(nome) => renomearLoja(estabelecimentoId, nome)}\n    />\n  );\n"
+   },
+   {
+    "arquivo": "frontend/src/painel/contextoDoPainel.ts",
+    "de": "  recarregarLojas: () => void;\n",
+    "para": "  recarregarLojas: () => void;\n  /**\n   * O nome novo da loja, na lista que já foi lida (W-L). Reler remontaria o painel inteiro e\n   * apagaria o \"salvo\" que a pessoa acabou de ver.\n   */\n  renomearLoja: (estabelecimentoId: string, nome: string) => void;\n"
+   },
+   {
+    "arquivo": "frontend/src/index.css",
+    "de": "  @apply bg-white text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100;\n}\n",
+    "para": "  @apply bg-white text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100;\n}\n\n/* O Edge desenha o próprio olho no campo de senha. O que fica é o do CampoDeSenha. */\ninput[type='password']::-ms-reveal {\n  display: none;\n}\n"
+   },
+   {
+    "arquivo": "frontend/src/painel/HorarioDaSemana.tsx",
+    "de": "    definirSalvo(false);\n    definirConfirmandoVazio(false);\n  }\n",
+    "para": "    definirSalvo(false);\n    definirRecusa(null);\n    definirConfirmandoVazio(false);\n  }\n"
+   }
+  ]
+ }
+}

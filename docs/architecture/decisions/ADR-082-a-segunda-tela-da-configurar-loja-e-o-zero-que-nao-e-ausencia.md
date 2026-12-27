@@ -1,6 +1,6 @@
 # ADR-082 — A segunda tela da CONFIGURAR_LOJA, e o zero que não é ausência
 
-- **Status:** aceita
+- **Status:** aceita · **emendada em 27/12/2026**: a seção tem nove blocos, e os rótulos, um módulo (W-L)
 - **Data:** 13/11/2026
 - **Rodada:** W-K
 - **Relacionada:** ADR-074 (a tela do horário — o gatilho que esta dispara, emendada por esta),
@@ -110,3 +110,22 @@ telas para um módulo só, e a lista das modalidades deixa de ter três cópias.
 
 **A primeira pessoa que salvar um bloco achando que salvou a configuração inteira.** Aí a tela
 ganha o aviso de bloco com alteração não salva, e a decisão do salvar único volta à mesa.
+
+## Emenda de 27/12/2026, W-L — a seção ganha o que o cadastro gravou
+
+**São nove blocos, e não quatro:** os dados da loja, o documento, o horário, o fuso, as modalidades, o pedido mínimo, o
+desconto, o troco e as áreas. Cada um continua lendo e salvando o seu sub-recurso (§1), e os cinco novos são os da ADR-092.
+
+- **O bloco do documento só aparece para o administrador**, pelo papel que a lista de lojas devolve. É conveniência: quem
+  recusa é o servidor. Quem trocou vem como identificador, e a tela não o mostra.
+- **Salvar as modalidades relê o mínimo e o desconto quando uma modalidade entra ou sai**, e é só aí que se perde o que
+  estiver digitado e não salvo nesses dois. A tela avisa, antes de salvar, o que sai e o que entra. **Um caso fica sem
+  releitura:** numa loja sem retirada que tenha desconto gravado, salvar só o tipo ou a forma de pagar também o zera no
+  servidor, e a tela mostra o valor antigo até ser reaberta.
+- **A recusa sai da tela quando o campo muda**, como a ADR-067 §5 manda, em todos os blocos, o do horário entre eles.
+- **O nome novo vai para o seletor de lojas sem reler a lista**: reler remontaria o painel e apagaria o *"salvo"*.
+
+**Os rótulos das modalidades saíram das telas** para o `frontend/src/painel/listasDaLoja.ts`, com os do fuso, do tipo de
+operação e das formas de pagar: esta seria a terceira cópia, e o §4 já não vale nessa parte. **E o
+bloco das modalidades mostra as duas conhecidas mesmo quando a leitura não as traz**, porque é nele que a loja volta a
+aceitar uma. No pedido mínimo, o §4 vale como está.

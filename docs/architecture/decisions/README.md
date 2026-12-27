@@ -82,7 +82,7 @@
 | 079 | A tela dos grupos, e o produto que sai do ar para mudar de forma | ✅ aceita |
 | 080 | Duas configurações ganham rota, e a lista das escritas que faltam encolhe | ✅ aceita · **emendada** (27/12/2026: as modalidades ganham rota — ADR-092) |
 | 081 | A última escrita do merchant, e a lista que o semeador sustentava | ✅ aceita |
-| 082 | A segunda tela da CONFIGURAR_LOJA, e o zero que não é ausência | ✅ aceita |
+| 082 | A segunda tela da CONFIGURAR_LOJA, e o zero que não é ausência | ✅ aceita · **emendada** (27/12/2026: a seção tem nove blocos, e os rótulos, um módulo — W-L) |
 | 083 | A primeira porta do pedido é o painel, e o canal vem logo depois | ✅ aceita |
 | 084 | O método vira skill obrigatória do repositório | ✅ aceita · **emendada** (17/11/2026: o critério aponta para o teste) · **emendada** (18/11/2026: o revisor de pacote) · **emendada** (18/11/2026: o subagente é do repositório) · **emendada** (22/11/2026: o revisor de diff) · **emendada** (22/11/2026: o pacote aplicado fica no repositório) · **emendada** (23/11/2026: a busca no Git Bash e fora das rodadas, e a versão no §0) · **emendada** (23/11/2026: a guarda do Bash) · **emendada** (25/11/2026: o auditor de marco) · **emendada** (13/12/2026: a fonte entre aspas e a busca no repositório inteiro) |
 | 085 | As ideias de plataforma esperam pelo gatilho | ✅ aceita |
@@ -90,9 +90,9 @@
 | 087 | A operação da loja e as condições do pedido, em duas consultas | ✅ aceita |
 | 088 | A cotação do catálogo: a loja na URL, o vínculo basta, e o 409 traz tudo o que caiu | ✅ aceita |
 | 089 | O 400 da forma é um `ProblemDetail`: frase para gente, e os campos à parte | ✅ aceita · **emendada** (13/12/2026: o `identity` declara as recusas — I-1) |
-| 090 | O que se cadastra se corrige; o que aconteceu se ajusta | ✅ aceita · **emenda a 077** |
+| 090 | O que se cadastra se corrige; o que aconteceu se ajusta | ✅ aceita · **emenda a 077** · **emendada** (27/12/2026: o olho da senha veio com as telas da loja — W-L) |
 | 091 | Vende-se completo: o atendente e o fiscal vêm antes da primeira venda | ✅ aceita |
-| 092 | A loja corrige o que o cadastro gravou | ✅ aceita · **emenda a 011, a 025, a 029 e a 080** |
+| 092 | A loja corrige o que o cadastro gravou | ✅ aceita · **emenda a 011, a 025, a 029 e a 080** · **emendada** (27/12/2026: as cinco rotas têm tela — W-L) |
 
 **Oitenta e nove escritas, duas sem objeto — estas com registro próprio desde
 25/08/2026 —, nenhuma a escrever.**

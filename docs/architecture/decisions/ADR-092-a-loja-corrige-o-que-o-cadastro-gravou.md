@@ -1,6 +1,6 @@
 # ADR-092 — A loja corrige o que o cadastro gravou
 
-- **Status:** aceita
+- **Status:** aceita · **emendada em 27/12/2026**: as cinco rotas têm tela (W-L)
 - **Data:** 27/12/2026
 - **Rodada:** E-11
 - **Relacionada:** ADR-090 (o que se cadastra se corrige), ADR-060 (a loja nasce por rota), ADR-080 (o mínimo e
@@ -120,3 +120,9 @@ ter para a prova valer.
 
 **O primeiro comerciante que pedir a exclusão dos dados dele.** Aí a tabela de prazos da ADR-013 ganha a linha do
 histórico do documento.
+
+## Emenda de 27/12/2026, W-L — as cinco rotas têm tela
+
+Os cinco sub-recursos estão na **Configuração da loja** (ADR-082, emenda desta data), e a tela relê o mínimo e o desconto
+quando uma modalidade entra ou sai, e não a cada gravação, como as Consequências diziam. O caso que fica sem releitura está
+na emenda da ADR-082.

@@ -1,6 +1,6 @@
 # ADR-090 — O que se cadastra se corrige; o que aconteceu se ajusta
 
-- **Status:** aceita
+- **Status:** aceita · **emendada em 27/12/2026**: o olho da senha veio com as telas da loja (W-L)
 - **Data:** 27/12/2026
 - **Rodada:** R-22
 - **Relacionada:** ADR-077 (o grupo e a opção ganham rota — emendada por esta), ADR-064 (a categoria só
@@ -88,3 +88,10 @@ cardápio e a loja; aceita para a senha (Decisão 5).
 
 **A primeira loja que aceitar usar o produto, no piloto ou pagando.** Antes dela entram os dois itens da senha, da
 Decisão 5: mostrar a senha digitada e trocá-la com a sessão aberta.
+
+## Emenda de 27/12/2026, W-L — o olho da senha veio antes
+
+**O Rafael pediu o olho junto das telas da loja, em 27/12/2026.** Mostrar a senha digitada, no login e no cadastro da conta,
+está feito: ela nasce escondida, o olho a mostra, a escolha não é guardada, e enviar o formulário a esconde de novo.
+Mostrada, ela não passa pelo corretor ortográfico do navegador. **Trocar a senha com a sessão
+aberta continua** como a Decisão 5 a deixou, antes do primeiro lojista.
