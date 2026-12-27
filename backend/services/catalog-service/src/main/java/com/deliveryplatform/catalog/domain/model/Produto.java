@@ -261,6 +261,55 @@ public final class Produto {
         estadoDePublicacao = EstadoDePublicacao.INATIVO;
     }
 
+    // ── correção ────────────────────────────────────────────────────────────
+
+    /**
+     * O comerciante corrige o que cadastrou: a seção, o nome, a descrição, o preço e o modo de controle
+     * (E-12, ADR-093), substituídos juntos. O estado de publicação, os grupos e a ordem ficam.
+     *
+     * <p><b>No produto {@code ATIVO}, a correção recobra as invariantes da publicação</b>, como a
+     * composição faz desde a ADR-077: preço zero é recusado, e um preço que os acréscimos negativos levem
+     * a zero também. A recusa deixa o produto como estava. Em rascunho, o preço zero passa.
+     *
+     * <p><b>Quem vira {@code SEM_CONTROLE} volta a {@code DISPONIVEL}</b>, porque esse modo não tem outro
+     * estado ({@link #marcar}): deixado esgotado, o produto não teria marcação que o trouxesse de volta.
+     *
+     * <p><b>A correção não muda pedido nenhum:</b> o pedido congela o nome e o preço (ADR-018).
+     */
+    public void corrigir(UUID categoriaId, String nome, String descricao, Money precoBase,
+                         ModoDeControle modoDeControle) {
+        if (categoriaId == null) {
+            throw RegraDoCatalogoViolada.integridade("produto sem categoria");
+        }
+        if (modoDeControle == null) {
+            throw RegraDoCatalogoViolada.integridade("produto sem modo de controle");
+        }
+        exigirPrecoValido(precoBase);
+        String nomeNovo = Textos.exigirPreenchido(nome, "nome do produto");
+
+        String nomeAntes = this.nome;
+        Money precoAntes = this.precoBase;
+        this.nome = nomeNovo;
+        this.precoBase = precoBase;
+        if (estadoDePublicacao == EstadoDePublicacao.ATIVO) {
+            try {
+                cobrarInvariantesDaPublicacao();
+            } catch (RegraDoCatalogoViolada recusa) {
+                this.nome = nomeAntes;
+                this.precoBase = precoAntes;
+                throw recusa;
+            }
+        }
+
+        this.categoriaId = categoriaId;
+        descreverCom(descricao);
+        this.modoDeControle = modoDeControle;
+        if (modoDeControle == ModoDeControle.SEM_CONTROLE
+                && disponibilidade.estado() != EstadoDeDisponibilidade.DISPONIVEL) {
+            this.disponibilidade = Disponibilidade.inicial();
+        }
+    }
+
     // ── composição ──────────────────────────────────────────────────────────
 
     /**
@@ -329,6 +378,37 @@ public final class Produto {
                     g.id(), g.nome(), g.minEscolhas(), g.maxEscolhas(), g.ordem(), opcoes));
         });
         return opcao;
+    }
+
+    /**
+     * O comerciante corrige o nome e os limites de um grupo (E-12, ADR-093). C3 sempre; no produto
+     * {@code ATIVO}, as invariantes da publicação são recobradas — aumentar o máximo além das opções que
+     * existem cai na C4.
+     */
+    public void corrigirGrupo(UUID grupoId, String nome, int minEscolhas, int maxEscolhas) {
+        int indice = indiceDoGrupo(grupoId);
+        GrupoDeOpcoes corrigido = gruposDeOpcoes.get(indice).corrigido(nome, minEscolhas, maxEscolhas);
+        alterarGrupos(() -> gruposDeOpcoes.set(indice, corrigido));
+    }
+
+    /**
+     * O comerciante corrige o nome e o acréscimo de uma opção (E-12, ADR-093). É o que muda o preço de um
+     * tamanho sem mexer nos outros. No produto {@code ATIVO}, a C2 é a que costuma recusar.
+     *
+     * <p>Grupo ou opção que não são deste produto estouram com {@link OpcaoNaoEncontrada}, como na
+     * marcação: a frase não diz qual dos dois faltou.
+     */
+    public void corrigirOpcao(UUID grupoId, UUID opcaoId, String nome, Money acrescimo) {
+        GrupoDeOpcoes grupo = gruposDeOpcoes.stream()
+                .filter(g -> g.id().equals(grupoId))
+                .filter(g -> g.opcoes().stream().anyMatch(o -> o.id().equals(opcaoId)))
+                .findFirst()
+                .orElseThrow(OpcaoNaoEncontrada::new);
+        List<Opcao> opcoes = grupo.opcoes().stream()
+                .map(o -> o.id().equals(opcaoId) ? o.corrigida(nome, acrescimo) : o)
+                .toList();
+        int indice = gruposDeOpcoes.indexOf(grupo);
+        alterarGrupos(() -> gruposDeOpcoes.set(indice, grupo.comOpcoes(opcoes)));
     }
 
     private int indiceDoGrupo(UUID grupoId) {

@@ -164,12 +164,13 @@ describe('MarcarDisponibilidade', () => {
     expect(within(aviso).queryByRole('button', { name: 'Recarregar a lista' })).toBeNull();
   });
 
-  it('6 · o controle só existe na seção que o ALTERAR_PRODUTO abre', async () => {
+  it('6 · o controle só existe na seção que a ALTERAR_PRODUTO ou a MARCAR_DISPONIBILIDADE abre', async () => {
     servidor([produto()], () => Promise.resolve(produto()));
     await montar(false);
 
     expect(screen.queryByRole('group')).not.toBeInTheDocument();
     expect(secoesDe(['ALTERAR_PRODUTO']).map((s) => s.secao)).toEqual(['disponibilidade']);
+    expect(secoesDe(['MARCAR_DISPONIBILIDADE']).map((s) => s.secao)).toEqual(['disponibilidade']);
     expect(secoesDe(['VER_PRODUTO']).map((s) => s.secao)).toEqual(['cardapio']);
   });
 

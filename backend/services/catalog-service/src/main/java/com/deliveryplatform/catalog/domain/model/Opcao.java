@@ -75,6 +75,14 @@ public record Opcao(
     }
 
     /**
+     * A mesma opção com o nome e o acréscimo corrigidos (E-12, ADR-093). O id, a ordem e <b>a
+     * disponibilidade</b> ficam: corrigir o preço da calabresa que acabou não a traz de volta.
+     */
+    public Opcao corrigida(String nome, Money acrescimo) {
+        return new Opcao(id, nome, acrescimo, disponibilidade, ordem);
+    }
+
+    /**
      * Derivado, e é o que mantém a terceira cláusula do vendável intacta.
      *
      * <p>O {@link GrupoDeOpcoes#contarDisponiveis()} continua filtrando por

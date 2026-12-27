@@ -11,7 +11,8 @@ import { Campo } from '../componentes/Campo';
 const ROTULOS: Record<PermissaoDoConvite, string> = {
   VER_PRODUTO: 'Ver o cardápio',
   CRIAR_PRODUTO: 'Criar seção e produto',
-  ALTERAR_PRODUTO: 'Publicar e marcar o que acabou',
+  ALTERAR_PRODUTO: 'Alterar e publicar produto, preço incluído',
+  MARCAR_DISPONIBILIDADE: 'Marcar o que acabou, sem alterar preço',
   DESATIVAR_PRODUTO: 'Tirar produto do cardápio',
   VER_PEDIDO: 'Ver pedidos',
   ALTERAR_STATUS: 'Mudar o andamento do pedido',
@@ -23,6 +24,14 @@ const ROTULOS: Record<PermissaoDoConvite, string> = {
 };
 
 const ORDEM = Object.keys(ROTULOS) as PermissaoDoConvite[];
+
+/** As que se exercem na lista do cardápio, que exige `VER_PRODUTO` (ADR-093, Decisão 4). */
+const PEDEM_VER_O_CARDAPIO: readonly PermissaoDoConvite[] = [
+  'CRIAR_PRODUTO',
+  'ALTERAR_PRODUTO',
+  'MARCAR_DISPONIBILIDADE',
+  'DESATIVAR_PRODUTO',
+];
 
 /**
  * A seção **Equipe**: o convite, e nada mais (ADR-070 §1).
@@ -45,6 +54,11 @@ const ORDEM = Object.keys(ROTULOS) as PermissaoDoConvite[];
  *
  * As caixas são as que quem convida **tem** — conveniência, como o menu: quem recusa é o
  * servidor (A2), e a frase dele vai à tela como veio.
+ *
+ * **Marcar uma das quatro que mexem no cardápio marca "Ver o cardápio" junto**, se quem
+ * convida a tem: sem ela, a lista responde 403 a quem foi convidado para marcar o que
+ * acabou (ADR-093). É sugestão, e não regra: quem convida desmarca, se quiser, e desmarcar
+ * a primeira não desmarca a segunda.
  */
 export function ConvidarParaEquipe({
   estabelecimentoId,
@@ -66,9 +80,14 @@ export function ConvidarParaEquipe({
   const oferecidas = ORDEM.filter((permissao) => minhasPermissoes.includes(permissao));
 
   function alternar(permissao: PermissaoDoConvite) {
-    definirMarcadas((atual) =>
-      atual.includes(permissao) ? atual.filter((uma) => uma !== permissao) : [...atual, permissao],
-    );
+    definirMarcadas((atual) => {
+      if (atual.includes(permissao)) return atual.filter((uma) => uma !== permissao);
+      const levaVer =
+        PEDEM_VER_O_CARDAPIO.includes(permissao) &&
+        oferecidas.includes('VER_PRODUTO') &&
+        !atual.includes('VER_PRODUTO');
+      return levaVer ? [...atual, permissao, 'VER_PRODUTO'] : [...atual, permissao];
+    });
   }
 
   async function enviar(evento: FormEvent) {

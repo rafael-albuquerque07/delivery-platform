@@ -61,6 +61,8 @@ describe('MenuDoPainel', () => {
 
   it('permissão repetida não duplica o item', () => {
     expect(secoesDe(['VER_PRODUTO', 'VER_PRODUTO'])).toHaveLength(1);
+    // As duas levam à mesma tela, e o dono da loja tem as duas (ADR-093).
+    expect(secoesDe(['ALTERAR_PRODUTO', 'MARCAR_DISPONIBILIDADE'])).toHaveLength(1);
   });
 
   it('a primeira seção de quem tem várias permissões é determinística', () => {

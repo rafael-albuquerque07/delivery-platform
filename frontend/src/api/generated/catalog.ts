@@ -4,6 +4,30 @@
  */
 
 export interface paths {
+    "/api/v1/merchants/{estabelecimentoId}/catalog/produtos/{produtoId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Um produto do estabelecimento, com os grupos e as opções
+         * @description Exige VER_PRODUTO. Devolve o produto em qualquer estado de publicação. 404 para produto inexistente ou de outra loja, com o mesmo corpo.
+         */
+        get: operations["consultar"];
+        /**
+         * Corrige um produto
+         * @description Exige ALTERAR_PRODUTO. Substitui seção, nome, descrição, preço e modo de controle. Vale no cardápio e fora dele; no publicado, as invariantes da publicação são recobradas. Pedido já feito não muda.
+         */
+        put: operations["corrigirProduto"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/merchants/{estabelecimentoId}/catalog/produtos/{produtoId}/publicacao": {
         parameters: {
             query?: never;
@@ -23,6 +47,46 @@ export interface paths {
          * @description Exige DESATIVAR_PRODUTO. O produto fica INATIVO e não é apagado. Idempotente: tirar do ar o que já saiu responde 200. Rascunho é recusado.
          */
         delete: operations["despublicar"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/merchants/{estabelecimentoId}/catalog/produtos/{produtoId}/grupos/{grupoId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Corrige um grupo de opções
+         * @description Exige ALTERAR_PRODUTO. Substitui o nome e os limites de escolha; as opções ficam. No produto publicado, as invariantes da publicação são recobradas.
+         */
+        put: operations["corrigirGrupo"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/merchants/{estabelecimentoId}/catalog/produtos/{produtoId}/grupos/{grupoId}/opcoes/{opcaoId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Corrige uma opção
+         * @description Exige ALTERAR_PRODUTO. Substitui o nome e o acréscimo; a disponibilidade fica. É o que muda o preço de um tamanho sem mexer nos outros.
+         */
+        put: operations["corrigirOpcao"];
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -58,9 +122,29 @@ export interface paths {
         get?: never;
         /**
          * Marca a disponibilidade do produto
-         * @description O carimbo é do servidor: o instante pelo relógio do serviço e o expediente perguntado ao merchant (ADR-049). Exige ALTERAR_PRODUTO. 409 quando a loja não abre por horário e o estado é ESGOTADO_HOJE. Devolve o produto recalculado.
+         * @description O carimbo é do servidor: o instante pelo relógio do serviço e o expediente perguntado ao merchant (ADR-049). Exige MARCAR_DISPONIBILIDADE ou ALTERAR_PRODUTO. 409 quando a loja não abre por horário e o estado é ESGOTADO_HOJE. Devolve o produto recalculado.
          */
         put: operations["marcarProduto"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/merchants/{estabelecimentoId}/catalog/categorias/{categoriaId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Renomeia uma seção do cardápio
+         * @description Exige ALTERAR_PRODUTO. Muda só o nome; os produtos, a ordem e a ativação ficam.
+         */
+        put: operations["renomearCategoria"];
         post?: never;
         delete?: never;
         options?: never;
@@ -176,30 +260,39 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/merchants/{estabelecimentoId}/catalog/produtos/{produtoId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Um produto do estabelecimento, com os grupos e as opções
-         * @description Exige VER_PRODUTO. Devolve o produto em qualquer estado de publicação. 404 para produto inexistente ou de outra loja, com o mesmo corpo.
-         */
-        get: operations["consultar"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** @description A correção de um produto. Os cinco campos substituem os que havia. */
+        CorrecaoDeProdutoRequest: {
+            /**
+             * Format: uuid
+             * @description A seção do cardápio, que tem de ser desta loja.
+             */
+            categoriaId: string;
+            /**
+             * @description O nome como o cliente o lê.
+             * @example Coca-Cola lata
+             */
+            nome: string;
+            /**
+             * @description Opcional. Ausente ou em branco, o produto fica sem descrição.
+             * @example 350 ml
+             */
+            descricao?: string;
+            /**
+             * @description Em reais, duas casas. Zero é aceito no rascunho e recusado no produto publicado (C1).
+             * @example 6.5
+             */
+            precoBase: number;
+            /**
+             * @description SEM_CONTROLE (não acaba) ou QUALITATIVO. Quem passa a SEM_CONTROLE volta a disponível.
+             * @example QUALITATIVO
+             * @enum {string}
+             */
+            modoDeControle: "SEM_CONTROLE" | "QUALITATIVO";
+        };
         GrupoResponse: {
             /** Format: uuid */
             id?: string;
@@ -241,6 +334,39 @@ export interface components {
             vendavel?: boolean;
             gruposDeOpcoes?: components["schemas"]["GrupoResponse"][];
         };
+        /** @description A correção de um grupo. Os três campos substituem os que havia; as opções ficam. */
+        CorrecaoDeGrupoRequest: {
+            /**
+             * @description A pergunta, como o cliente a lê.
+             * @example Tamanho
+             */
+            nome: string;
+            /**
+             * Format: int32
+             * @description Quantas o cliente tem de escolher. Zero é grupo opcional.
+             * @example 1
+             */
+            minEscolhas: number;
+            /**
+             * Format: int32
+             * @description Quantas o cliente pode escolher, no máximo. Pelo menos 1, e nunca menor que o mínimo.
+             * @example 1
+             */
+            maxEscolhas: number;
+        };
+        /** @description A correção de uma opção. Os dois campos substituem os que havia. */
+        CorrecaoDeOpcaoRequest: {
+            /**
+             * @description O nome como o cliente o lê.
+             * @example Grande
+             */
+            nome: string;
+            /**
+             * @description Em reais, duas casas. Zero e negativo são aceitos.
+             * @example 10
+             */
+            acrescimo: number;
+        };
         /** @description O novo estado de disponibilidade. O carimbo é do servidor. */
         MarcacaoRequest: {
             /**
@@ -264,6 +390,22 @@ export interface components {
             vendavel?: boolean;
             /** @enum {string} */
             estadoDePublicacao?: "RASCUNHO" | "ATIVO" | "INATIVO";
+        };
+        /** @description O nome corrigido de uma seção do cardápio. */
+        CorrecaoDeCategoriaRequest: {
+            /**
+             * @description O nome da seção.
+             * @example Pizzas salgadas
+             */
+            nome: string;
+        };
+        CategoriaResponse: {
+            /** Format: uuid */
+            id?: string;
+            nome?: string;
+            /** Format: int32 */
+            ordem?: number;
+            ativa?: boolean;
         };
         CotacaoRequest: {
             itens: components["schemas"]["Item"][];
@@ -395,14 +537,6 @@ export interface components {
              */
             ordem: number;
         };
-        CategoriaResponse: {
-            /** Format: uuid */
-            id?: string;
-            nome?: string;
-            /** Format: int32 */
-            ordem?: number;
-            ativa?: boolean;
-        };
         PaginaResponseProdutoResumoResponse: {
             conteudo?: components["schemas"]["ProdutoResumoResponse"][];
             /** Format: int32 */
@@ -421,6 +555,112 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    consultar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                estabelecimentoId: string;
+                produtoId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description O produto, com grupos e opções */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProdutoResponse"];
+                };
+            };
+            /** @description Identificador malformado */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem token, ou token inválido */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem vínculo, sem VER_PRODUTO, loja inexistente ou merchant indisponível — a mesma recusa */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description O produto não existe nesta loja — inexistente ou de outra loja, a mesma resposta */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    corrigirProduto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                estabelecimentoId: string;
+                produtoId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CorrecaoDeProdutoRequest"];
+            };
+        };
+        responses: {
+            /** @description O produto corrigido, no mesmo estado de publicação */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProdutoResponse"];
+                };
+            };
+            /** @description Corpo malformado, preço negativo (C1), seção que não existe nesta loja (ADR-066), ou, com o produto publicado, a recusa da publicação recobrada (C1, C2); ou identificador malformado */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem token, ou token inválido */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem vínculo, sem ALTERAR_PRODUTO, loja inexistente ou merchant indisponível — a mesma recusa */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description O produto não existe nesta loja — inexistente ou de outra loja, a mesma resposta (ADR-056) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     publicar: {
         parameters: {
             query?: never;
@@ -530,6 +770,119 @@ export interface operations {
             };
         };
     };
+    corrigirGrupo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                estabelecimentoId: string;
+                produtoId: string;
+                grupoId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CorrecaoDeGrupoRequest"];
+            };
+        };
+        responses: {
+            /** @description O produto, com o grupo corrigido */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProdutoResponse"];
+                };
+            };
+            /** @description Corpo malformado, limites do grupo (C3), ou, com o produto publicado, a recusa da publicação recobrada (C2, C4, C5); ou identificador malformado */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem token, ou token inválido */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem vínculo, sem ALTERAR_PRODUTO, loja inexistente ou merchant indisponível — a mesma recusa */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description O produto não existe nesta loja (ADR-056), ou o grupo não existe neste produto */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    corrigirOpcao: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                estabelecimentoId: string;
+                produtoId: string;
+                grupoId: string;
+                opcaoId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CorrecaoDeOpcaoRequest"];
+            };
+        };
+        responses: {
+            /** @description O produto, com a opção corrigida */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProdutoResponse"];
+                };
+            };
+            /** @description Corpo malformado, ou, com o produto publicado, a recusa da publicação recobrada (C2); ou identificador malformado */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem token, ou token inválido */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem vínculo, sem ALTERAR_PRODUTO, loja inexistente ou merchant indisponível — a mesma recusa */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description O produto não existe nesta loja (ADR-056), ou o grupo e a opção não existem neste produto (ADR-063 §4) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     marcarOpcao: {
         parameters: {
             query?: never;
@@ -571,7 +924,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Sem vínculo, sem ALTERAR_PRODUTO, loja inexistente ou merchant indisponível — a mesma recusa */
+            /** @description Sem vínculo, sem MARCAR_DISPONIBILIDADE nem ALTERAR_PRODUTO, loja inexistente ou merchant indisponível — a mesma recusa */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -640,7 +993,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Sem vínculo, sem ALTERAR_PRODUTO, loja inexistente ou merchant indisponível — a mesma recusa */
+            /** @description Sem vínculo, sem MARCAR_DISPONIBILIDADE nem ALTERAR_PRODUTO, loja inexistente ou merchant indisponível — a mesma recusa */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -663,6 +1016,61 @@ export interface operations {
             };
             /** @description O merchant não respondeu sobre o expediente */
             503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    renomearCategoria: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                estabelecimentoId: string;
+                categoriaId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CorrecaoDeCategoriaRequest"];
+            };
+        };
+        responses: {
+            /** @description A seção com o nome novo */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CategoriaResponse"];
+                };
+            };
+            /** @description Corpo malformado — nome em branco — ou identificador malformado */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem token, ou token inválido */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem vínculo, sem ALTERAR_PRODUTO, loja inexistente ou merchant indisponível — a mesma recusa */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A seção não existe nesta loja — inexistente ou de outra loja, a mesma resposta (ADR-056) */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1015,57 +1423,6 @@ export interface operations {
             };
             /** @description Sem vínculo, sem CRIAR_PRODUTO, loja inexistente ou merchant indisponível — a mesma recusa */
             403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    consultar: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                estabelecimentoId: string;
-                produtoId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description O produto, com grupos e opções */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ProdutoResponse"];
-                };
-            };
-            /** @description Identificador malformado */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Sem token, ou token inválido */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Sem vínculo, sem VER_PRODUTO, loja inexistente ou merchant indisponível — a mesma recusa */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description O produto não existe nesta loja — inexistente ou de outra loja, a mesma resposta */
-            404: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -37,7 +37,7 @@ import type { Produto } from './produtos';
  * ## Quem pode
  *
  * Este componente não confere permissão. Ele só é renderizado pela seção
- * "Disponibilidade", e a seção só existe quando o vínculo tem `ALTERAR_PRODUTO`:
+ * "Disponibilidade", e a seção só existe quando o vínculo tem `MARCAR_DISPONIBILIDADE` ou `ALTERAR_PRODUTO`:
  * o `PainelPage` deriva a seção das permissões, e não há rota de URL que a abra
  * por fora. Quem protege é o servidor; a tela só não oferece o que ele recusaria.
  */

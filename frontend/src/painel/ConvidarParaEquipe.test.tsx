@@ -70,6 +70,25 @@ describe('ConvidarParaEquipe', () => {
     expect(screen.getByRole('checkbox', { name: 'Lançar pedido pelo painel' })).toBeInTheDocument();
   });
 
+  it('E-12 · quem tem MARCAR_DISPONIBILIDADE a oferece, separada de alterar o produto (3.2d)', () => {
+    render(
+      <SessaoProvider>
+        <ConvidarParaEquipe
+          estabelecimentoId="p1"
+          minhasPermissoes={['ALTERAR_PRODUTO', 'MARCAR_DISPONIBILIDADE']}
+          origem={ORIGEM}
+        />
+      </SessaoProvider>,
+    );
+
+    expect(
+      screen.getAllByRole('checkbox').map((caixa) => caixa.parentElement?.textContent),
+    ).toEqual([
+      'Alterar e publicar produto, preço incluído',
+      'Marcar o que acabou, sem alterar preço',
+    ]);
+  });
+
   it('A2 · o formulário manda o corpo do contrato, e nada além', async () => {
     chamarFalso.mockResolvedValue({ token: TOKEN, expiraEm: '2026-10-22T12:00:00Z' });
 
@@ -83,6 +102,36 @@ describe('ConvidarParaEquipe', () => {
       metodo: 'POST',
       corpo: { telefone: '(81) 98765-4321', permissoes: ['VER_PEDIDO'] },
       token: 't.o.k',
+    });
+  });
+
+  it('E-12 · marcar só "Marcar o que acabou" manda também a de ver o cardápio', async () => {
+    chamarFalso.mockResolvedValue({ token: TOKEN, expiraEm: '2026-10-22T12:00:00Z' });
+
+    render(
+      <SessaoProvider>
+        <ConvidarParaEquipe
+          estabelecimentoId="p1"
+          minhasPermissoes={['VER_PRODUTO', 'ALTERAR_PRODUTO', 'MARCAR_DISPONIBILIDADE']}
+          origem={ORIGEM}
+        />
+      </SessaoProvider>,
+    );
+    await userEvent.type(
+      screen.getByLabelText('Telefone de quem você vai convidar'),
+      '(81) 98765-4321',
+    );
+    await userEvent.click(
+      screen.getByRole('checkbox', { name: 'Marcar o que acabou, sem alterar preço' }),
+    );
+    expect(screen.getByRole('checkbox', { name: 'Ver o cardápio' })).toBeChecked();
+    await userEvent.click(screen.getByRole('button', { name: 'Criar convite' }));
+
+    await waitFor(() => expect(chamarFalso).toHaveBeenCalled());
+    const [, opcoes] = chamarFalso.mock.calls[0] as Chamada;
+    expect(opcoes?.corpo).toEqual({
+      telefone: '(81) 98765-4321',
+      permissoes: ['MARCAR_DISPONIBILIDADE', 'VER_PRODUTO'],
     });
   });
 

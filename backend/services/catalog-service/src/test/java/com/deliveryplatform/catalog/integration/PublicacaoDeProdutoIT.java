@@ -159,8 +159,8 @@ class PublicacaoDeProdutoIT extends Infraestrutura {
 
         assertThat(recusa.getStatus()).isEqualTo(400);
         assertThat(recusa.getDetail())
-                .isEqualTo("«Pizza doce» está com preço zero e não vai ao cardápio; "
-                        + "ponha o preço e publique de novo")
+                .isEqualTo("«Pizza doce» está com preço zero, e o cardápio não aceita preço zero; "
+                        + "ponha o preço e tente de novo")
                 .doesNotContain("C1");
         assertThat(estadoNoBanco(brinde)).isEqualTo(EstadoDePublicacao.RASCUNHO);
     }

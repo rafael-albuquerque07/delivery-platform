@@ -26,8 +26,8 @@ import java.util.UUID;
  * As seções do cardápio (ADR-064). Controlador próprio porque o recurso é outro: o
  * {@code ProdutoController} é dono de {@code /produtos}.
  *
- * <p><b>Só criar e listar.</b> Renomear, reordenar, ativar e desativar existem no
- * agregado e não têm rota — cada um tem gatilho no {@code dividas.md}, e reordenar
+ * <p><b>Só criar e listar.</b> Renomear é do {@code CorrecaoDoCardapioController} (E-12, ADR-093).
+ * Reordenar, ativar e desativar existem no agregado e não têm rota — cada um tem gatilho no {@code dividas.md}, e reordenar
  * arrasta o outbox que o {@code catalog} não tem (invariante 7).
  */
 @RestController

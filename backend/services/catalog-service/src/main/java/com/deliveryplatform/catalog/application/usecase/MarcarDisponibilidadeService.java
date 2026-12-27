@@ -131,12 +131,19 @@ public class MarcarDisponibilidadeService implements MarcarDisponibilidade {
         return produtos.salvar(produto);
     }
 
-    /** A forma do {@code ListarProdutosService}: sem contexto é 403, sem a permissão também. */
+    /**
+     * A forma do {@code ListarProdutosService}: sem contexto é 403, sem a permissão também.
+     *
+     * <p><b>Duas permissões servem</b> (E-12, ADR-093): a {@code MARCAR_DISPONIBILIDADE}, que só marca, e a
+     * {@code ALTERAR_PRODUTO}, que sempre marcou. Assim o atendente marca a calabresa sem alcançar o preço,
+     * e quem já marcava continua marcando.
+     */
     private void exigirPermissao(UUID estabelecimentoId) {
         ContextoDeAcesso contexto = autorizacao
                 .contexto(estabelecimentoId)
                 .orElseThrow(AcessoNegado::new);
-        if (!contexto.pode(PermissaoDoCatalogo.ALTERAR_PRODUTO)) {
+        if (!contexto.pode(PermissaoDoCatalogo.MARCAR_DISPONIBILIDADE)
+                && !contexto.pode(PermissaoDoCatalogo.ALTERAR_PRODUTO)) {
             throw new AcessoNegado();
         }
     }

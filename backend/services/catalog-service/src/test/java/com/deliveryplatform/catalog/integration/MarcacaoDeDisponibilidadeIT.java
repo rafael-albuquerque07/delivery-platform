@@ -247,7 +247,7 @@ class MarcacaoDeDisponibilidadeIT extends Infraestrutura {
     // ── as recusas ──────────────────────────────────────────────────────────
 
     @Test
-    @DisplayName("sem ALTERAR_PRODUTO: 403")
+    @DisplayName("sem MARCAR_DISPONIBILIDADE nem ALTERAR_PRODUTO: 403")
     void sem_permissao_e_403() {
         Produto pizza = margherita();
         MERCHANT.respondeCom(marli, loja, "COLABORADOR", List.of("VER_PRODUTO"));

@@ -71,8 +71,8 @@ class ErroDoCatalogoTest {
         Produto gratis = Produto.rascunho(LOJA, CATEGORIA, "Pizza doce", Precos.zero(),
                 ModoDeControle.QUALITATIVO, 0);
         assertThat(detalheDe(gratis::publicar, Motivo.PUBLICACAO_SEM_PRECO))
-                .isEqualTo("«Pizza doce» está com preço zero e não vai ao cardápio; "
-                        + "ponha o preço e publique de novo");
+                .isEqualTo("«Pizza doce» está com preço zero, e o cardápio não aceita preço zero; "
+                        + "ponha o preço e tente de novo");
     }
 
     @Test

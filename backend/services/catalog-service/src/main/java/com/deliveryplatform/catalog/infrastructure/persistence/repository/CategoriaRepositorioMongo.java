@@ -21,8 +21,8 @@ import java.util.UUID;
  *
  * <p><b>Sem a tradução do {@code WriteConflict}</b> que o {@code ProdutoRepositorioMongo}
  * faz: ela existe porque a marcação e a reativação gravam o mesmo produto em
- * transações concorrentes. A categoria só nasce, e ninguém a grava duas vezes. Quando
- * renomear ganhar rota, a tradução vem junto.
+ * transações concorrentes. Renomear a categoria (E-12, ADR-093) grava fora de transação, e
+ * aí quem recusa a gravação concorrente é o {@code @Version}, que sai como 409.
  */
 @Repository
 public class CategoriaRepositorioMongo implements CategoriaRepositorio {

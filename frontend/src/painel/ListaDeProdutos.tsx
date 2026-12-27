@@ -39,7 +39,7 @@ import {
  *
  * ## Com `podeMarcar`, cada item ganha os quatro estados (W-C)
  *
- * É a seção "Disponibilidade", que só existe para quem tem `ALTERAR_PRODUTO`. O
+ * É a seção "Disponibilidade", que só existe para quem tem `MARCAR_DISPONIBILIDADE` ou `ALTERAR_PRODUTO`. O
  * item marcado é **substituído pelo produto que o servidor devolveu** — é aí que o
  * `vendavel` recalculado aparece.
  *

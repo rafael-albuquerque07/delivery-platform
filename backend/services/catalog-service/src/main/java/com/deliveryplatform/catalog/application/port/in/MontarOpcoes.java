@@ -8,7 +8,7 @@ import java.util.UUID;
 /**
  * O comerciante monta as perguntas do produto: o grupo, e as opções dentro dele
  * (ADR-077). As duas escritas devolvem o produto inteiro, com os ids que o
- * próximo passo vai citar.
+ * próximo passo vai citar. Corrigir o que já existe é o {@link CorrigirProduto} (ADR-093).
  */
 public interface MontarOpcoes {
 

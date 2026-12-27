@@ -351,7 +351,7 @@ public class ProdutoController {
             @ApiResponse(responseCode = "200", description = "O produto recalculado"),
             @ApiResponse(responseCode = "400", description = "Corpo inválido, ou estado que o modo do produto não tem (SEM_CONTROLE não acaba)", content = @Content),
             @ApiResponse(responseCode = "401", description = "Sem token, ou token inválido", content = @Content),
-            @ApiResponse(responseCode = "403", description = "Sem vínculo, sem ALTERAR_PRODUTO, loja inexistente ou merchant indisponível — a mesma recusa", content = @Content),
+            @ApiResponse(responseCode = "403", description = "Sem vínculo, sem MARCAR_DISPONIBILIDADE nem ALTERAR_PRODUTO, loja inexistente ou merchant indisponível — a mesma recusa", content = @Content),
             @ApiResponse(responseCode = "404", description = "O produto não existe nesta loja — inexistente ou de outra loja, a mesma resposta (ADR-056)", content = @Content),
             @ApiResponse(responseCode = "409", description = "ESGOTADO_HOJE numa loja que não abre por horário (ADR-049), ou o produto mudou durante a marcação (ADR-052)", content = @Content),
             @ApiResponse(responseCode = "503", description = "O merchant não respondeu sobre o expediente", content = @Content)
@@ -361,7 +361,8 @@ public class ProdutoController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     @Operation(summary = "Marca a disponibilidade do produto",
             description = "O carimbo é do servidor: o instante pelo relógio do serviço e o "
-                    + "expediente perguntado ao merchant (ADR-049). Exige ALTERAR_PRODUTO. "
+                    + "expediente perguntado ao merchant (ADR-049). Exige MARCAR_DISPONIBILIDADE "
+                    + "ou ALTERAR_PRODUTO. "
                     + "409 quando a loja não abre por horário e o estado é ESGOTADO_HOJE. "
                     + "Devolve o produto recalculado.")
     public ProdutoResumoResponse marcarProduto(
@@ -382,7 +383,7 @@ public class ProdutoController {
             @ApiResponse(responseCode = "200", description = "O produto recalculado"),
             @ApiResponse(responseCode = "400", description = "Corpo ou identificador malformado", content = @Content),
             @ApiResponse(responseCode = "401", description = "Sem token, ou token inválido", content = @Content),
-            @ApiResponse(responseCode = "403", description = "Sem vínculo, sem ALTERAR_PRODUTO, loja inexistente ou merchant indisponível — a mesma recusa", content = @Content),
+            @ApiResponse(responseCode = "403", description = "Sem vínculo, sem MARCAR_DISPONIBILIDADE nem ALTERAR_PRODUTO, loja inexistente ou merchant indisponível — a mesma recusa", content = @Content),
             @ApiResponse(responseCode = "404", description = "O produto não existe nesta loja (ADR-056), ou o grupo e a opção não existem neste produto (ADR-063 §4)", content = @Content),
             @ApiResponse(responseCode = "409", description = "ESGOTADO_HOJE numa loja que não abre por horário (ADR-049), ou o produto mudou durante a marcação (ADR-052)", content = @Content),
             @ApiResponse(responseCode = "503", description = "O merchant não respondeu sobre o expediente", content = @Content)

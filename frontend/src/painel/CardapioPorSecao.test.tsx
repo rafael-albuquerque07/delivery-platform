@@ -317,7 +317,7 @@ describe('CardapioPorSecao — a escrita', () => {
   /** Dois produtos: com um só, uma mensagem no topo da página passaria igual. */
   it('D16 · o 400 aparece ao lado daquele produto, com o detail do servidor, e não do outro', async () => {
     const frase =
-      '«Pizza doce» está com preço zero e não vai ao cardápio; ponha o preço e publique de novo';
+      '«Pizza doce» está com preço zero, e o cardápio não aceita preço zero; ponha o preço e tente de novo';
     servidor(
       [PIZZAS],
       [

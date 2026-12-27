@@ -17,6 +17,112 @@
     "description" : "Consumido por outro serviço, com o token de quem pediu encaminhado. Não roteado pelo gateway — ADR-045."
   } ],
   "paths" : {
+    "/api/v1/merchants/{estabelecimentoId}/catalog/produtos/{produtoId}" : {
+      "get" : {
+        "tags" : [ "produto-controller" ],
+        "summary" : "Um produto do estabelecimento, com os grupos e as opções",
+        "description" : "Exige VER_PRODUTO. Devolve o produto em qualquer estado de publicação. 404 para produto inexistente ou de outra loja, com o mesmo corpo.",
+        "operationId" : "consultar",
+        "parameters" : [ {
+          "name" : "estabelecimentoId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "produtoId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "O produto, com grupos e opções",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProdutoResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Identificador malformado"
+          },
+          "401" : {
+            "description" : "Sem token, ou token inválido"
+          },
+          "403" : {
+            "description" : "Sem vínculo, sem VER_PRODUTO, loja inexistente ou merchant indisponível — a mesma recusa"
+          },
+          "404" : {
+            "description" : "O produto não existe nesta loja — inexistente ou de outra loja, a mesma resposta"
+          }
+        }
+      },
+      "put" : {
+        "tags" : [ "correcao-do-cardapio-controller" ],
+        "summary" : "Corrige um produto",
+        "description" : "Exige ALTERAR_PRODUTO. Substitui seção, nome, descrição, preço e modo de controle. Vale no cardápio e fora dele; no publicado, as invariantes da publicação são recobradas. Pedido já feito não muda.",
+        "operationId" : "corrigirProduto",
+        "parameters" : [ {
+          "name" : "estabelecimentoId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "produtoId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CorrecaoDeProdutoRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "O produto corrigido, no mesmo estado de publicação",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProdutoResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Corpo malformado, preço negativo (C1), seção que não existe nesta loja (ADR-066), ou, com o produto publicado, a recusa da publicação recobrada (C1, C2); ou identificador malformado"
+          },
+          "401" : {
+            "description" : "Sem token, ou token inválido"
+          },
+          "403" : {
+            "description" : "Sem vínculo, sem ALTERAR_PRODUTO, loja inexistente ou merchant indisponível — a mesma recusa"
+          },
+          "404" : {
+            "description" : "O produto não existe nesta loja — inexistente ou de outra loja, a mesma resposta (ADR-056)"
+          }
+        }
+      }
+    },
     "/api/v1/merchants/{estabelecimentoId}/catalog/produtos/{produtoId}/publicacao" : {
       "put" : {
         "tags" : [ "produto-controller" ],
@@ -116,6 +222,148 @@
         }
       }
     },
+    "/api/v1/merchants/{estabelecimentoId}/catalog/produtos/{produtoId}/grupos/{grupoId}" : {
+      "put" : {
+        "tags" : [ "correcao-do-cardapio-controller" ],
+        "summary" : "Corrige um grupo de opções",
+        "description" : "Exige ALTERAR_PRODUTO. Substitui o nome e os limites de escolha; as opções ficam. No produto publicado, as invariantes da publicação são recobradas.",
+        "operationId" : "corrigirGrupo",
+        "parameters" : [ {
+          "name" : "estabelecimentoId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "produtoId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "grupoId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CorrecaoDeGrupoRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "O produto, com o grupo corrigido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProdutoResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Corpo malformado, limites do grupo (C3), ou, com o produto publicado, a recusa da publicação recobrada (C2, C4, C5); ou identificador malformado"
+          },
+          "401" : {
+            "description" : "Sem token, ou token inválido"
+          },
+          "403" : {
+            "description" : "Sem vínculo, sem ALTERAR_PRODUTO, loja inexistente ou merchant indisponível — a mesma recusa"
+          },
+          "404" : {
+            "description" : "O produto não existe nesta loja (ADR-056), ou o grupo não existe neste produto"
+          }
+        }
+      }
+    },
+    "/api/v1/merchants/{estabelecimentoId}/catalog/produtos/{produtoId}/grupos/{grupoId}/opcoes/{opcaoId}" : {
+      "put" : {
+        "tags" : [ "correcao-do-cardapio-controller" ],
+        "summary" : "Corrige uma opção",
+        "description" : "Exige ALTERAR_PRODUTO. Substitui o nome e o acréscimo; a disponibilidade fica. É o que muda o preço de um tamanho sem mexer nos outros.",
+        "operationId" : "corrigirOpcao",
+        "parameters" : [ {
+          "name" : "estabelecimentoId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "produtoId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "grupoId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "opcaoId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CorrecaoDeOpcaoRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "O produto, com a opção corrigida",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProdutoResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Corpo malformado, ou, com o produto publicado, a recusa da publicação recobrada (C2); ou identificador malformado"
+          },
+          "401" : {
+            "description" : "Sem token, ou token inválido"
+          },
+          "403" : {
+            "description" : "Sem vínculo, sem ALTERAR_PRODUTO, loja inexistente ou merchant indisponível — a mesma recusa"
+          },
+          "404" : {
+            "description" : "O produto não existe nesta loja (ADR-056), ou o grupo e a opção não existem neste produto (ADR-063 §4)"
+          }
+        }
+      }
+    },
     "/api/v1/merchants/{estabelecimentoId}/catalog/produtos/{produtoId}/grupos/{grupoId}/opcoes/{opcaoId}/disponibilidade" : {
       "put" : {
         "tags" : [ "produto-controller" ],
@@ -183,7 +431,7 @@
             "description" : "Sem token, ou token inválido"
           },
           "403" : {
-            "description" : "Sem vínculo, sem ALTERAR_PRODUTO, loja inexistente ou merchant indisponível — a mesma recusa"
+            "description" : "Sem vínculo, sem MARCAR_DISPONIBILIDADE nem ALTERAR_PRODUTO, loja inexistente ou merchant indisponível — a mesma recusa"
           },
           "404" : {
             "description" : "O produto não existe nesta loja (ADR-056), ou o grupo e a opção não existem neste produto (ADR-063 §4)"
@@ -201,7 +449,7 @@
       "put" : {
         "tags" : [ "produto-controller" ],
         "summary" : "Marca a disponibilidade do produto",
-        "description" : "O carimbo é do servidor: o instante pelo relógio do serviço e o expediente perguntado ao merchant (ADR-049). Exige ALTERAR_PRODUTO. 409 quando a loja não abre por horário e o estado é ESGOTADO_HOJE. Devolve o produto recalculado.",
+        "description" : "O carimbo é do servidor: o instante pelo relógio do serviço e o expediente perguntado ao merchant (ADR-049). Exige MARCAR_DISPONIBILIDADE ou ALTERAR_PRODUTO. 409 quando a loja não abre por horário e o estado é ESGOTADO_HOJE. Devolve o produto recalculado.",
         "operationId" : "marcarProduto",
         "parameters" : [ {
           "name" : "estabelecimentoId",
@@ -248,7 +496,7 @@
             "description" : "Sem token, ou token inválido"
           },
           "403" : {
-            "description" : "Sem vínculo, sem ALTERAR_PRODUTO, loja inexistente ou merchant indisponível — a mesma recusa"
+            "description" : "Sem vínculo, sem MARCAR_DISPONIBILIDADE nem ALTERAR_PRODUTO, loja inexistente ou merchant indisponível — a mesma recusa"
           },
           "404" : {
             "description" : "O produto não existe nesta loja — inexistente ou de outra loja, a mesma resposta (ADR-056)"
@@ -258,6 +506,65 @@
           },
           "503" : {
             "description" : "O merchant não respondeu sobre o expediente"
+          }
+        }
+      }
+    },
+    "/api/v1/merchants/{estabelecimentoId}/catalog/categorias/{categoriaId}" : {
+      "put" : {
+        "tags" : [ "correcao-do-cardapio-controller" ],
+        "summary" : "Renomeia uma seção do cardápio",
+        "description" : "Exige ALTERAR_PRODUTO. Muda só o nome; os produtos, a ordem e a ativação ficam.",
+        "operationId" : "renomearCategoria",
+        "parameters" : [ {
+          "name" : "estabelecimentoId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "categoriaId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CorrecaoDeCategoriaRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "A seção com o nome novo",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CategoriaResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Corpo malformado — nome em branco — ou identificador malformado"
+          },
+          "401" : {
+            "description" : "Sem token, ou token inválido"
+          },
+          "403" : {
+            "description" : "Sem vínculo, sem ALTERAR_PRODUTO, loja inexistente ou merchant indisponível — a mesma recusa"
+          },
+          "404" : {
+            "description" : "A seção não existe nesta loja — inexistente ou de outra loja, a mesma resposta (ADR-056)"
           }
         }
       }
@@ -640,59 +947,44 @@
           }
         }
       }
-    },
-    "/api/v1/merchants/{estabelecimentoId}/catalog/produtos/{produtoId}" : {
-      "get" : {
-        "tags" : [ "produto-controller" ],
-        "summary" : "Um produto do estabelecimento, com os grupos e as opções",
-        "description" : "Exige VER_PRODUTO. Devolve o produto em qualquer estado de publicação. 404 para produto inexistente ou de outra loja, com o mesmo corpo.",
-        "operationId" : "consultar",
-        "parameters" : [ {
-          "name" : "estabelecimentoId",
-          "in" : "path",
-          "required" : true,
-          "schema" : {
-            "type" : "string",
-            "format" : "uuid"
-          }
-        }, {
-          "name" : "produtoId",
-          "in" : "path",
-          "required" : true,
-          "schema" : {
-            "type" : "string",
-            "format" : "uuid"
-          }
-        } ],
-        "responses" : {
-          "200" : {
-            "description" : "O produto, com grupos e opções",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ProdutoResponse"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Identificador malformado"
-          },
-          "401" : {
-            "description" : "Sem token, ou token inválido"
-          },
-          "403" : {
-            "description" : "Sem vínculo, sem VER_PRODUTO, loja inexistente ou merchant indisponível — a mesma recusa"
-          },
-          "404" : {
-            "description" : "O produto não existe nesta loja — inexistente ou de outra loja, a mesma resposta"
-          }
-        }
-      }
     }
   },
   "components" : {
     "schemas" : {
+      "CorrecaoDeProdutoRequest" : {
+        "type" : "object",
+        "description" : "A correção de um produto. Os cinco campos substituem os que havia.",
+        "properties" : {
+          "categoriaId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "A seção do cardápio, que tem de ser desta loja."
+          },
+          "nome" : {
+            "type" : "string",
+            "description" : "O nome como o cliente o lê.",
+            "example" : "Coca-Cola lata",
+            "minLength" : 1
+          },
+          "descricao" : {
+            "type" : "string",
+            "description" : "Opcional. Ausente ou em branco, o produto fica sem descrição.",
+            "example" : "350 ml"
+          },
+          "precoBase" : {
+            "type" : "number",
+            "description" : "Em reais, duas casas. Zero é aceito no rascunho e recusado no produto publicado (C1).",
+            "example" : 6.5
+          },
+          "modoDeControle" : {
+            "type" : "string",
+            "description" : "SEM_CONTROLE (não acaba) ou QUALITATIVO. Quem passa a SEM_CONTROLE volta a disponível.",
+            "enum" : [ "SEM_CONTROLE", "QUALITATIVO" ],
+            "example" : "QUALITATIVO"
+          }
+        },
+        "required" : [ "categoriaId", "modoDeControle", "nome", "precoBase" ]
+      },
       "GrupoResponse" : {
         "type" : "object",
         "properties" : {
@@ -793,6 +1085,49 @@
           }
         }
       },
+      "CorrecaoDeGrupoRequest" : {
+        "type" : "object",
+        "description" : "A correção de um grupo. Os três campos substituem os que havia; as opções ficam.",
+        "properties" : {
+          "nome" : {
+            "type" : "string",
+            "description" : "A pergunta, como o cliente a lê.",
+            "example" : "Tamanho",
+            "minLength" : 1
+          },
+          "minEscolhas" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Quantas o cliente tem de escolher. Zero é grupo opcional.",
+            "example" : 1
+          },
+          "maxEscolhas" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Quantas o cliente pode escolher, no máximo. Pelo menos 1, e nunca menor que o mínimo.",
+            "example" : 1
+          }
+        },
+        "required" : [ "maxEscolhas", "minEscolhas", "nome" ]
+      },
+      "CorrecaoDeOpcaoRequest" : {
+        "type" : "object",
+        "description" : "A correção de uma opção. Os dois campos substituem os que havia.",
+        "properties" : {
+          "nome" : {
+            "type" : "string",
+            "description" : "O nome como o cliente o lê.",
+            "example" : "Grande",
+            "minLength" : 1
+          },
+          "acrescimo" : {
+            "type" : "number",
+            "description" : "Em reais, duas casas. Zero e negativo são aceitos.",
+            "example" : 10.0
+          }
+        },
+        "required" : [ "acrescimo", "nome" ]
+      },
       "MarcacaoRequest" : {
         "type" : "object",
         "description" : "O novo estado de disponibilidade. O carimbo é do servidor.",
@@ -837,6 +1172,38 @@
           "estadoDePublicacao" : {
             "type" : "string",
             "enum" : [ "RASCUNHO", "ATIVO", "INATIVO" ]
+          }
+        }
+      },
+      "CorrecaoDeCategoriaRequest" : {
+        "type" : "object",
+        "description" : "O nome corrigido de uma seção do cardápio.",
+        "properties" : {
+          "nome" : {
+            "type" : "string",
+            "description" : "O nome da seção.",
+            "example" : "Pizzas salgadas",
+            "minLength" : 1
+          }
+        },
+        "required" : [ "nome" ]
+      },
+      "CategoriaResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "nome" : {
+            "type" : "string"
+          },
+          "ordem" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "ativa" : {
+            "type" : "boolean"
           }
         }
       },
@@ -1059,25 +1426,6 @@
           }
         },
         "required" : [ "nome", "ordem" ]
-      },
-      "CategoriaResponse" : {
-        "type" : "object",
-        "properties" : {
-          "id" : {
-            "type" : "string",
-            "format" : "uuid"
-          },
-          "nome" : {
-            "type" : "string"
-          },
-          "ordem" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
-          "ativa" : {
-            "type" : "boolean"
-          }
-        }
       },
       "PaginaResponseProdutoResumoResponse" : {
         "type" : "object",

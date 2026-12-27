@@ -94,6 +94,9 @@ class ContratoDeErrosIT extends Infraestrutura {
     private static final String CRIAR_GRUPO = BASE + "/{produtoId}/grupos";
     private static final String CRIAR_OPCAO = BASE + "/{produtoId}/grupos/{grupoId}/opcoes";
     private static final String CATEGORIAS = "/api/v1/merchants/{estabelecimentoId}/catalog/categorias";
+    private static final String CORRIGIR_GRUPO = BASE + "/{produtoId}/grupos/{grupoId}";
+    private static final String CORRIGIR_OPCAO = BASE + "/{produtoId}/grupos/{grupoId}/opcoes/{opcaoId}";
+    private static final String RENOMEAR_CATEGORIA = CATEGORIAS + "/{categoriaId}";
     private static final String COTAR = "/internal/merchants/{estabelecimentoId}/catalog/quote";
 
     /**
@@ -146,6 +149,56 @@ class ContratoDeErrosIT extends Infraestrutura {
     }
 
     private List<Provocacao> provocacoes() {
+        return Stream.concat(dasOutrasRotas().stream(), daCorrecao().stream()).toList();
+    }
+
+    /**
+     * A correção do cardápio (ADR-093): 400, 401, 403 e 404 nas quatro rotas. O 403 é de quem só marca — a
+     * permissão mais perto, e a que não pode alcançar o preço (3.2d).
+     */
+    private List<Provocacao> daCorrecao() {
+        String grupo = "{\"nome\":\"Tamanho\",\"minEscolhas\":1,\"maxEscolhas\":%d}";
+        String opcao = "{\"nome\":\"Pequena\",\"acrescimo\":%s}";
+        String secao = "{\"nome\":\"%s\"}";
+        return List.of(
+                new Provocacao("PUT", CONSULTAR, 400, "preço zero num produto publicado — a C1 recobrada",
+                        () -> { Cena c = cena("ALTERAR_PRODUTO"); return corrigir(c, produto(c), corpoDoProduto("0")); }),
+                new Provocacao("PUT", CONSULTAR, 401, "sem token",
+                        () -> { Cena c = cena("ALTERAR_PRODUTO"); return corrigir(c.semToken(), produto(c), corpoDoProduto("50")); }),
+                new Provocacao("PUT", CONSULTAR, 403, "vínculo só com MARCAR_DISPONIBILIDADE",
+                        () -> { Cena c = cena("MARCAR_DISPONIBILIDADE"); return corrigir(c, produto(c), corpoDoProduto("50")); }),
+                new Provocacao("PUT", CONSULTAR, 404, "produto que não existe nesta loja — ADR-056",
+                        () -> { Cena c = cena("ALTERAR_PRODUTO"); return corrigir(c, "/produtos/" + UUID.randomUUID(), corpoDoProduto("50")); }),
+
+                new Provocacao("PUT", CORRIGIR_GRUPO, 400, "máximo além das opções num produto publicado — a C4 recobrada",
+                        () -> { Cena c = cena("ALTERAR_PRODUTO"); return corrigir(c, grupo(c), grupo.formatted(4)); }),
+                new Provocacao("PUT", CORRIGIR_GRUPO, 401, "sem token",
+                        () -> { Cena c = cena("ALTERAR_PRODUTO"); return corrigir(c.semToken(), grupo(c), grupo.formatted(1)); }),
+                new Provocacao("PUT", CORRIGIR_GRUPO, 403, "vínculo só com MARCAR_DISPONIBILIDADE",
+                        () -> { Cena c = cena("MARCAR_DISPONIBILIDADE"); return corrigir(c, grupo(c), grupo.formatted(1)); }),
+                new Provocacao("PUT", CORRIGIR_GRUPO, 404, "grupo que não existe neste produto",
+                        () -> { Cena c = cena("ALTERAR_PRODUTO"); return corrigir(c, produto(c) + "/grupos/" + UUID.randomUUID(), grupo.formatted(1)); }),
+
+                new Provocacao("PUT", CORRIGIR_OPCAO, 400, "acréscimo que deixa a pizza publicada de graça — a C2 recobrada",
+                        () -> { Cena c = cena("ALTERAR_PRODUTO"); return corrigir(c, opcao(c), opcao.formatted("-60.00")); }),
+                new Provocacao("PUT", CORRIGIR_OPCAO, 401, "sem token",
+                        () -> { Cena c = cena("ALTERAR_PRODUTO"); return corrigir(c.semToken(), opcao(c), opcao.formatted("1.00")); }),
+                new Provocacao("PUT", CORRIGIR_OPCAO, 403, "vínculo só com MARCAR_DISPONIBILIDADE",
+                        () -> { Cena c = cena("MARCAR_DISPONIBILIDADE"); return corrigir(c, opcao(c), opcao.formatted("1.00")); }),
+                new Provocacao("PUT", CORRIGIR_OPCAO, 404, "opção que não existe neste produto",
+                        () -> { Cena c = cena("ALTERAR_PRODUTO"); return corrigir(c, grupo(c) + "/opcoes/" + UUID.randomUUID(), opcao.formatted("1.00")); }),
+
+                new Provocacao("PUT", RENOMEAR_CATEGORIA, 400, "nome em branco",
+                        () -> { Cena c = cena("ALTERAR_PRODUTO"); return corrigir(c, secaoDe(c), secao.formatted("  ")); }),
+                new Provocacao("PUT", RENOMEAR_CATEGORIA, 401, "sem token",
+                        () -> { Cena c = cena("ALTERAR_PRODUTO"); return corrigir(c.semToken(), secaoDe(c), secao.formatted("Pizzas")); }),
+                new Provocacao("PUT", RENOMEAR_CATEGORIA, 403, "vínculo só com MARCAR_DISPONIBILIDADE",
+                        () -> { Cena c = cena("MARCAR_DISPONIBILIDADE"); return corrigir(c, secaoDe(c), secao.formatted("Pizzas")); }),
+                new Provocacao("PUT", RENOMEAR_CATEGORIA, 404, "seção que não existe nesta loja — ADR-056",
+                        () -> { Cena c = cena("ALTERAR_PRODUTO"); return corrigir(c, "/categorias/" + UUID.randomUUID(), secao.formatted("Pizzas")); }));
+    }
+
+    private List<Provocacao> dasOutrasRotas() {
         return List.of(
                 new Provocacao("GET", LISTAR, 400, "identificador da loja que não é UUID",
                         () -> listar("nao-e-uuid", comPermissoes(UUID.randomUUID(), "VER_PRODUTO"))),
@@ -195,7 +248,7 @@ class ContratoDeErrosIT extends Infraestrutura {
                             Cena c = cena("ALTERAR_PRODUTO");
                             return marcarProduto(c.semToken(), c.pizza.getId(), "ACABANDO");
                         }),
-                new Provocacao("PUT", MARCAR_PRODUTO, 403, "vínculo sem ALTERAR_PRODUTO",
+                new Provocacao("PUT", MARCAR_PRODUTO, 403, "vínculo sem MARCAR_DISPONIBILIDADE nem ALTERAR_PRODUTO",
                         () -> {
                             Cena c = cena("VER_PRODUTO");
                             return marcarProduto(c, c.pizza.getId(), "ACABANDO");
@@ -232,7 +285,7 @@ class ContratoDeErrosIT extends Infraestrutura {
                             Cena c = cena("ALTERAR_PRODUTO");
                             return marcarOpcao(c.semToken(), c.tamanho().id(), c.pequena(), "ACABANDO");
                         }),
-                new Provocacao("PUT", MARCAR_OPCAO, 403, "vínculo sem ALTERAR_PRODUTO",
+                new Provocacao("PUT", MARCAR_OPCAO, 403, "vínculo sem MARCAR_DISPONIBILIDADE nem ALTERAR_PRODUTO",
                         () -> {
                             Cena c = cena("VER_PRODUTO");
                             return marcarOpcao(c, c.tamanho().id(), c.pequena(), "ACABANDO");
@@ -645,6 +698,41 @@ class ContratoDeErrosIT extends Infraestrutura {
     private int marcarOpcao(Cena c, UUID grupoId, UUID opcaoId, String estado) {
         return put("/api/v1/merchants/" + c.loja() + "/catalog/produtos/" + c.pizza().getId()
                 + "/grupos/" + grupoId + "/opcoes/" + opcaoId + "/disponibilidade", c.token(), estado);
+    }
+
+    // os caminhos da correção, a partir de `/catalog`
+
+    private static String produto(Cena c) {
+        return "/produtos/" + c.pizza().getId();
+    }
+
+    private static String grupo(Cena c) {
+        return produto(c) + "/grupos/" + c.tamanho().id();
+    }
+
+    private static String opcao(Cena c) {
+        return grupo(c) + "/opcoes/" + c.pequena();
+    }
+
+    private String secaoDe(Cena c) {
+        return "/categorias/" + categorias.salvar(Categoria.nova(c.loja(), "Pizzas", 0)).getId();
+    }
+
+    /** A seção é a que a pizza da {@code cena} já tem: igual, ela não é conferida (ADR-093). */
+    private static String corpoDoProduto(String preco) {
+        return "{\"categoriaId\":\"" + ProdutoDeTeste.CATEGORIA + "\",\"nome\":\"Pizza\",\"precoBase\":" + preco
+                + ",\"modoDeControle\":\"QUALITATIVO\"}";
+    }
+
+    private int corrigir(Cena c, String caminho, String corpo) {
+        var requisicao = cliente().put()
+                .uri("/api/v1/merchants/" + c.loja() + "/catalog" + caminho)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(corpo);
+        if (c.token() != null) {
+            requisicao = requisicao.header("Authorization", "Bearer " + c.token());
+        }
+        return requisicao.exchange().returnResult(String.class).getStatus().value();
     }
 
     private int put(String uri, String token, String estado) {

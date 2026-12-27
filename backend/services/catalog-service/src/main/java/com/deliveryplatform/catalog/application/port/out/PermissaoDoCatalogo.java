@@ -3,7 +3,7 @@ package com.deliveryplatform.catalog.application.port.out;
 import java.util.Optional;
 
 /**
- * As permissões que <b>este</b> serviço sabe nomear — quatro, e nenhuma a mais.
+ * As permissões que <b>este</b> serviço sabe nomear — cinco, e nenhuma a mais.
  *
  * <h2>Por que não é a `Permissao` do merchant</h2>
  *
@@ -17,12 +17,12 @@ import java.util.Optional;
  * permissão"</i>. O {@code catalog} é esse segundo serviço, e a resposta é esta:
  * <b>cada serviço nomeia o recorte que usa; o contrato entre eles é o texto.</b>
  *
- * <h2>Quatro valores, e o que fica de fora não é esquecimento</h2>
+ * <h2>Cinco valores, e o que fica de fora não é esquecimento</h2>
  *
  * <p>O {@code merchant} tem as permissões que o enum {@code Permissao} dele lista —
  * contá-las aqui seria copiar uma população sem o comando que a enumera, e a cópia
  * envelheceu uma vez (E-4). O {@code catalog} nomeia as quatro
- * de produto porque são as únicas sobre as quais ele tem regra. Nomear
+ * de produto e a de marcar o que acabou (E-12, ADR-093) porque são as únicas sobre as quais ele tem regra. Nomear
  * {@code GERENCIAR_JORNADA} aqui seria declarar um interesse que este serviço
  * não tem — e enum com valor que nenhuma regra consulta é a mesma promessa com
  * sintaxe de código que este repositório já recusou quatro vezes.
@@ -49,7 +49,10 @@ public enum PermissaoDoCatalogo {
     VER_PRODUTO,
     CRIAR_PRODUTO,
     ALTERAR_PRODUTO,
-    DESATIVAR_PRODUTO;
+    DESATIVAR_PRODUTO,
+
+    /** Marcar o que acabou, e só: não altera o produto nem o preço (ADR-093). */
+    MARCAR_DISPONIBILIDADE;
 
     /**
      * O texto que veio do {@code merchant}, quando este serviço sabe o que ele

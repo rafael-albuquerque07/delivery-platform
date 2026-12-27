@@ -23,13 +23,20 @@ const ITENS: Record<Permissao, { rotulo: string; secao: Secao | null }> = {
   CONFIGURAR_LOJA: { rotulo: 'Configuração da loja', secao: 'configuracao' },
   // Sem seção, como a GERENCIAR_JORNADA: a tela de lançar é da fatia 6 (ADR-086).
   LANCAR_PEDIDO: { rotulo: 'Lançar pedido', secao: null },
+  // A mesma seção da ALTERAR_PRODUTO: quem só marca chega à tela que marca (ADR-093).
+  MARCAR_DISPONIBILIDADE: { rotulo: 'Disponibilidade', secao: 'disponibilidade' },
 };
 
 export function secoesDe(permissoes: Permissao[]): { rotulo: string; secao: Secao }[] {
-  // Set: o servidor guarda as permissões num EnumSet e não repete, mas duas
-  // linhas iguais aqui colidiriam na `key` do React — e chave repetida é
-  // silenciosa até virar item fantasma numa re-renderização.
-  return [...new Set(permissoes)]
-    .map((permissao) => ITENS[permissao])
-    .filter((item): item is { rotulo: string; secao: Secao } => Boolean(item?.secao));
+  // Uma linha por seção, e não por permissão: a ALTERAR_PRODUTO e a MARCAR_DISPONIBILIDADE levam à
+  // mesma tela, e duas linhas iguais colidiriam na `key` do React — chave repetida é silenciosa até
+  // virar item fantasma numa re-renderização.
+  const porSecao = new Map<Secao, { rotulo: string; secao: Secao }>();
+  for (const permissao of permissoes) {
+    const item = ITENS[permissao];
+    if (item?.secao && !porSecao.has(item.secao)) {
+      porSecao.set(item.secao, { rotulo: item.rotulo, secao: item.secao });
+    }
+  }
+  return [...porSecao.values()];
 }

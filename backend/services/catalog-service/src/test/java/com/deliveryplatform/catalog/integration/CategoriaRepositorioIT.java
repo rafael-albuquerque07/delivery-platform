@@ -56,8 +56,8 @@ class CategoriaRepositorioIT extends Infraestrutura {
 
     /**
      * O {@code @Version} pelo mesmo critério do produto (ADR-052): uma gravação com a
-     * versão velha é recusada. Hoje nenhuma rota regrava categoria; o teste prova que a
-     * guarda já está lá quando renomear ganhar rota.
+     * versão velha é recusada. Desde a E-12, renomear regrava a categoria (ADR-093), e é
+     * esta guarda que recusa a gravação concorrente.
      */
     @Test
     @DisplayName("@Version: a gravação com versão velha é recusada")

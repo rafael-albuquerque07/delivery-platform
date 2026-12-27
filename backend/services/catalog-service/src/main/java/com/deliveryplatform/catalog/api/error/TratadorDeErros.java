@@ -1,6 +1,7 @@
 package com.deliveryplatform.catalog.api.error;
 
 import com.deliveryplatform.catalog.application.exception.AcessoNegado;
+import com.deliveryplatform.catalog.application.exception.CategoriaNaoEncontrada;
 import com.deliveryplatform.catalog.application.exception.ItensIndisponiveis;
 import com.deliveryplatform.catalog.application.exception.LojaSemExpediente;
 import com.deliveryplatform.catalog.application.exception.ProdutoNaoEncontrado;
@@ -26,7 +27,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 /**
- * Treze tratadores, e cada um devolve o código que monta no {@code ProblemDetail}:
+ * Catorze tratadores, e cada um devolve o código que monta no {@code ProblemDetail}:
  *
  * <ul>
  *   <li>{@code AcessoNegado} e {@code AutorizacaoIndisponivel} → 403;</li>
@@ -34,6 +35,7 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
  *       {@code INTEGRIDADE} (G-E; a separação desde a E-3b, ADR-063), e 409 para
  *       {@code RASCUNHO_NAO_SE_INATIVA}, que é recusa de estado (E-8, ADR-053 emendada);</li>
  *   <li>{@code ProdutoNaoEncontrado} → 404 (G-F; a marcação desde a G-G, ADR-056);</li>
+ *   <li>{@code CategoriaNaoEncontrada} → 404 (E-12, ADR-093);</li>
  *   <li>{@code OpcaoNaoEncontrada} → 404 (E-3b, ADR-063 §4);</li>
  *   <li>{@code GrupoNaoEncontrado} → 404 (E-6, ADR-077);</li>
  *   <li>{@code LojaSemExpediente} → 409 (G-C2);</li>
@@ -106,6 +108,16 @@ public class TratadorDeErros {
     }
 
     /**
+     * 404: a seção que a URL nomeia não é desta loja (E-12, ADR-093). A frase é escrita aqui, e é
+     * fixa. A seção que vem no corpo do produto é outra recusa, e é 400 (ADR-066).
+     */
+    @ExceptionHandler(CategoriaNaoEncontrada.class)
+    public ProblemDetail categoriaNaoEncontrada(CategoriaNaoEncontrada excecao) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND,
+                "esta seção não existe mais no cardápio; recarregue a página");
+    }
+
+    /**
      * 409: a loja não abre por horário, e {@code ESGOTADO_HOJE} nunca
      * reativaria (ADR-049 §5). A mensagem da exceção é de domínio e diz o que
      * fazer — ela sai inteira.
@@ -138,8 +150,8 @@ public class TratadorDeErros {
     }
 
     /**
-     * 404: o grupo onde a opção nova entraria não é deste produto (ADR-077). A frase é
-     * escrita aqui, e é fixa.
+     * 404: o grupo que a URL nomeia não é deste produto — ao acrescentar uma opção (ADR-077) ou ao
+     * corrigir o grupo (ADR-093). A frase é escrita aqui, e é fixa.
      */
     @ExceptionHandler(GrupoNaoEncontrado.class)
     public ProblemDetail grupoNaoEncontrado(GrupoNaoEncontrado excecao) {
@@ -199,8 +211,8 @@ public class TratadorDeErros {
                     + "impossíveis: o mínimo vai de zero até o máximo, e o máximo é pelo menos 1";
             case PRECO_BASE_INVALIDO -> "o preço do produto não pode ser negativo; para dar "
                     + "desconto, use um acréscimo negativo numa opção";
-            case PUBLICACAO_SEM_PRECO -> "«" + d.get(0) + "» está com preço zero e não vai ao "
-                    + "cardápio; ponha o preço e publique de novo";
+            case PUBLICACAO_SEM_PRECO -> "«" + d.get(0) + "» está com preço zero, e o "
+                    + "cardápio não aceita preço zero; ponha o preço e tente de novo";
             case PUBLICACAO_GRUPO_IMPOSSIVEL -> grupos(d) + " pede" + plural(d, "", "m")
                     + " mais escolhas do que " + plural(d, "tem", "têm") + " opções, e ninguém "
                     + "conseguiria pedir o produto; acrescente opções ou diminua o mínimo";
@@ -274,15 +286,15 @@ public class TratadorDeErros {
     }
 
     /**
-     * 409: o produto foi gravado por outra pessoa entre a leitura e a gravação
-     * desta requisição (ADR-052). Não é 500 — o servidor não errou — e não é
+     * 409: o produto — ou a seção — foi gravado por outra pessoa entre a leitura e a gravação
+     * desta requisição (ADR-052). Até a E-12 a frase falava só de marcar; agora também se corrige. Não é 500 — o servidor não errou — e não é
      * 400 — o pedido estava certo quando foi feito. O cliente que recarrega
      * acerta. A mensagem é fixa: a da exceção nomeia id e versão.
      */
     @ExceptionHandler(OptimisticLockingFailureException.class)
     public ProblemDetail produtoMudou(OptimisticLockingFailureException excecao) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT,
-                "o produto mudou enquanto você marcava; recarregue e tente de novo");
+                "o cardápio mudou enquanto você mexia nele; recarregue e tente de novo");
     }
 
     /**

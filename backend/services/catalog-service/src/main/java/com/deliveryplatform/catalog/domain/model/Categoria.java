@@ -23,8 +23,8 @@ import java.util.UUID;
  * repositório recusou no enum sem produtor.
  *
  * <p><b>Ganhou persistência na E-3b</b> (ADR-064): porta, documento, coleção e
- * índice, e duas rotas — criar e listar. {@link #renomear}, {@link #reordenar},
- * {@link #ativar} e {@link #desativar} continuam sem rota, cada um com gatilho no
+ * índice, e duas rotas — criar e listar. {@link #renomear} tem rota desde a E-12 (ADR-093).
+ * {@link #reordenar}, {@link #ativar} e {@link #desativar} continuam sem, cada um com gatilho no
  * {@code dividas.md}; o {@code reordenar} arrasta o outbox do {@code catalog}, que
  * não existe.
  *

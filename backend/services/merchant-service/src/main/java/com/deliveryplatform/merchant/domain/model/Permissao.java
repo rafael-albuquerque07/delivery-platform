@@ -1,7 +1,7 @@
 package com.deliveryplatform.merchant.domain.model;
 
 /**
- * As permissões de H2.1, mais três (`estabelecimento.md` §2).
+ * As permissões de H2.1, mais quatro (`estabelecimento.md` §2).
  *
  * <p><b>Mora no {@code merchant} e não em {@code :value-types}</b>, e é a mesma
  * pergunta que o {@code diaOperacional} levantou: com <b>um</b> serviço
@@ -58,5 +58,13 @@ public enum Permissao {
      * o convite a oferece — é para o dono dá-la ao atendente. Nenhuma rota a exige hoje; a rota de
      * lançar é a da fatia 4 da ADR-086, no {@code order}.
      */
-    LANCAR_PEDIDO
+    LANCAR_PEDIDO,
+
+    /**
+     * Marcar o que acabou, e só (ADR-090, ADR-093): o atendente marca a calabresa sem alcançar o preço
+     * nem o produto. Quem tem {@link #ALTERAR_PRODUTO} também marca — no {@code catalog}, as duas servem.
+     * O fundador a recebe com as outras, a {@code V11} a deu a quem já tinha a
+     * {@code ALTERAR_PRODUTO}, e o convite a oferece.
+     */
+    MARCAR_DISPONIBILIDADE
 }

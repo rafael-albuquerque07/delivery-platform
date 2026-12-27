@@ -47,7 +47,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  *
  * <p><b>Os casos 4 e 5 não usam o esquema que o Spring migrou.</b> Eles migram um esquema à
  * parte, {@code prova_v9}, pelo Flyway pela API, até a {@code V8}; gravam os membros como estavam
- * antes da {@code V9}; e migram o resto. A preparação é <b>uma só</b>, em {@code @BeforeAll}, e os
+ * antes da {@code V9}; e migram até ela. A preparação é <b>uma só</b>, em {@code @BeforeAll}, e os
  * dois casos só leem: com uma preparação por caso, o segundo gravaria depois de a {@code V9} já
  * ter rodado, e ficaria vermelho pela ordem do JUnit, não por defeito.
  */
@@ -195,7 +195,8 @@ class PermissaoDeLancarIT extends Infraestrutura {
             gravarMembro(c, COLABORADOR_DO_EMPATE, lojaDoEmpate, "COLABORADOR", T0, AS_DEZ);
         }
 
-        flyway(null).migrate();
+        // Só até a V9: as asserções deste arquivo são sobre ela, e a V11 acrescenta outra permissão.
+        flyway("9").migrate();
     }
 
     @Test
@@ -248,15 +249,13 @@ class PermissaoDeLancarIT extends Infraestrutura {
     }
 
     private static Flyway flyway(String alvo) {
-        var configuracao = Flyway.configure()
+        return Flyway.configure()
                 .dataSource(POSTGRES.getJdbcUrl(), POSTGRES.getUsername(), POSTGRES.getPassword())
                 .schemas(ESQUEMA)
                 .defaultSchema(ESQUEMA)
-                .locations("classpath:db/migration");
-        if (alvo != null) {
-            configuracao = configuracao.target(alvo);
-        }
-        return configuracao.load();
+                .locations("classpath:db/migration")
+                .target(alvo)
+                .load();
     }
 
     private static Connection conexao() throws SQLException {

@@ -60,7 +60,7 @@ class MarcarDisponibilidadeServiceTest {
     // ── a permissão, e o que ela protege ────────────────────────────────────
 
     @Test
-    @DisplayName("sem ALTERAR_PRODUTO é 403 — e o merchant nem é perguntado sobre o expediente")
+    @DisplayName("sem MARCAR_DISPONIBILIDADE nem ALTERAR_PRODUTO é 403 — e o merchant nem é perguntado sobre o expediente")
     void sem_permissao_nao_pergunta_expediente() {
         // O produto EXISTE e é desta loja, de propósito: se a autorização fosse
         // pulada, a busca encontraria e o dublê do expediente estouraria

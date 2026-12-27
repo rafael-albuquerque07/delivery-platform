@@ -84,6 +84,19 @@ public record GrupoDeOpcoes(
         return new GrupoDeOpcoes(UUID.randomUUID(), nome, minEscolhas, maxEscolhas, ordem, opcoes);
     }
 
+    /**
+     * O mesmo grupo com o nome e os limites corrigidos (E-12, ADR-093), e as mesmas opções. Passa pelo
+     * construtor, que cobra a C3.
+     */
+    public GrupoDeOpcoes corrigido(String nome, int minEscolhas, int maxEscolhas) {
+        return new GrupoDeOpcoes(id, nome, minEscolhas, maxEscolhas, ordem, opcoes);
+    }
+
+    /** O mesmo grupo com outras opções — quem as troca é o {@link Produto}, e ninguém mais. */
+    GrupoDeOpcoes comOpcoes(List<Opcao> outras) {
+        return new GrupoDeOpcoes(id, nome, minEscolhas, maxEscolhas, ordem, outras);
+    }
+
     /** {@code minEscolhas >= 1}: o consumidor não passa sem escolher. */
     public boolean obrigatorio() {
         return minEscolhas >= 1;
