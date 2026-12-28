@@ -1,6 +1,8 @@
 package com.deliveryplatform.catalog.api.dto;
 
 import com.deliveryplatform.catalog.domain.model.Categoria;
+import com.deliveryplatform.catalog.domain.model.RegraDoMeioAMeio;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.util.UUID;
 
@@ -14,11 +16,14 @@ public record CategoriaResponse(
         UUID id,
         String nome,
         int ordem,
-        boolean ativa
+        boolean ativa,
+        @Schema(description = "Como os sabores desta seção se misturam em meio a meio. Nula quando ela não aceita.")
+        RegraDoMeioAMeio meioAMeio
 ) {
 
     public static CategoriaResponse de(Categoria categoria) {
         return new CategoriaResponse(
-                categoria.getId(), categoria.getNome(), categoria.getOrdem(), categoria.isAtiva());
+                categoria.getId(), categoria.getNome(), categoria.getOrdem(), categoria.isAtiva(),
+                categoria.getMeioAMeio());
     }
 }

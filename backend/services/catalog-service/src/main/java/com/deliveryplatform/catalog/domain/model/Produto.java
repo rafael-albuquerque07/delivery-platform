@@ -64,6 +64,9 @@ public final class Produto {
 
     private final List<GrupoDeOpcoes> gruposDeOpcoes = new ArrayList<>();
 
+    /** A exceção à seção: o lojista tirou este sabor do meio a meio (ADR-094). */
+    private boolean foraDoMeioAMeio;
+
     /**
      * A versão do documento, e ela <b>não é do domínio</b> (ADR-052).
      *
@@ -308,6 +311,14 @@ public final class Produto {
                 && disponibilidade.estado() != EstadoDeDisponibilidade.DISPONIVEL) {
             this.disponibilidade = Disponibilidade.inicial();
         }
+    }
+
+    /**
+     * Põe ou tira este sabor do meio a meio (ADR-094). <b>Sozinho não liga nada:</b> quem aceita misturar é a
+     * seção, e isto é a exceção dela. Por isso todo produto nasce aceitando.
+     */
+    public void definirMeioAMeio(boolean aceita) {
+        this.foraDoMeioAMeio = !aceita;
     }
 
     // ── composição ──────────────────────────────────────────────────────────
@@ -682,6 +693,7 @@ public final class Produto {
 
         List<UUID> indisponiveis = new ArrayList<>();
         List<OpcaoCotada> cotadas = new ArrayList<>();
+        Money precoDoSabor = precoBase;
         Money precoUnitario = precoBase;
         for (GrupoDeOpcoes g : gruposDeOpcoes) {
             for (Opcao o : g.opcoes()) {
@@ -693,13 +705,16 @@ public final class Produto {
                 }
                 cotadas.add(new OpcaoCotada(o.id(), g.nome(), o.nome(), o.acrescimo()));
                 precoUnitario = precoUnitario.mais(o.acrescimo());
+                if (g.obrigatorio()) {
+                    precoDoSabor = precoDoSabor.mais(o.acrescimo());
+                }
             }
         }
         if (!indisponiveis.isEmpty()) {
             throw new OpcoesIndisponiveis(indisponiveis);
         }
-        return new LinhaCotada(id, nome, precoBase, cotadas, precoUnitario, quantidade,
-                precoUnitario.vezes(quantidade), modoDeControle);
+        return new LinhaCotada(id, nome, precoBase, cotadas, precoDoSabor, precoUnitario, quantidade,
+                precoUnitario.vezes(quantidade), modoDeControle, List.of(), null);
     }
 
     private static RegraDoCatalogoViolada foraDosLimites(GrupoDeOpcoes g, long veio) {
@@ -771,6 +786,10 @@ public final class Produto {
 
     public ModoDeControle getModoDeControle() {
         return modoDeControle;
+    }
+
+    public boolean aceitaMeioAMeio() {
+        return !foraDoMeioAMeio;
     }
 
     public Disponibilidade getDisponibilidade() {

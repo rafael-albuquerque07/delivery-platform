@@ -43,10 +43,10 @@ public class CotacaoController {
 
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Uma linha por item, com os nomes e os preços que a T01 congela"),
-            @ApiResponse(responseCode = "400", description = "Corpo malformado, identificador malformado, opção que não é do produto, opção repetida, ou escolhas fora do mínimo ou do máximo de um grupo — o defeito de quem chama vence o 409 (ADR-088)", content = @Content),
+            @ApiResponse(responseCode = "400", description = "Corpo malformado, identificador malformado, opção que não é do produto, opção repetida, escolhas fora do mínimo ou do máximo de um grupo, ou meio a meio malformado: mais de dois sabores, sabor repetido, ou escolha diferente no que é da pizza inteira (ADR-094) — o defeito de quem chama vence o 409 (ADR-088)", content = @Content),
             @ApiResponse(responseCode = "401", description = "Sem token, ou token inválido", content = @Content),
             @ApiResponse(responseCode = "403", description = "Sem vínculo ativo com a loja, loja inexistente ou merchant indisponível — a mesma recusa", content = @Content),
-            @ApiResponse(responseCode = "409", description = "Há itens que não estão à venda agora — produto fora do ar, não vendável, de outra loja ou inexistente, ou opção indisponível; a lista inteira vem na propriedade indisponiveis (ADR-088)", content = @Content)
+            @ApiResponse(responseCode = "409", description = "Há itens que não estão à venda agora — produto fora do ar, não vendável, de outra loja ou inexistente, ou opção indisponível; a lista inteira vem na propriedade indisponiveis (ADR-088). Ou, sem a lista, dois sabores que não se combinam nesta loja (ADR-094)", content = @Content)
     })
     @PostMapping(path = "/quote", consumes = MediaType.APPLICATION_JSON_VALUE,
             produces = MediaType.APPLICATION_JSON_VALUE)

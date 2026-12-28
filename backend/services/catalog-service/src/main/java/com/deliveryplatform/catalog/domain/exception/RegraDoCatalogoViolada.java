@@ -20,7 +20,8 @@ import java.util.List;
  * conta só os do domínio.
  *
  * <p><b>O motivo não sabe de HTTP</b>, e é de propósito: quem mapeia motivo em código
- * é o {@code TratadorDeErros}. Regra é 400 com a frase composta a partir dos dados;
+ * é o {@code TratadorDeErros}. Regra é 400 — ou 409, nas duas recusas
+ * de estado — com a frase composta a partir dos dados;
  * integridade é 500 com frase genérica, e a mensagem técnica fica no log.
  *
  * <p><b>A mensagem continua</b> — os testes afirmam o tipo e um fragmento dela, e é
@@ -74,6 +75,12 @@ public class RegraDoCatalogoViolada extends RuntimeException {
         OPCAO_REPETIDA,
         /** Cotação: escolhas num grupo fora do mínimo ou do máximo. dados: o nome do grupo, o mínimo, o máximo, o que veio. */
         ESCOLHAS_FORA_DOS_LIMITES,
+        /** Meio a meio: mais sabores do que cabem, ou o mesmo sabor duas vezes (ADR-094). sem dados. */
+        MEIO_A_MEIO_SABORES,
+        /** Meio a meio: escolhas diferentes num grupo que é da pizza inteira. dados: o nome do grupo. */
+        MEIO_A_MEIO_ESCOLHA_DIFERENTE,
+        /** Meio a meio: os sabores não se misturam nesta loja — recusa de estado. dados: os nomes deles. */
+        MEIO_A_MEIO_NAO_COMBINAM,
         /** Nulo onde o nosso código deveria ter posto valor. Só um defeito o produz. */
         INTEGRIDADE
     }

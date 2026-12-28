@@ -15,15 +15,15 @@ import java.util.UUID;
  * renomear significaria uma migração que erra em qualquer produto criado no
  * meio do caminho.
  *
- * <p>O {@code catalogo.md} §1 já a lista como raiz, com quatro campos e nada
- * mais. Ela nasceu na G-A — e não na rodada seguinte — porque o {@link Produto}
+ * <p>O {@code catalogo.md} §1 já a lista como raiz. Ela nasceu na G-A — e não na rodada seguinte — porque o {@link Produto}
  * carrega {@code categoriaId} e o segundo índice da §7 é
  * {@code (estabelecimentoId, categoriaId, ordem)}: um identificador que aponta
  * para um tipo que não existe é a mesma promessa com sintaxe de código que este
  * repositório recusou no enum sem produtor.
  *
  * <p><b>Ganhou persistência na E-3b</b> (ADR-064): porta, documento, coleção e
- * índice, e duas rotas — criar e listar. {@link #renomear} tem rota desde a E-12 (ADR-093).
+ * índice, e duas rotas — criar e listar. {@link #renomear} tem rota desde a E-12 (ADR-093),
+ * e o meio a meio, desde a E-13 (ADR-094).
  * {@link #reordenar}, {@link #ativar} e {@link #desativar} continuam sem, cada um com gatilho no
  * {@code dividas.md}; o {@code reordenar} arrasta o outbox do {@code catalog}, que
  * não existe.
@@ -52,6 +52,9 @@ public final class Categoria {
     private String nome;
     private int ordem;
     private boolean ativa;
+
+    /** Como os sabores desta seção se misturam (ADR-094). Nula: a seção não aceita meio a meio. */
+    private RegraDoMeioAMeio meioAMeio;
 
     /** A versão do documento (ADR-052), opaca: atravessa o agregado sem ser lida. */
     private Long versao;
@@ -90,6 +93,19 @@ public final class Categoria {
         this.nome = Textos.exigirPreenchido(nome, "nome da categoria");
     }
 
+    /**
+     * Liga o meio a meio nesta seção, com a regra de preço (ADR-094). Sem regra dita, vale a
+     * {@link RegraDoMeioAMeio#MEDIA}: é a decisão do Rafael, e não um acaso do código.
+     */
+    public void aceitarMeioAMeio(RegraDoMeioAMeio regra) {
+        this.meioAMeio = regra == null ? RegraDoMeioAMeio.MEDIA : regra;
+    }
+
+    /** Desliga. A regra não fica guardada: religar começa da média. */
+    public void recusarMeioAMeio() {
+        this.meioAMeio = null;
+    }
+
     public void reordenar(int ordem) {
         this.ordem = ordem;
     }
@@ -120,6 +136,11 @@ public final class Categoria {
 
     public boolean isAtiva() {
         return ativa;
+    }
+
+    /** Nula quando a seção não aceita meio a meio. */
+    public RegraDoMeioAMeio getMeioAMeio() {
+        return meioAMeio;
     }
 
     public Long getVersao() {

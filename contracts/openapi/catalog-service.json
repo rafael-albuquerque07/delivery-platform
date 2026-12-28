@@ -222,6 +222,65 @@
         }
       }
     },
+    "/api/v1/merchants/{estabelecimentoId}/catalog/produtos/{produtoId}/meio-a-meio" : {
+      "put" : {
+        "tags" : [ "meio-a-meio-controller" ],
+        "summary" : "Tira ou devolve um sabor ao meio a meio da seção",
+        "description" : "Exige ALTERAR_PRODUTO. É a exceção: sozinho não liga o meio a meio, que é da seção.",
+        "operationId" : "noProduto",
+        "parameters" : [ {
+          "name" : "estabelecimentoId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "produtoId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MeioAMeioDoProdutoRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "O produto",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProdutoResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Corpo ou identificador malformado"
+          },
+          "401" : {
+            "description" : "Sem token, ou token inválido"
+          },
+          "403" : {
+            "description" : "Sem vínculo, sem ALTERAR_PRODUTO, loja inexistente ou merchant indisponível — a mesma recusa"
+          },
+          "404" : {
+            "description" : "O produto não existe nesta loja — inexistente ou de outra loja, a mesma resposta (ADR-056)"
+          }
+        }
+      }
+    },
     "/api/v1/merchants/{estabelecimentoId}/catalog/produtos/{produtoId}/grupos/{grupoId}" : {
       "put" : {
         "tags" : [ "correcao-do-cardapio-controller" ],
@@ -569,6 +628,115 @@
         }
       }
     },
+    "/api/v1/merchants/{estabelecimentoId}/catalog/categorias/{categoriaId}/meio-a-meio" : {
+      "get" : {
+        "tags" : [ "meio-a-meio-controller" ],
+        "summary" : "Diz quais sabores de uma seção combinam",
+        "description" : "Exige VER_PRODUTO. Só os produtos no cardápio que não foram tirados da mistura. Responde com o meio a meio ligado ou desligado.",
+        "operationId" : "combinam",
+        "parameters" : [ {
+          "name" : "estabelecimentoId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "categoriaId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Os conjuntos, na ordem do cardápio; vazia é a seção sem produto no cardápio que entre na mistura",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/SaboresQueCombinamResponse"
+                  }
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Identificador malformado"
+          },
+          "401" : {
+            "description" : "Sem token, ou token inválido"
+          },
+          "403" : {
+            "description" : "Sem vínculo, sem VER_PRODUTO, loja inexistente ou merchant indisponível — a mesma recusa"
+          },
+          "404" : {
+            "description" : "A seção não existe nesta loja — inexistente ou de outra loja, a mesma resposta (ADR-056)"
+          }
+        }
+      },
+      "put" : {
+        "tags" : [ "meio-a-meio-controller" ],
+        "summary" : "Liga ou desliga o meio a meio de uma seção",
+        "description" : "Exige ALTERAR_PRODUTO. Ligado sem regra, vale a MEDIA. As pizzas da seção combinam entre si, menos as que o lojista tirar; seções diferentes não combinam.",
+        "operationId" : "naSecao",
+        "parameters" : [ {
+          "name" : "estabelecimentoId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "categoriaId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MeioAMeioDaSecaoRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "A seção, com a regra que vale; nula quando desligada",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CategoriaResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Corpo malformado, regra desconhecida, ou identificador malformado"
+          },
+          "401" : {
+            "description" : "Sem token, ou token inválido"
+          },
+          "403" : {
+            "description" : "Sem vínculo, sem ALTERAR_PRODUTO, loja inexistente ou merchant indisponível — a mesma recusa"
+          },
+          "404" : {
+            "description" : "A seção não existe nesta loja — inexistente ou de outra loja, a mesma resposta (ADR-056)"
+          }
+        }
+      }
+    },
     "/internal/merchants/{estabelecimentoId}/catalog/quote" : {
       "post" : {
         "tags" : [ "interno" ],
@@ -606,7 +774,7 @@
             }
           },
           "400" : {
-            "description" : "Corpo malformado, identificador malformado, opção que não é do produto, opção repetida, ou escolhas fora do mínimo ou do máximo de um grupo — o defeito de quem chama vence o 409 (ADR-088)"
+            "description" : "Corpo malformado, identificador malformado, opção que não é do produto, opção repetida, escolhas fora do mínimo ou do máximo de um grupo, ou meio a meio malformado: mais de dois sabores, sabor repetido, ou escolha diferente no que é da pizza inteira (ADR-094) — o defeito de quem chama vence o 409 (ADR-088)"
           },
           "401" : {
             "description" : "Sem token, ou token inválido"
@@ -615,7 +783,7 @@
             "description" : "Sem vínculo ativo com a loja, loja inexistente ou merchant indisponível — a mesma recusa"
           },
           "409" : {
-            "description" : "Há itens que não estão à venda agora — produto fora do ar, não vendável, de outra loja ou inexistente, ou opção indisponível; a lista inteira vem na propriedade indisponiveis (ADR-088)"
+            "description" : "Há itens que não estão à venda agora — produto fora do ar, não vendável, de outra loja ou inexistente, ou opção indisponível; a lista inteira vem na propriedade indisponiveis (ADR-088). Ou, sem a lista, dois sabores que não se combinam nesta loja (ADR-094)"
           }
         }
       }
@@ -1077,6 +1245,10 @@
           "vendavel" : {
             "type" : "boolean"
           },
+          "aceitaMeioAMeio" : {
+            "type" : "boolean",
+            "description" : "Falso quando o lojista tirou este sabor do meio a meio. Sozinho não liga nada: quem aceita misturar é a seção."
+          },
           "gruposDeOpcoes" : {
             "type" : "array",
             "items" : {
@@ -1084,6 +1256,17 @@
             }
           }
         }
+      },
+      "MeioAMeioDoProdutoRequest" : {
+        "type" : "object",
+        "description" : "A exceção de um sabor no meio a meio da seção.",
+        "properties" : {
+          "aceita" : {
+            "type" : "boolean",
+            "description" : "Falso tira o sabor da mistura; verdadeiro o devolve."
+          }
+        },
+        "required" : [ "aceita" ]
       },
       "CorrecaoDeGrupoRequest" : {
         "type" : "object",
@@ -1172,6 +1355,9 @@
           "estadoDePublicacao" : {
             "type" : "string",
             "enum" : [ "RASCUNHO", "ATIVO", "INATIVO" ]
+          },
+          "aceitaMeioAMeio" : {
+            "type" : "boolean"
           }
         }
       },
@@ -1204,8 +1390,30 @@
           },
           "ativa" : {
             "type" : "boolean"
+          },
+          "meioAMeio" : {
+            "type" : "string",
+            "description" : "Como os sabores desta seção se misturam em meio a meio. Nula quando ela não aceita.",
+            "enum" : [ "MEDIA", "MAIS_CARA" ]
           }
         }
+      },
+      "MeioAMeioDaSecaoRequest" : {
+        "type" : "object",
+        "description" : "O meio a meio de uma seção do cardápio.",
+        "properties" : {
+          "aceita" : {
+            "type" : "boolean",
+            "description" : "Ligado, as pizzas desta seção combinam entre si."
+          },
+          "regra" : {
+            "type" : "string",
+            "description" : "MEDIA dos sabores, ou o MAIS_CARA. Ausente, é a MEDIA. Ignorada quando desliga.",
+            "enum" : [ "MEDIA", "MAIS_CARA" ],
+            "example" : "MEDIA"
+          }
+        },
+        "required" : [ "aceita" ]
       },
       "CotacaoRequest" : {
         "type" : "object",
@@ -1231,6 +1439,30 @@
             "type" : "integer",
             "format" : "int32",
             "minimum" : 1
+          },
+          "opcoes" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
+          },
+          "outrosSabores" : {
+            "type" : "array",
+            "description" : "Só no meio a meio (ADR-094): o segundo sabor, com as opções da metade dele. O produtoId do item é o primeiro. Ausente ou vazia, o item é de um sabor só.",
+            "items" : {
+              "$ref" : "#/components/schemas/SaborPedido"
+            }
+          }
+        },
+        "required" : [ "produtoId" ]
+      },
+      "SaborPedido" : {
+        "type" : "object",
+        "properties" : {
+          "produtoId" : {
+            "type" : "string",
+            "format" : "uuid"
           },
           "opcoes" : {
             "type" : "array",
@@ -1279,6 +1511,10 @@
               "$ref" : "#/components/schemas/Opcao"
             }
           },
+          "precoDoSabor" : {
+            "type" : "number",
+            "description" : "O preço inteiro deste sabor: a base e as escolhas obrigatórias, sem os adicionais."
+          },
           "precoUnitario" : {
             "type" : "number"
           },
@@ -1292,6 +1528,18 @@
           "modoDeControle" : {
             "type" : "string",
             "enum" : [ "SEM_CONTROLE", "QUALITATIVO" ]
+          },
+          "outrosSabores" : {
+            "type" : "array",
+            "description" : "O segundo sabor do meio a meio (ADR-094). Vazia no item de um sabor só.",
+            "items" : {
+              "$ref" : "#/components/schemas/SaborDaLinha"
+            }
+          },
+          "regraDoMeioAMeio" : {
+            "type" : "string",
+            "description" : "A regra que fez o preço do meio a meio. Nula no item de um sabor só.",
+            "enum" : [ "MEDIA", "MAIS_CARA" ]
           }
         }
       },
@@ -1310,6 +1558,34 @@
           },
           "acrescimo" : {
             "type" : "number"
+          }
+        }
+      },
+      "SaborDaLinha" : {
+        "type" : "object",
+        "properties" : {
+          "produtoId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "nomeDoProduto" : {
+            "type" : "string"
+          },
+          "precoBase" : {
+            "type" : "number"
+          },
+          "opcoes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Opcao"
+            }
+          },
+          "precoDoSabor" : {
+            "type" : "number"
+          },
+          "modoDeControle" : {
+            "type" : "string",
+            "enum" : [ "SEM_CONTROLE", "QUALITATIVO" ]
           }
         }
       },
@@ -1447,6 +1723,51 @@
           "total" : {
             "type" : "integer",
             "format" : "int64"
+          }
+        }
+      },
+      "EscolhaResponse" : {
+        "type" : "object",
+        "properties" : {
+          "grupo" : {
+            "type" : "string"
+          },
+          "opcoes" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }
+      },
+      "SaborResponse" : {
+        "type" : "object",
+        "properties" : {
+          "produtoId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "nome" : {
+            "type" : "string"
+          }
+        }
+      },
+      "SaboresQueCombinamResponse" : {
+        "type" : "object",
+        "description" : "Sabores do cardápio que combinam entre si em qualquer tamanho.",
+        "properties" : {
+          "sabores" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SaborResponse"
+            }
+          },
+          "escolhas" : {
+            "type" : "array",
+            "description" : "O que estes sabores têm igual, como o tamanho. Vazia quando nenhum pede uma escolha obrigatória para a pizza inteira.",
+            "items" : {
+              "$ref" : "#/components/schemas/EscolhaResponse"
+            }
           }
         }
       }

@@ -61,6 +61,8 @@ public record ProdutoDocumento(
         String modoDeControle,
         DisponibilidadeDocumento disponibilidade,
         List<GrupoDocumento> gruposDeOpcoes,
+        /* A exceção do meio a meio (ADR-094). Boolean, e não boolean: ausente nos documentos de antes da E-13. */
+        Boolean foraDoMeioAMeio,
         /*
          * A versão do documento (ADR-052) — o primeiro {@code @Version} do
          * repositório. {@code Long} e não {@code long}: nula é o que diz ao

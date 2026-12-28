@@ -6,6 +6,7 @@ import com.deliveryplatform.catalog.domain.model.GrupoDeOpcoes;
 import com.deliveryplatform.catalog.domain.model.ModoDeControle;
 import com.deliveryplatform.catalog.domain.model.Opcao;
 import com.deliveryplatform.catalog.domain.model.Produto;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -40,6 +41,9 @@ public record ProdutoResponse(
         EstadoDePublicacao estadoDePublicacao,
         EstadoDeDisponibilidade disponibilidade,
         boolean vendavel,
+        @Schema(description = "Falso quando o lojista tirou este sabor do meio a meio. Sozinho não liga nada: "
+                + "quem aceita misturar é a seção.")
+        boolean aceitaMeioAMeio,
         List<GrupoResponse> gruposDeOpcoes) {
 
     public static ProdutoResponse de(Produto produto) {
@@ -54,6 +58,7 @@ public record ProdutoResponse(
                 produto.getEstadoDePublicacao(),
                 produto.getDisponibilidade().estado(),
                 produto.vendavel(),
+                produto.aceitaMeioAMeio(),
                 produto.getGruposDeOpcoes().stream().map(GrupoResponse::de).toList());
     }
 

@@ -33,7 +33,8 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
  *   <li>{@code AcessoNegado} e {@code AutorizacaoIndisponivel} → 403;</li>
  *   <li>{@code RegraDoCatalogoViolada} → 400 quando o motivo é regra, 500 quando é
  *       {@code INTEGRIDADE} (G-E; a separação desde a E-3b, ADR-063), e 409 para
- *       {@code RASCUNHO_NAO_SE_INATIVA}, que é recusa de estado (E-8, ADR-053 emendada);</li>
+ *       {@code RASCUNHO_NAO_SE_INATIVA} (E-8, ADR-053 emendada) e {@code MEIO_A_MEIO_NAO_COMBINAM}
+ *       (E-13, ADR-094), que são recusas de estado;</li>
  *   <li>{@code ProdutoNaoEncontrado} → 404 (G-F; a marcação desde a G-G, ADR-056);</li>
  *   <li>{@code CategoriaNaoEncontrada} → 404 (E-12, ADR-093);</li>
  *   <li>{@code OpcaoNaoEncontrada} → 404 (E-3b, ADR-063 §4);</li>
@@ -192,11 +193,12 @@ public class TratadorDeErros {
         return ProblemDetail.forStatusAndDetail(statusDe(excecao.motivo()), fraseDe(excecao));
     }
 
-    /** O status de cada motivo de regra: 400, menos a recusa de estado, que é 409. */
+    /** O status de cada motivo de regra: 400, menos as duas recusas de estado, que são 409. */
     static HttpStatus statusDe(RegraDoCatalogoViolada.Motivo motivo) {
-        return motivo == RegraDoCatalogoViolada.Motivo.RASCUNHO_NAO_SE_INATIVA
-                ? HttpStatus.CONFLICT
-                : HttpStatus.BAD_REQUEST;
+        return switch (motivo) {
+            case RASCUNHO_NAO_SE_INATIVA, MEIO_A_MEIO_NAO_COMBINAM -> HttpStatus.CONFLICT;
+            default -> HttpStatus.BAD_REQUEST;
+        };
     }
 
     /**
@@ -234,6 +236,11 @@ public class TratadorDeErros {
             case OPCAO_REPETIDA -> "a mesma opção veio duas vezes em «" + d.get(0) + "»";
             case ESCOLHAS_FORA_DOS_LIMITES -> "o grupo «" + d.get(0) + "» pede "
                     + escolhas(d.get(1), d.get(2)) + " e veio " + d.get(3);
+            case MEIO_A_MEIO_SABORES -> "o meio a meio leva dois sabores, e diferentes";
+            case MEIO_A_MEIO_ESCOLHA_DIFERENTE -> "no meio a meio, «" + d.get(0) + "» é uma escolha só, "
+                    + "para a pizza inteira; escolha a mesma nos dois sabores";
+            case MEIO_A_MEIO_NAO_COMBINAM -> "«" + String.join("» e «", d)
+                    + "» não se combinam em meio a meio nesta loja";
             case INTEGRIDADE -> "não foi possível completar a operação";
         };
     }

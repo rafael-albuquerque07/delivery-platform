@@ -97,6 +97,8 @@ class ContratoDeErrosIT extends Infraestrutura {
     private static final String CORRIGIR_GRUPO = BASE + "/{produtoId}/grupos/{grupoId}";
     private static final String CORRIGIR_OPCAO = BASE + "/{produtoId}/grupos/{grupoId}/opcoes/{opcaoId}";
     private static final String RENOMEAR_CATEGORIA = CATEGORIAS + "/{categoriaId}";
+    private static final String MEIO_A_MEIO_DA_SECAO = RENOMEAR_CATEGORIA + "/meio-a-meio";
+    private static final String MEIO_A_MEIO_DO_PRODUTO = CONSULTAR + "/meio-a-meio";
     private static final String COTAR = "/internal/merchants/{estabelecimentoId}/catalog/quote";
 
     /**
@@ -149,7 +151,50 @@ class ContratoDeErrosIT extends Infraestrutura {
     }
 
     private List<Provocacao> provocacoes() {
-        return Stream.concat(dasOutrasRotas().stream(), daCorrecao().stream()).toList();
+        return Stream.of(dasOutrasRotas(), daCorrecao(), doMeioAMeio()).flatMap(List::stream).toList();
+    }
+
+    /** O meio a meio (ADR-094): 400, 401, 403 e 404 na leitura e nas duas rotas que o configuram. */
+    private List<Provocacao> doMeioAMeio() {
+        return Stream.concat(daLeituraDoMeioAMeio(), daEscritaDoMeioAMeio()).toList();
+    }
+
+    private Stream<Provocacao> daLeituraDoMeioAMeio() {
+        return Stream.of(
+                new Provocacao("GET", MEIO_A_MEIO_DA_SECAO, 400, "identificador da seção que não é UUID",
+                        () -> { Cena c = cena("VER_PRODUTO"); return lerMeioAMeio(c, "nao-e-uuid"); }),
+                new Provocacao("GET", MEIO_A_MEIO_DA_SECAO, 401, "sem token",
+                        () -> { Cena c = cena("VER_PRODUTO"); return lerMeioAMeio(c.semToken(), UUID.randomUUID().toString()); }),
+                new Provocacao("GET", MEIO_A_MEIO_DA_SECAO, 403, "vínculo sem VER_PRODUTO",
+                        () -> { Cena c = cena("ALTERAR_PRODUTO"); return lerMeioAMeio(c, UUID.randomUUID().toString()); }),
+                new Provocacao("GET", MEIO_A_MEIO_DA_SECAO, 404, "seção que não existe nesta loja — ADR-056",
+                        () -> { Cena c = cena("VER_PRODUTO"); return lerMeioAMeio(c, UUID.randomUUID().toString()); }));
+    }
+
+    private int lerMeioAMeio(Cena c, String categoriaId) {
+        var requisicao = cliente().get()
+                .uri("/api/v1/merchants/" + c.loja() + "/catalog/categorias/" + categoriaId + "/meio-a-meio");
+        if (c.token() != null) {
+            requisicao = requisicao.header("Authorization", "Bearer " + c.token());
+        }
+        return requisicao.exchange().returnResult(String.class).getStatus().value();
+    }
+
+    private Stream<Provocacao> daEscritaDoMeioAMeio() {
+        String liga = "{\"aceita\":true}";
+        return Stream.of(MEIO_A_MEIO_DA_SECAO, MEIO_A_MEIO_DO_PRODUTO).flatMap(caminho -> {
+            boolean daSecao = caminho.equals(MEIO_A_MEIO_DA_SECAO);
+            String colecao = daSecao ? "/categorias/" : "/produtos/";
+            return Stream.of(
+                    new Provocacao("PUT", caminho, 400, "corpo sem o aceita",
+                            () -> { Cena c = cena("ALTERAR_PRODUTO"); return corrigir(c, (daSecao ? secaoDe(c) : produto(c)) + "/meio-a-meio", "{}"); }),
+                    new Provocacao("PUT", caminho, 401, "sem token",
+                            () -> { Cena c = cena("ALTERAR_PRODUTO"); return corrigir(c.semToken(), (daSecao ? secaoDe(c) : produto(c)) + "/meio-a-meio", liga); }),
+                    new Provocacao("PUT", caminho, 403, "vínculo só com MARCAR_DISPONIBILIDADE",
+                            () -> { Cena c = cena("MARCAR_DISPONIBILIDADE"); return corrigir(c, (daSecao ? secaoDe(c) : produto(c)) + "/meio-a-meio", liga); }),
+                    new Provocacao("PUT", caminho, 404, "o que a URL nomeia não existe nesta loja — ADR-056",
+                            () -> { Cena c = cena("ALTERAR_PRODUTO"); return corrigir(c, colecao + UUID.randomUUID() + "/meio-a-meio", liga); }));
+        });
     }
 
     /**

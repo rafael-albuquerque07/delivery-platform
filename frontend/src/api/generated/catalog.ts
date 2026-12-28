@@ -52,6 +52,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/merchants/{estabelecimentoId}/catalog/produtos/{produtoId}/meio-a-meio": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Tira ou devolve um sabor ao meio a meio da seção
+         * @description Exige ALTERAR_PRODUTO. É a exceção: sozinho não liga o meio a meio, que é da seção.
+         */
+        put: operations["noProduto"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/merchants/{estabelecimentoId}/catalog/produtos/{produtoId}/grupos/{grupoId}": {
         parameters: {
             query?: never;
@@ -145,6 +165,30 @@ export interface paths {
          * @description Exige ALTERAR_PRODUTO. Muda só o nome; os produtos, a ordem e a ativação ficam.
          */
         put: operations["renomearCategoria"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/merchants/{estabelecimentoId}/catalog/categorias/{categoriaId}/meio-a-meio": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Diz quais sabores de uma seção combinam
+         * @description Exige VER_PRODUTO. Só os produtos no cardápio que não foram tirados da mistura. Responde com o meio a meio ligado ou desligado.
+         */
+        get: operations["combinam"];
+        /**
+         * Liga ou desliga o meio a meio de uma seção
+         * @description Exige ALTERAR_PRODUTO. Ligado sem regra, vale a MEDIA. As pizzas da seção combinam entre si, menos as que o lojista tirar; seções diferentes não combinam.
+         */
+        put: operations["naSecao"];
         post?: never;
         delete?: never;
         options?: never;
@@ -332,7 +376,14 @@ export interface components {
             /** @enum {string} */
             disponibilidade?: "DISPONIVEL" | "ACABANDO" | "ESGOTADO_HOJE" | "ESGOTADO_INDETERMINADO";
             vendavel?: boolean;
+            /** @description Falso quando o lojista tirou este sabor do meio a meio. Sozinho não liga nada: quem aceita misturar é a seção. */
+            aceitaMeioAMeio?: boolean;
             gruposDeOpcoes?: components["schemas"]["GrupoResponse"][];
+        };
+        /** @description A exceção de um sabor no meio a meio da seção. */
+        MeioAMeioDoProdutoRequest: {
+            /** @description Falso tira o sabor da mistura; verdadeiro o devolve. */
+            aceita: boolean;
         };
         /** @description A correção de um grupo. Os três campos substituem os que havia; as opções ficam. */
         CorrecaoDeGrupoRequest: {
@@ -390,6 +441,7 @@ export interface components {
             vendavel?: boolean;
             /** @enum {string} */
             estadoDePublicacao?: "RASCUNHO" | "ATIVO" | "INATIVO";
+            aceitaMeioAMeio?: boolean;
         };
         /** @description O nome corrigido de uma seção do cardápio. */
         CorrecaoDeCategoriaRequest: {
@@ -406,6 +458,22 @@ export interface components {
             /** Format: int32 */
             ordem?: number;
             ativa?: boolean;
+            /**
+             * @description Como os sabores desta seção se misturam em meio a meio. Nula quando ela não aceita.
+             * @enum {string}
+             */
+            meioAMeio?: "MEDIA" | "MAIS_CARA";
+        };
+        /** @description O meio a meio de uma seção do cardápio. */
+        MeioAMeioDaSecaoRequest: {
+            /** @description Ligado, as pizzas desta seção combinam entre si. */
+            aceita: boolean;
+            /**
+             * @description MEDIA dos sabores, ou o MAIS_CARA. Ausente, é a MEDIA. Ignorada quando desliga.
+             * @example MEDIA
+             * @enum {string}
+             */
+            regra?: "MEDIA" | "MAIS_CARA";
         };
         CotacaoRequest: {
             itens: components["schemas"]["Item"][];
@@ -415,6 +483,13 @@ export interface components {
             produtoId: string;
             /** Format: int32 */
             quantidade?: number;
+            opcoes?: string[];
+            /** @description Só no meio a meio (ADR-094): o segundo sabor, com as opções da metade dele. O produtoId do item é o primeiro. Ausente ou vazia, o item é de um sabor só. */
+            outrosSabores?: components["schemas"]["SaborPedido"][];
+        };
+        SaborPedido: {
+            /** Format: uuid */
+            produtoId: string;
             opcoes?: string[];
         };
         CotacaoResponse: {
@@ -429,12 +504,21 @@ export interface components {
             nomeDoProduto?: string;
             precoBase?: number;
             opcoes?: components["schemas"]["Opcao"][];
+            /** @description O preço inteiro deste sabor: a base e as escolhas obrigatórias, sem os adicionais. */
+            precoDoSabor?: number;
             precoUnitario?: number;
             /** Format: int32 */
             quantidade?: number;
             subtotal?: number;
             /** @enum {string} */
             modoDeControle?: "SEM_CONTROLE" | "QUALITATIVO";
+            /** @description O segundo sabor do meio a meio (ADR-094). Vazia no item de um sabor só. */
+            outrosSabores?: components["schemas"]["SaborDaLinha"][];
+            /**
+             * @description A regra que fez o preço do meio a meio. Nula no item de um sabor só.
+             * @enum {string}
+             */
+            regraDoMeioAMeio?: "MEDIA" | "MAIS_CARA";
         };
         Opcao: {
             /** Format: uuid */
@@ -442,6 +526,16 @@ export interface components {
             nomeDoGrupo?: string;
             nomeDaOpcao?: string;
             acrescimo?: number;
+        };
+        SaborDaLinha: {
+            /** Format: uuid */
+            produtoId?: string;
+            nomeDoProduto?: string;
+            precoBase?: number;
+            opcoes?: components["schemas"]["Opcao"][];
+            precoDoSabor?: number;
+            /** @enum {string} */
+            modoDeControle?: "SEM_CONTROLE" | "QUALITATIVO";
         };
         /** @description Um produto novo. Nasce rascunho; vai ao cardápio pela publicação. */
         ProdutoRequest: {
@@ -545,6 +639,21 @@ export interface components {
             tamanho?: number;
             /** Format: int64 */
             total?: number;
+        };
+        EscolhaResponse: {
+            grupo?: string;
+            opcoes?: string[];
+        };
+        SaborResponse: {
+            /** Format: uuid */
+            produtoId?: string;
+            nome?: string;
+        };
+        /** @description Sabores do cardápio que combinam entre si em qualquer tamanho. */
+        SaboresQueCombinamResponse: {
+            sabores?: components["schemas"]["SaborResponse"][];
+            /** @description O que estes sabores têm igual, como o tamanho. Vazia quando nenhum pede uma escolha obrigatória para a pizza inteira. */
+            escolhas?: components["schemas"]["EscolhaResponse"][];
         };
     };
     responses: never;
@@ -763,6 +872,61 @@ export interface operations {
             };
             /** @description O produto é rascunho e nunca apareceu no cardápio — recusa de estado */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    noProduto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                estabelecimentoId: string;
+                produtoId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MeioAMeioDoProdutoRequest"];
+            };
+        };
+        responses: {
+            /** @description O produto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProdutoResponse"];
+                };
+            };
+            /** @description Corpo ou identificador malformado */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem token, ou token inválido */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem vínculo, sem ALTERAR_PRODUTO, loja inexistente ou merchant indisponível — a mesma recusa */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description O produto não existe nesta loja — inexistente ou de outra loja, a mesma resposta (ADR-056) */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1078,6 +1242,112 @@ export interface operations {
             };
         };
     };
+    combinam: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                estabelecimentoId: string;
+                categoriaId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Os conjuntos, na ordem do cardápio; vazia é a seção sem produto no cardápio que entre na mistura */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SaboresQueCombinamResponse"][];
+                };
+            };
+            /** @description Identificador malformado */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem token, ou token inválido */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem vínculo, sem VER_PRODUTO, loja inexistente ou merchant indisponível — a mesma recusa */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A seção não existe nesta loja — inexistente ou de outra loja, a mesma resposta (ADR-056) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    naSecao: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                estabelecimentoId: string;
+                categoriaId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MeioAMeioDaSecaoRequest"];
+            };
+        };
+        responses: {
+            /** @description A seção, com a regra que vale; nula quando desligada */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CategoriaResponse"];
+                };
+            };
+            /** @description Corpo malformado, regra desconhecida, ou identificador malformado */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem token, ou token inválido */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem vínculo, sem ALTERAR_PRODUTO, loja inexistente ou merchant indisponível — a mesma recusa */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A seção não existe nesta loja — inexistente ou de outra loja, a mesma resposta (ADR-056) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     cotar: {
         parameters: {
             query?: never;
@@ -1102,7 +1372,7 @@ export interface operations {
                     "application/json": components["schemas"]["CotacaoResponse"];
                 };
             };
-            /** @description Corpo malformado, identificador malformado, opção que não é do produto, opção repetida, ou escolhas fora do mínimo ou do máximo de um grupo — o defeito de quem chama vence o 409 (ADR-088) */
+            /** @description Corpo malformado, identificador malformado, opção que não é do produto, opção repetida, escolhas fora do mínimo ou do máximo de um grupo, ou meio a meio malformado: mais de dois sabores, sabor repetido, ou escolha diferente no que é da pizza inteira (ADR-094) — o defeito de quem chama vence o 409 (ADR-088) */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -1123,7 +1393,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Há itens que não estão à venda agora — produto fora do ar, não vendável, de outra loja ou inexistente, ou opção indisponível; a lista inteira vem na propriedade indisponiveis (ADR-088) */
+            /** @description Há itens que não estão à venda agora — produto fora do ar, não vendável, de outra loja ou inexistente, ou opção indisponível; a lista inteira vem na propriedade indisponiveis (ADR-088). Ou, sem a lista, dois sabores que não se combinam nesta loja (ADR-094) */
             409: {
                 headers: {
                     [name: string]: unknown;

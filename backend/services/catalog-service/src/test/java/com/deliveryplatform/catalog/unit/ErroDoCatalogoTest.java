@@ -99,7 +99,8 @@ class ErroDoCatalogoTest {
     }
 
     /**
-     * O único motivo desta classe que é recusa de estado: o pedido está bem formado, e é o
+     * Um dos dois motivos desta classe que são recusa de estado — o outro é o
+     * {@code MEIO_A_MEIO_NAO_COMBINAM}, no {@code MeioAMeioTest}: o pedido está bem formado, e é o
      * estado do produto que o proíbe. 409 desde a E-8 (ADR-053 emendada); a frase é a mesma.
      */
     @Test
@@ -119,15 +120,16 @@ class ErroDoCatalogoTest {
      * afirma aqui é o mapa do tratador, motivo por motivo, e não o que o agregado lança.
      */
     @Test
-    @DisplayName("todo outro motivo de regra continua 400 — o 409 é de um motivo, não da classe")
+    @DisplayName("todo outro motivo de regra continua 400 — o 409 é de dois motivos, não da classe")
     void os_outros_motivos_continuam_400() {
         List<Motivo> deRegra = java.util.Arrays.stream(Motivo.values())
-                .filter(m -> m != Motivo.INTEGRIDADE && m != Motivo.RASCUNHO_NAO_SE_INATIVA)
+                .filter(m -> m != Motivo.INTEGRIDADE && m != Motivo.RASCUNHO_NAO_SE_INATIVA
+                        && m != Motivo.MEIO_A_MEIO_NAO_COMBINAM)
                 .toList();
 
-        // Nove até a M3-2; a cotação acrescentou quatro (ADR-088). Quatro dados: o
+        // Nove até a M3-2; a cotação acrescentou quatro (ADR-088), e o meio a meio, dois (ADR-094). Quatro dados: o
         // ESCOLHAS_FORA_DOS_LIMITES lê quatro, e os outros ignoram o que sobra.
-        assertThat(deRegra).as("os treze motivos de regra além do rascunho").hasSize(13);
+        assertThat(deRegra).as("os quinze motivos de regra que não são de estado").hasSize(15);
         for (Motivo motivo : deRegra) {
             RegraDoCatalogoViolada violada =
                     new RegraDoCatalogoViolada(motivo, "teste", "ESGOTADO_HOJE", "Pizza", "1", "1");

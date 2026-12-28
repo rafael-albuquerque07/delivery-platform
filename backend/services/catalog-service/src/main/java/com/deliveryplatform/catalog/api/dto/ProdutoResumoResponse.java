@@ -29,6 +29,9 @@ import java.util.UUID;
  * tudo" — que pedem ações opostas. Os dois campos não dizem a mesma coisa: um
  * {@code ATIVO} pode não ser vendável, e é o caso que a lista existe para mostrar.
  *
+ * <p><b>E o {@code aceitaMeioAMeio} vem</b> desde a E-13 (ADR-094): quem monta uma pizza de dois
+ * sabores escolhe o segundo na lista, e a lista tem de saber quais o lojista tirou da mistura.
+ *
  * <p>O {@code precoBase} sai como {@code BigDecimal}, que o Jackson serializa
  * como número JSON sem casas perdidas. <b>Não é {@code double}</b> — a ADR-009
  * existe para isso — e não é o texto do documento: aquele formato é decisão de
@@ -42,7 +45,8 @@ public record ProdutoResumoResponse(
         int ordem,
         EstadoDeDisponibilidade disponibilidade,
         boolean vendavel,
-        EstadoDePublicacao estadoDePublicacao
+        EstadoDePublicacao estadoDePublicacao,
+        boolean aceitaMeioAMeio
 ) {
 
     public static ProdutoResumoResponse de(Produto produto) {
@@ -54,6 +58,7 @@ public record ProdutoResumoResponse(
                 produto.getOrdem(),
                 produto.getDisponibilidade().estado(),
                 produto.vendavel(),
-                produto.getEstadoDePublicacao());
+                produto.getEstadoDePublicacao(),
+                produto.aceitaMeioAMeio());
     }
 }

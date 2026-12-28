@@ -1,6 +1,9 @@
 package com.deliveryplatform.catalog.domain.model;
 
 import com.deliveryplatform.catalog.domain.exception.RegraDoCatalogoViolada;
+
+import java.text.Normalizer;
+import java.util.Locale;
 /**
  * As duas linhas de validação de texto que quatro classes desta rodada repetiam.
  *
@@ -26,6 +29,17 @@ final class Textos {
                     oQue + " é obrigatório", oQue);
         }
         return valor.trim();
+    }
+
+    /**
+     * O nome para comparar com outro que uma pessoa também digitou: sem acento, sem diferença de caixa e sem
+     * espaço dobrado. "Média", "media" e "MÉDIA " são o mesmo tamanho (ADR-094).
+     */
+    static String comparavel(String valor) {
+        return Normalizer.normalize(valor.trim(), Normalizer.Form.NFD)
+                .replaceAll("\\p{M}", "")
+                .replaceAll("\\s+", " ")
+                .toLowerCase(Locale.ROOT);
     }
 
     /** Texto opcional: em branco e ausente são a mesma coisa, e viram {@code null}. */
