@@ -1,6 +1,6 @@
 # ADR-094 — A pizza de dois sabores: a seção liga, a loja escolhe a conta, e a média é o padrão
 
-- **Status:** aceita
+- **Status:** aceita · **emendada em 27/12/2026**: a escolha da pizza inteira custa o maior preço (E-14)
 - **Data:** 27/12/2026
 - **Rodada:** E-13
 - **Relacionada:** ADR-018 (o item congelado — emendada por esta), ADR-088 (a cotação — emendada), ADR-086 (as fatias do
@@ -152,3 +152,22 @@ do domínio.
 
 **A primeira loja em que duas pizzas do mesmo tamanho não combinam porque o tamanho tem dois nomes.** Aí o tamanho passa a
 ser da seção, e os produtos apontam para ele.
+
+## Emenda de 27/12/2026, E-14 — a escolha da pizza inteira custa o maior preço
+
+**Decisão do Rafael, de 28/12/2026: a escolha da pizza inteira cobra sempre o maior preço.** Vale para o grupo opcional de escolha
+única, como a borda. Com o Catupiry a 8 na Calabresa e a 10 no Camarão, a borda custa 10, dita na Calabresa, no Camarão ou nas
+duas. Se só um dos sabores tem a opção, vale o preço dele.
+
+**Muda o passo 3 da Decisão 6**, que dizia que a borda dita em um só sabor custava o preço daquele sabor. O adicional de uma
+metade — o grupo de várias escolhas, como o bacon — continua com o preço do sabor em que foi dito.
+
+| Calabresa Grande 55, Camarão Grande 85 | Média | Mais cara |
+|---|---|---|
+| borda de 8 na Calabresa e de 10 no Camarão, dita em uma ou nas duas | 80 | 95 |
+
+**O desconto não muda** (passo 4): cada sabor que tem a opção desconta a parte do valor dele. Se a mesma opção soma em um sabor
+e desconta no outro, valem as duas contas: soma inteiro o preço de um, e desconta a parte do outro (escolha da rodada).
+
+**Conta o preço, e não a disponibilidade** (escolha da rodada): se a borda acabou só no Camarão e o pedido a diz na Calabresa, ela
+é vendida, e pelo mesmo valor.

@@ -1,6 +1,6 @@
 # ADR-086 — O marco 3 em fatias
 
-- **Status:** aceita · **emendada em 18/11/2026**: a fatia 1 são duas consultas (M3-1) · **emendada em 22/11/2026**: a fatia 2 decidida (M3-2) · **emendada em 23/11/2026**: a fatia 3 decidida (M3-3) · **emendada em 12/12/2026**: a impressão entra no marco 3 (P-7)
+- **Status:** aceita · **emendada em 18/11/2026**: a fatia 1 são duas consultas (M3-1) · **emendada em 22/11/2026**: a fatia 2 decidida (M3-2) · **emendada em 23/11/2026**: a fatia 3 decidida (M3-3) · **emendada em 12/12/2026**: a impressão entra no marco 3 (P-7) · **emendada em 27/12/2026**: a linha não guarda o preço da borda cobrada pelo outro sabor (E-14)
 - **Data:** 17/11/2026
 - **Rodada:** P-5
 - **Relacionada:** ADR-083 (a primeira porta do pedido é o painel), ADR-018 (a cotação), ADR-045 e
@@ -151,3 +151,10 @@ pedido congela itens e preços (ADR-093, Decisão 5). Antes dela vieram a ediç�
 
 O meio a meio está feito no `catalog` (ADR-094). **A fatia 4 congela `outrosSabores` e a `regraDoMeioAMeio`**, e **a tela
 de lançar mostra a regra antes de fechar o pedido**, porque quem compra tem de sabê-la.
+
+## Emenda de 27/12/2026, E-14 — a linha não guarda o preço da borda cobrada pelo outro sabor
+
+**A fatia 4 herda mais um cuidado.** No meio a meio, a borda dita na Calabresa, onde custa 8, é cobrada a 10 se no Camarão ela
+custa 10 (ADR-094, emenda desta data). A linha da cotação traz a opção com os 8, e o total com os 10. O desconto da pizza inteira
+tem o mesmo efeito desde a E-13. **Guardar só as opções escolhidas não explica o preço depois**, e o pedido não volta ao catálogo
+para o explicar (`pedido.md`, §5). A tela de lançar mostra o preço que a cotação devolveu, e não soma os acréscimos.

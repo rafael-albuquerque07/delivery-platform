@@ -353,8 +353,8 @@ subtotal      = precoUnitario × quantidade
 
 **O item meio a meio tem outra conta** (E-13, ADR-094). O preço de cada sabor é a base com as escolhas obrigatórias; a regra
 da seção faz deles um só, a média ou o maior; cada adicional soma inteiro, uma vez; e o acréscimo negativo de um adicional
-vale pela parte do sabor — menos no grupo opcional de escolha única, em que ele vale inteiro, dito em um sabor ou nos
-dois. Grupo de escolha única é da pizza inteira, e grupo de várias escolhas é de uma metade.
+vale pela parte do sabor. **No grupo opcional de escolha única**, dizer em um sabor é dizer nos dois: o desconto vale inteiro,
+e o acréscimo, pelo maior preço (E-14). Grupo de escolha única é da pizza inteira, e grupo de várias escolhas é de uma metade.
 
 **O preço não varia por modalidade** (ADR-024). A diferença entre entrega e
 retirada vive na taxa por área (ADR-020) e no `descontoDeRetirada` do

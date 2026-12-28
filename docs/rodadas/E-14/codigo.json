@@ -1,0 +1,47 @@
+{
+ "novos": {
+  "testes": [],
+  "codigo": []
+ },
+ "trocas": {
+  "testes": [
+   {
+    "arquivo": "backend/services/catalog-service/src/test/java/com/deliveryplatform/catalog/unit/ErroDoCatalogoTest.java",
+    "de": "                        + \"e o preço precisa ser maior que zero; ajuste os acréscimos negativos\");\n",
+    "para": "                        + \"e o preço precisa ser maior que zero; suba o preço do produto ou diminua o desconto \"\n                        + \"das opções\");\n"
+   },
+   {
+    "arquivo": "backend/services/catalog-service/src/test/java/com/deliveryplatform/catalog/unit/MeioAMeioTest.java",
+    "de": "                        cotar(calabresa, 1, \"Grande\", \"Catupiry\"), cotar(camarao, 1, \"Grande\", \"Cheddar\")));\n    }\n\n    @Test\n",
+    "para": "                        cotar(calabresa, 1, \"Grande\", \"Catupiry\"), cotar(camarao, 1, \"Grande\", \"Cheddar\")));\n    }\n\n    @Test\n    @DisplayName(\"a borda com dois preços custa o maior, dita num sabor, no outro ou nos dois; o bacon segue o da metade dele\")\n    void borda_pelo_maior_preco() {\n        Produto atum = pizza(pizzas.getId(), \"Atum\", \"60.00\", \"25.00\", \"7.00\", \"Tamanho\", \"Grande\");\n        Opcao catupiry = atum.getGruposDeOpcoes().get(1).opcoes().get(0);\n        atum.corrigirOpcao(atum.getGruposDeOpcoes().get(1).id(), catupiry.id(), \"CATUPIRY\", Precos.reais(\"10.00\"));\n        List<Produto> dois = List.of(calabresa, atum);\n\n        assertThat(MeioAMeio.juntar(RegraDoMeioAMeio.MEDIA, dois,\n                List.of(cotar(calabresa, 1, \"Grande\", \"Catupiry\"), cotar(atum, 1, \"Grande\"))).precoUnitario())\n                .as(\"dita só na calabresa, onde custa 8\").isEqualTo(Precos.reais(\"80.00\"));\n        assertThat(MeioAMeio.juntar(RegraDoMeioAMeio.MEDIA, dois,\n                List.of(cotar(calabresa, 1, \"Grande\"), cotar(atum, 1, \"Grande\", \"Catupiry\"))).precoUnitario())\n                .isEqualTo(Precos.reais(\"80.00\"));\n        assertThat(MeioAMeio.juntar(RegraDoMeioAMeio.MEDIA, dois, List.of(cotar(calabresa, 1, \"Grande\", \"Catupiry\"),\n                cotar(atum, 1, \"Grande\", \"Catupiry\"))).precoUnitario()).isEqualTo(Precos.reais(\"80.00\"));\n        assertThat(MeioAMeio.juntar(RegraDoMeioAMeio.MEDIA, dois,\n                List.of(cotar(calabresa, 1, \"Grande\", \"Bacon\"), cotar(atum, 1, \"Grande\"))).precoUnitario())\n                .as(\"o bacon é de uma metade: 6 na calabresa, e não os 7 do atum\").isEqualTo(Precos.reais(\"76.00\"));\n    }\n\n    @Test\n"
+   }
+  ],
+  "codigo": [
+   {
+    "arquivo": "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/api/error/TratadorDeErros.java",
+    "de": "                    + \"ser maior que zero; ajuste os acréscimos negativos\";\n",
+    "para": "                    + \"ser maior que zero; suba o preço do produto ou diminua o desconto das opções\";\n"
+   },
+   {
+    "arquivo": "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/domain/model/MeioAMeio.java",
+    "de": " *       também;</li>\n",
+    "para": " *       também. <b>O da escolha única vale o maior preço</b> entre os sabores que têm a opção, dito num sabor ou\n *       nos dois: a borda é da pizza (E-14);</li>\n"
+   },
+   {
+    "arquivo": "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/domain/model/MeioAMeio.java",
+    "de": "            for (OpcaoCotada opcao : cotados.get(i).opcoes()) {\n                if (grupoDe(sabores.get(i), opcao).obrigatorio()) {\n                    continue;\n                }\n                if (opcao.acrescimo().ehNegativo()) {\n                    desconto = desconto.mais(opcao.acrescimo());\n                } else {\n                    // O mesmo adicional nos dois sabores é um só. Com preços diferentes, vale o maior: é o que\n                    // ele custaria pedido só naquela metade.\n                    adicionais.merge(chave(opcao.nomeDoGrupo()) + \"/\" + chave(opcao.nomeDaOpcao()),\n                            opcao.acrescimo(), (um, outro) -> um.maiorQue(outro) ? um : outro);\n                }\n            }\n            descontos.add(desconto.mais(descontoDitoNoOutro(sabores, cotados, i)));\n",
+    "para": "            for (Adicional adicional : adicionaisDe(sabores, cotados, i)) {\n                if (adicional.acrescimo().ehNegativo()) {\n                    desconto = desconto.mais(adicional.acrescimo());\n                } else {\n                    // O mesmo adicional nos dois sabores é um só. Com preços diferentes, vale o maior.\n                    adicionais.merge(adicional.chave(), adicional.acrescimo(),\n                            (um, outro) -> um.maiorQue(outro) ? um : outro);\n                }\n            }\n            descontos.add(desconto);\n"
+   },
+   {
+    "arquivo": "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/domain/model/MeioAMeio.java",
+    "de": "    /**\n     * O que este sabor desconta pela escolha da pizza inteira que só o outro disse: a opção de mesmo nome\n     * <b>dele</b>, com o valor dele. Sem isto, a mesma pizza teria dois preços, conforme onde se marcou. O sabor\n     * que não tem a opção não desconta nada, e é o que mantém o preço maior que zero.\n     */\n    private static Money descontoDitoNoOutro(List<Produto> sabores, List<LinhaCotada> cotados, int este) {\n        Set<String> ditos = cotados.get(este).opcoes().stream()\n                .map(opcao -> chave(opcao.nomeDoGrupo())).collect(Collectors.toCollection(HashSet::new));\n        Money desconto = Money.ZERO;\n",
+    "para": "    /** Uma escolha que não é obrigatória, com o preço que ela tem num dos sabores. */\n    private record Adicional(String chave, Money acrescimo) {\n\n        static Adicional de(String grupo, String opcao, Money acrescimo) {\n            return new Adicional(MeioAMeio.chave(grupo) + \"/\" + MeioAMeio.chave(opcao), acrescimo);\n        }\n    }\n\n    /**\n     * Os adicionais que contam para este sabor: os que ele disse e, da pizza inteira, os que só o outro disse —\n     * a opção de mesmo nome <b>dele</b>, com o preço dele. Sem isto, a mesma pizza teria dois preços, conforme\n     * onde se marcou. O sabor que não tem a opção não entra com nada, e é o que mantém o preço maior que zero.\n     *\n     * <p>Conta o preço, e não a disponibilidade: a borda que acabou só no outro sabor não muda o valor desta.\n     */\n    private static List<Adicional> adicionaisDe(List<Produto> sabores, List<LinhaCotada> cotados, int este) {\n        List<Adicional> adicionais = new ArrayList<>();\n        Set<String> ditos = new HashSet<>();\n        for (OpcaoCotada opcao : cotados.get(este).opcoes()) {\n            ditos.add(chave(opcao.nomeDoGrupo()));\n            if (!grupoDe(sabores.get(este), opcao).obrigatorio()) {\n                adicionais.add(Adicional.de(opcao.nomeDoGrupo(), opcao.nomeDaOpcao(), opcao.acrescimo()));\n            }\n        }\n"
+   },
+   {
+    "arquivo": "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/domain/model/MeioAMeio.java",
+    "de": "                desconto = desconto.mais(opcaoDaPizza(sabores.get(este), opcao.nomeDoGrupo(), opcao.nomeDaOpcao())\n                        .map(Opcao::acrescimo).filter(Money::ehNegativo).orElse(Money.ZERO));\n            }\n        }\n        return desconto;\n",
+    "para": "                opcaoDaPizza(sabores.get(este), opcao.nomeDoGrupo(), opcao.nomeDaOpcao()).ifPresent(dele ->\n                        adicionais.add(Adicional.de(opcao.nomeDoGrupo(), opcao.nomeDaOpcao(), dele.acrescimo())));\n            }\n        }\n        return adicionais;\n"
+   }
+  ]
+ }
+}
