@@ -146,3 +146,8 @@ O corpo fica como está.
 Decisão do Rafael, de 27/12/2026: a pizza de dois sabores (PRD, H3.1) tem rodada própria **antes da fatia 4**, porque o
 pedido congela itens e preços (ADR-093, Decisão 5). Antes dela vieram a edição da loja (ADR-092) e a do cardápio
 (ADR-093). As fatias não mudam de número nem de conteúdo.
+
+## Emenda de 27/12/2026, E-13 — o que as fatias herdam do meio a meio
+
+O meio a meio está feito no `catalog` (ADR-094). **A fatia 4 congela `outrosSabores` e a `regraDoMeioAMeio`**, e **a tela
+de lançar mostra a regra antes de fechar o pedido**, porque quem compra tem de sabê-la.

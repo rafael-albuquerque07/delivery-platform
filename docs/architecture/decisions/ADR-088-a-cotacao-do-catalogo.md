@@ -101,3 +101,16 @@ seguinte, e o atendente descobriria um item por vez.
 ## Gatilho escrito
 
 **Nenhum.**
+
+## Emenda de 27/12/2026, E-13 — a cotação do meio a meio
+
+O item aceita `outrosSabores` (ADR-094). Três coisas mudam, e só para ele:
+
+- **dois 400 novos:** mais de dois sabores ou sabor repetido, conferido antes de ler qualquer produto; e escolha diferente
+  no que é da pizza inteira;
+- **um 409 sem a lista:** os sabores que não se combinam nesta loja. Ele sai depois da lista do que caiu, e um 400 de outro item
+  vence os dois. No mesmo item, não: a escolha diferente só é conferida com os dois sabores à venda e numa seção que os
+  aceita juntos;
+- **uma ida a mais ao banco por item meio a meio**, para ler a seção. O item comum continua numa só.
+
+No 409 com a lista, o `produtoId` é o do sabor que caiu, e os dois sabores têm o mesmo `item`.

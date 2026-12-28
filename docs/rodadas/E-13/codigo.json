@@ -1,0 +1,358 @@
+{
+ "novos": {
+  "testes": [
+   "backend/services/catalog-service/src/test/java/com/deliveryplatform/catalog/integration/MeioAMeioIT.java"
+  ],
+  "codigo": [
+   "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/api/controller/MeioAMeioController.java",
+   "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/api/dto/MeioAMeioDaSecaoRequest.java",
+   "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/api/dto/MeioAMeioDoProdutoRequest.java",
+   "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/api/dto/SaboresQueCombinamResponse.java",
+   "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/application/port/in/ConsultarMeioAMeio.java",
+   "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/application/port/in/DefinirMeioAMeio.java",
+   "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/application/usecase/ConsultarMeioAMeioService.java",
+   "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/application/usecase/DefinirMeioAMeioService.java",
+   "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/domain/model/MeioAMeio.java",
+   "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/domain/model/RegraDoMeioAMeio.java",
+   "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/domain/model/SaborCotado.java",
+   "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/domain/model/SaboresQueCombinam.java",
+   "backend/services/catalog-service/src/test/java/com/deliveryplatform/catalog/unit/MeioAMeioTest.java"
+  ]
+ },
+ "trocas": {
+  "testes": [
+   {
+    "arquivo": "backend/services/catalog-service/src/test/java/com/deliveryplatform/catalog/integration/ContratoDeErrosIT.java",
+    "de": "    private static final String RENOMEAR_CATEGORIA = CATEGORIAS + \"/{categoriaId}\";\n",
+    "para": "    private static final String RENOMEAR_CATEGORIA = CATEGORIAS + \"/{categoriaId}\";\n    private static final String MEIO_A_MEIO_DA_SECAO = RENOMEAR_CATEGORIA + \"/meio-a-meio\";\n    private static final String MEIO_A_MEIO_DO_PRODUTO = CONSULTAR + \"/meio-a-meio\";\n"
+   },
+   {
+    "arquivo": "backend/services/catalog-service/src/test/java/com/deliveryplatform/catalog/integration/ContratoDeErrosIT.java",
+    "de": "        return Stream.concat(dasOutrasRotas().stream(), daCorrecao().stream()).toList();\n",
+    "para": "        return Stream.of(dasOutrasRotas(), daCorrecao(), doMeioAMeio()).flatMap(List::stream).toList();\n    }\n\n    /** O meio a meio (ADR-094): 400, 401, 403 e 404 na leitura e nas duas rotas que o configuram. */\n    private List<Provocacao> doMeioAMeio() {\n        return Stream.concat(daLeituraDoMeioAMeio(), daEscritaDoMeioAMeio()).toList();\n    }\n\n    private Stream<Provocacao> daLeituraDoMeioAMeio() {\n        return Stream.of(\n                new Provocacao(\"GET\", MEIO_A_MEIO_DA_SECAO, 400, \"identificador da seção que não é UUID\",\n                        () -> { Cena c = cena(\"VER_PRODUTO\"); return lerMeioAMeio(c, \"nao-e-uuid\"); }),\n                new Provocacao(\"GET\", MEIO_A_MEIO_DA_SECAO, 401, \"sem token\",\n                        () -> { Cena c = cena(\"VER_PRODUTO\"); return lerMeioAMeio(c.semToken(), UUID.randomUUID().toString()); }),\n                new Provocacao(\"GET\", MEIO_A_MEIO_DA_SECAO, 403, \"vínculo sem VER_PRODUTO\",\n                        () -> { Cena c = cena(\"ALTERAR_PRODUTO\"); return lerMeioAMeio(c, UUID.randomUUID().toString()); }),\n                new Provocacao(\"GET\", MEIO_A_MEIO_DA_SECAO, 404, \"seção que não existe nesta loja — ADR-056\",\n                        () -> { Cena c = cena(\"VER_PRODUTO\"); return lerMeioAMeio(c, UUID.randomUUID().toString()); }));\n    }\n\n    private int lerMeioAMeio(Cena c, String categoriaId) {\n        var requisicao = cliente().get()\n                .uri(\"/api/v1/merchants/\" + c.loja() + \"/catalog/categorias/\" + categoriaId + \"/meio-a-meio\");\n        if (c.token() != null) {\n            requisicao = requisicao.header(\"Authorization\", \"Bearer \" + c.token());\n        }\n        return requisicao.exchange().returnResult(String.class).getStatus().value();\n    }\n\n    private Stream<Provocacao> daEscritaDoMeioAMeio() {\n        String liga = \"{\\\"aceita\\\":true}\";\n        return Stream.of(MEIO_A_MEIO_DA_SECAO, MEIO_A_MEIO_DO_PRODUTO).flatMap(caminho -> {\n            boolean daSecao = caminho.equals(MEIO_A_MEIO_DA_SECAO);\n            String colecao = daSecao ? \"/categorias/\" : \"/produtos/\";\n            return Stream.of(\n                    new Provocacao(\"PUT\", caminho, 400, \"corpo sem o aceita\",\n                            () -> { Cena c = cena(\"ALTERAR_PRODUTO\"); return corrigir(c, (daSecao ? secaoDe(c) : produto(c)) + \"/meio-a-meio\", \"{}\"); }),\n                    new Provocacao(\"PUT\", caminho, 401, \"sem token\",\n                            () -> { Cena c = cena(\"ALTERAR_PRODUTO\"); return corrigir(c.semToken(), (daSecao ? secaoDe(c) : produto(c)) + \"/meio-a-meio\", liga); }),\n                    new Provocacao(\"PUT\", caminho, 403, \"vínculo só com MARCAR_DISPONIBILIDADE\",\n                            () -> { Cena c = cena(\"MARCAR_DISPONIBILIDADE\"); return corrigir(c, (daSecao ? secaoDe(c) : produto(c)) + \"/meio-a-meio\", liga); }),\n                    new Provocacao(\"PUT\", caminho, 404, \"o que a URL nomeia não existe nesta loja — ADR-056\",\n                            () -> { Cena c = cena(\"ALTERAR_PRODUTO\"); return corrigir(c, colecao + UUID.randomUUID() + \"/meio-a-meio\", liga); }));\n        });\n"
+   }
+  ],
+  "codigo": [
+   {
+    "arquivo": "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/api/controller/CotacaoController.java",
+    "de": "            @ApiResponse(responseCode = \"400\", description = \"Corpo malformado, identificador malformado, opção que não é do produto, opção repetida, ou escolhas fora do mínimo ou do máximo de um grupo — o defeito de quem chama vence o 409 (ADR-088)\", content = @Content),\n            @ApiResponse(responseCode = \"401\", description = \"Sem token, ou token inválido\", content = @Content),\n            @ApiResponse(responseCode = \"403\", description = \"Sem vínculo ativo com a loja, loja inexistente ou merchant indisponível — a mesma recusa\", content = @Content),\n            @ApiResponse(responseCode = \"409\", description = \"Há itens que não estão à venda agora — produto fora do ar, não vendável, de outra loja ou inexistente, ou opção indisponível; a lista inteira vem na propriedade indisponiveis (ADR-088)\", content = @Content)\n",
+    "para": "            @ApiResponse(responseCode = \"400\", description = \"Corpo malformado, identificador malformado, opção que não é do produto, opção repetida, escolhas fora do mínimo ou do máximo de um grupo, ou meio a meio malformado: mais de dois sabores, sabor repetido, ou escolha diferente no que é da pizza inteira (ADR-094) — o defeito de quem chama vence o 409 (ADR-088)\", content = @Content),\n            @ApiResponse(responseCode = \"401\", description = \"Sem token, ou token inválido\", content = @Content),\n            @ApiResponse(responseCode = \"403\", description = \"Sem vínculo ativo com a loja, loja inexistente ou merchant indisponível — a mesma recusa\", content = @Content),\n            @ApiResponse(responseCode = \"409\", description = \"Há itens que não estão à venda agora — produto fora do ar, não vendável, de outra loja ou inexistente, ou opção indisponível; a lista inteira vem na propriedade indisponiveis (ADR-088). Ou, sem a lista, dois sabores que não se combinam nesta loja (ADR-094)\", content = @Content)\n"
+   },
+   {
+    "arquivo": "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/api/dto/CategoriaResponse.java",
+    "de": "import com.deliveryplatform.catalog.domain.model.Categoria;\n",
+    "para": "import com.deliveryplatform.catalog.domain.model.Categoria;\nimport com.deliveryplatform.catalog.domain.model.RegraDoMeioAMeio;\nimport io.swagger.v3.oas.annotations.media.Schema;\n"
+   },
+   {
+    "arquivo": "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/api/dto/CategoriaResponse.java",
+    "de": "        boolean ativa\n",
+    "para": "        boolean ativa,\n        @Schema(description = \"Como os sabores desta seção se misturam em meio a meio. Nula quando ela não aceita.\")\n        RegraDoMeioAMeio meioAMeio\n"
+   },
+   {
+    "arquivo": "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/api/dto/CategoriaResponse.java",
+    "de": "                categoria.getId(), categoria.getNome(), categoria.getOrdem(), categoria.isAtiva());\n",
+    "para": "                categoria.getId(), categoria.getNome(), categoria.getOrdem(), categoria.isAtiva(),\n                categoria.getMeioAMeio());\n"
+   },
+   {
+    "arquivo": "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/api/dto/CotacaoRequest.java",
+    "de": "import com.deliveryplatform.catalog.application.port.in.CotarItens.ItemACotar;\n",
+    "para": "import com.deliveryplatform.catalog.application.port.in.CotarItens.ItemACotar;\nimport com.deliveryplatform.catalog.application.port.in.CotarItens.SaborACotar;\nimport io.swagger.v3.oas.annotations.media.Schema;\n"
+   },
+   {
+    "arquivo": "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/api/dto/CotacaoRequest.java",
+    "de": "            List<@NotNull UUID> opcoes) {\n\n        ItemACotar paraComando() {\n            return new ItemACotar(produtoId, quantidade, opcoes);\n",
+    "para": "            List<@NotNull UUID> opcoes,\n            @Schema(description = \"Só no meio a meio (ADR-094): o segundo sabor, com as opções da metade dele. \"\n                    + \"O produtoId do item é o primeiro. Ausente ou vazia, o item é de um sabor só.\")\n            List<@Valid @NotNull SaborPedido> outrosSabores) {\n\n        ItemACotar paraComando() {\n            return new ItemACotar(produtoId, quantidade, opcoes, outrosSabores == null\n                    ? List.of()\n                    : outrosSabores.stream().map(SaborPedido::paraComando).toList());\n        }\n    }\n\n    /** O nome é comprido por causa do contrato: o springdoc usa o nome simples, e a resposta tem o dela. */\n    public record SaborPedido(@NotNull UUID produtoId, List<@NotNull UUID> opcoes) {\n\n        SaborACotar paraComando() {\n            return new SaborACotar(produtoId, opcoes);\n"
+   },
+   {
+    "arquivo": "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/api/dto/CotacaoResponse.java",
+    "de": "import com.deliveryplatform.catalog.domain.model.OpcaoCotada;\n",
+    "para": "import com.deliveryplatform.catalog.domain.model.OpcaoCotada;\nimport com.deliveryplatform.catalog.domain.model.RegraDoMeioAMeio;\nimport com.deliveryplatform.catalog.domain.model.SaborCotado;\nimport io.swagger.v3.oas.annotations.media.Schema;\n"
+   },
+   {
+    "arquivo": "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/api/dto/CotacaoResponse.java",
+    "de": "            List<Opcao> opcoes,\n",
+    "para": "            List<Opcao> opcoes,\n            @Schema(description = \"O preço inteiro deste sabor: a base e as escolhas obrigatórias, sem os adicionais.\")\n            BigDecimal precoDoSabor,\n"
+   },
+   {
+    "arquivo": "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/api/dto/CotacaoResponse.java",
+    "de": "            ModoDeControle modoDeControle) {\n",
+    "para": "            ModoDeControle modoDeControle,\n            @Schema(description = \"O segundo sabor do meio a meio (ADR-094). Vazia no item de um sabor só.\")\n            List<SaborDaLinha> outrosSabores,\n            @Schema(description = \"A regra que fez o preço do meio a meio. Nula no item de um sabor só.\")\n            RegraDoMeioAMeio regraDoMeioAMeio) {\n"
+   },
+   {
+    "arquivo": "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/api/dto/CotacaoResponse.java",
+    "de": "                    l.precoUnitario().valor(), l.quantidade(), l.subtotal().valor(),\n                    l.modoDeControle());\n",
+    "para": "                    l.precoDoSabor().valor(), l.precoUnitario().valor(), l.quantidade(),\n                    l.subtotal().valor(), l.modoDeControle(),\n                    l.outrosSabores().stream().map(SaborDaLinha::de).toList(), l.regraDoMeioAMeio());\n        }\n    }\n\n    public record SaborDaLinha(\n            UUID produtoId,\n            String nomeDoProduto,\n            BigDecimal precoBase,\n            List<Opcao> opcoes,\n            BigDecimal precoDoSabor,\n            ModoDeControle modoDeControle) {\n\n        static SaborDaLinha de(SaborCotado s) {\n            return new SaborDaLinha(s.produtoId(), s.nomeDoProduto(), s.precoBase().valor(),\n                    s.opcoes().stream().map(Opcao::de).toList(), s.precoDoSabor().valor(),\n                    s.modoDeControle());\n"
+   },
+   {
+    "arquivo": "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/api/dto/ProdutoResponse.java",
+    "de": "import com.deliveryplatform.catalog.domain.model.Produto;\n",
+    "para": "import com.deliveryplatform.catalog.domain.model.Produto;\nimport io.swagger.v3.oas.annotations.media.Schema;\n"
+   },
+   {
+    "arquivo": "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/api/dto/ProdutoResponse.java",
+    "de": "        boolean vendavel,\n",
+    "para": "        boolean vendavel,\n        @Schema(description = \"Falso quando o lojista tirou este sabor do meio a meio. Sozinho não liga nada: \"\n                + \"quem aceita misturar é a seção.\")\n        boolean aceitaMeioAMeio,\n"
+   },
+   {
+    "arquivo": "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/api/dto/ProdutoResponse.java",
+    "de": "                produto.vendavel(),\n",
+    "para": "                produto.vendavel(),\n                produto.aceitaMeioAMeio(),\n"
+   },
+   {
+    "arquivo": "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/api/dto/ProdutoResumoResponse.java",
+    "de": " * {@code ATIVO} pode não ser vendável, e é o caso que a lista existe para mostrar.\n *\n",
+    "para": " * {@code ATIVO} pode não ser vendável, e é o caso que a lista existe para mostrar.\n *\n * <p><b>E o {@code aceitaMeioAMeio} vem</b> desde a E-13 (ADR-094): quem monta uma pizza de dois\n * sabores escolhe o segundo na lista, e a lista tem de saber quais o lojista tirou da mistura.\n *\n"
+   },
+   {
+    "arquivo": "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/api/dto/ProdutoResumoResponse.java",
+    "de": "        EstadoDePublicacao estadoDePublicacao\n",
+    "para": "        EstadoDePublicacao estadoDePublicacao,\n        boolean aceitaMeioAMeio\n"
+   },
+   {
+    "arquivo": "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/api/dto/ProdutoResumoResponse.java",
+    "de": "                produto.getEstadoDePublicacao());\n",
+    "para": "                produto.getEstadoDePublicacao(),\n                produto.aceitaMeioAMeio());\n"
+   },
+   {
+    "arquivo": "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/api/error/TratadorDeErros.java",
+    "de": " *       {@code RASCUNHO_NAO_SE_INATIVA}, que é recusa de estado (E-8, ADR-053 emendada);</li>\n",
+    "para": " *       {@code RASCUNHO_NAO_SE_INATIVA} (E-8, ADR-053 emendada) e {@code MEIO_A_MEIO_NAO_COMBINAM}\n *       (E-13, ADR-094), que são recusas de estado;</li>\n"
+   },
+   {
+    "arquivo": "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/api/error/TratadorDeErros.java",
+    "de": "    /** O status de cada motivo de regra: 400, menos a recusa de estado, que é 409. */\n    static HttpStatus statusDe(RegraDoCatalogoViolada.Motivo motivo) {\n        return motivo == RegraDoCatalogoViolada.Motivo.RASCUNHO_NAO_SE_INATIVA\n                ? HttpStatus.CONFLICT\n                : HttpStatus.BAD_REQUEST;\n",
+    "para": "    /** O status de cada motivo de regra: 400, menos as duas recusas de estado, que são 409. */\n    static HttpStatus statusDe(RegraDoCatalogoViolada.Motivo motivo) {\n        return switch (motivo) {\n            case RASCUNHO_NAO_SE_INATIVA, MEIO_A_MEIO_NAO_COMBINAM -> HttpStatus.CONFLICT;\n            default -> HttpStatus.BAD_REQUEST;\n        };\n"
+   },
+   {
+    "arquivo": "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/api/error/TratadorDeErros.java",
+    "de": "                    + escolhas(d.get(1), d.get(2)) + \" e veio \" + d.get(3);\n",
+    "para": "                    + escolhas(d.get(1), d.get(2)) + \" e veio \" + d.get(3);\n            case MEIO_A_MEIO_SABORES -> \"o meio a meio leva dois sabores, e diferentes\";\n            case MEIO_A_MEIO_ESCOLHA_DIFERENTE -> \"no meio a meio, «\" + d.get(0) + \"» é uma escolha só, \"\n                    + \"para a pizza inteira; escolha a mesma nos dois sabores\";\n            case MEIO_A_MEIO_NAO_COMBINAM -> \"«\" + String.join(\"» e «\", d)\n                    + \"» não se combinam em meio a meio nesta loja\";\n"
+   },
+   {
+    "arquivo": "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/application/port/in/CotarItens.java",
+    "de": "import java.util.UUID;\n",
+    "para": "import java.util.UUID;\nimport java.util.stream.Stream;\n"
+   },
+   {
+    "arquivo": "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/application/port/in/CotarItens.java",
+    "de": "    /** Um item como quem chama o monta: o produto, a quantidade e as opções escolhidas. */\n    record ItemACotar(UUID produtoId, int quantidade, List<UUID> opcoes) {\n\n        public ItemACotar {\n",
+    "para": "    /**\n     * Um item como quem chama o monta: o produto, a quantidade e as opções escolhidas. No meio a meio, o\n     * produto é o primeiro sabor, e {@code outrosSabores} traz o segundo com as opções dele (ADR-094).\n     */\n    record ItemACotar(UUID produtoId, int quantidade, List<UUID> opcoes, List<SaborACotar> outrosSabores) {\n\n        public ItemACotar {\n            opcoes = opcoes == null ? List.of() : List.copyOf(opcoes);\n            outrosSabores = outrosSabores == null ? List.of() : List.copyOf(outrosSabores);\n        }\n\n        /** Todos os sabores, o primeiro inclusive. Um só, no item comum. */\n        public List<SaborACotar> sabores() {\n            return Stream.concat(Stream.of(new SaborACotar(produtoId, opcoes)), outrosSabores.stream()).toList();\n        }\n    }\n\n    /** Um sabor do meio a meio: o produto, e as opções da metade dele. */\n    record SaborACotar(UUID produtoId, List<UUID> opcoes) {\n\n        public SaborACotar {\n"
+   },
+   {
+    "arquivo": "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/application/usecase/CotarItensService.java",
+    "de": "import com.deliveryplatform.catalog.application.port.out.ProdutoRepositorio;\nimport com.deliveryplatform.catalog.domain.exception.OpcoesIndisponiveis;\nimport com.deliveryplatform.catalog.domain.model.LinhaCotada;\n",
+    "para": "import com.deliveryplatform.catalog.application.port.out.CategoriaRepositorio;\nimport com.deliveryplatform.catalog.application.port.out.ProdutoRepositorio;\nimport com.deliveryplatform.catalog.domain.exception.OpcoesIndisponiveis;\nimport com.deliveryplatform.catalog.domain.exception.RegraDoCatalogoViolada;\nimport com.deliveryplatform.catalog.domain.exception.RegraDoCatalogoViolada.Motivo;\nimport com.deliveryplatform.catalog.domain.model.Categoria;\nimport com.deliveryplatform.catalog.domain.model.LinhaCotada;\nimport com.deliveryplatform.catalog.domain.model.MeioAMeio;\n"
+   },
+   {
+    "arquivo": "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/application/usecase/CotarItensService.java",
+    "de": "import java.util.Map;\n",
+    "para": "import java.util.Map;\nimport java.util.Optional;\n"
+   },
+   {
+    "arquivo": "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/application/usecase/CotarItensService.java",
+    "de": " * </ol>\n *\n",
+    "para": " * </ol>\n *\n * <p><b>No item meio a meio</b> (ADR-094), o passo 3 vale para cada sabor, e tudo o que caiu dos dois vai\n * para a lista. Com os dois em pé, o {@code MeioAMeio} confere se combinam e faz o preço. A forma — dois\n * sabores, e diferentes — é conferida antes de qualquer produto ser lido: é erro de quem chama. Os sabores que\n * não se combinam são 409 também, e só saem no fim, quando a lista está vazia.\n *\n"
+   },
+   {
+    "arquivo": "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/application/usecase/CotarItensService.java",
+    "de": "    private final AutorizacaoComercialPort autorizacao;\n",
+    "para": "    private final AutorizacaoComercialPort autorizacao;\n    private final CategoriaRepositorio categorias;\n"
+   },
+   {
+    "arquivo": "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/application/usecase/CotarItensService.java",
+    "de": "    public CotarItensService(AutorizacaoComercialPort autorizacao, ProdutoRepositorio produtos,\n                             Clock relogio) {\n        this.autorizacao = autorizacao;\n",
+    "para": "    public CotarItensService(AutorizacaoComercialPort autorizacao, CategoriaRepositorio categorias,\n                             ProdutoRepositorio produtos, Clock relogio) {\n        this.autorizacao = autorizacao;\n        this.categorias = categorias;\n"
+   },
+   {
+    "arquivo": "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/application/usecase/CotarItensService.java",
+    "de": "        Map<UUID, Produto> lidos = produtos\n                .buscarPorIds(itens.stream().map(ItemACotar::produtoId).distinct().toList())\n",
+    "para": "        itens.stream()\n                .filter(item -> !item.outrosSabores().isEmpty())\n                .forEach(item -> MeioAMeio.exigirForma(\n                        item.sabores().stream().map(SaborACotar::produtoId).toList()));\n\n        Map<UUID, Produto> lidos = produtos\n                .buscarPorIds(itens.stream().flatMap(item -> item.sabores().stream())\n                        .map(SaborACotar::produtoId).distinct().toList())\n"
+   },
+   {
+    "arquivo": "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/application/usecase/CotarItensService.java",
+    "de": "        for (int i = 0; i < itens.size(); i++) {\n            ItemACotar item = itens.get(i);\n            Produto produto = lidos.get(item.produtoId());\n            if (produto == null\n                    || !produto.getEstabelecimentoId().equals(estabelecimentoId)\n                    || !produto.vendavel()) {\n                indisponiveis.add(new Indisponivel(i, item.produtoId(), null));\n",
+    "para": "        RegraDoCatalogoViolada naoCombinam = null;\n        for (int i = 0; i < itens.size(); i++) {\n            ItemACotar item = itens.get(i);\n            List<Produto> sabores = new ArrayList<>();\n            List<LinhaCotada> cotados = new ArrayList<>();\n            for (SaborACotar sabor : item.sabores()) {\n                Produto produto = lidos.get(sabor.produtoId());\n                if (produto == null\n                        || !produto.getEstabelecimentoId().equals(estabelecimentoId)\n                        || !produto.vendavel()) {\n                    indisponiveis.add(new Indisponivel(i, sabor.produtoId(), null));\n                    continue;\n                }\n                try {\n                    cotados.add(produto.cotar(item.quantidade(), sabor.opcoes()));\n                    sabores.add(produto);\n                } catch (OpcoesIndisponiveis caidas) {\n                    for (UUID opcao : caidas.opcoes()) {\n                        indisponiveis.add(new Indisponivel(i, sabor.produtoId(), opcao));\n                    }\n                }\n            }\n            if (cotados.size() < item.sabores().size()) {\n"
+   },
+   {
+    "arquivo": "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/application/usecase/CotarItensService.java",
+    "de": "                linhas.add(produto.cotar(item.quantidade(), item.opcoes()));\n            } catch (OpcoesIndisponiveis caidas) {\n                for (UUID opcao : caidas.opcoes()) {\n                    indisponiveis.add(new Indisponivel(i, item.produtoId(), opcao));\n                }\n",
+    "para": "                linhas.add(cotados.size() == 1 ? cotados.get(0) : juntar(estabelecimentoId, sabores, cotados));\n            } catch (RegraDoCatalogoViolada recusa) {\n                // O 409 espera o fim da lista: um defeito de quem chama, num item adiante, vence (ADR-088).\n                if (recusa.motivo() != Motivo.MEIO_A_MEIO_NAO_COMBINAM) {\n                    throw recusa;\n                }\n                naoCombinam = naoCombinam == null ? recusa : naoCombinam;\n"
+   },
+   {
+    "arquivo": "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/application/usecase/CotarItensService.java",
+    "de": "            throw new ItensIndisponiveis(indisponiveis);\n        }\n",
+    "para": "            throw new ItensIndisponiveis(indisponiveis);\n        }\n        if (naoCombinam != null) {\n            throw naoCombinam;\n        }\n"
+   },
+   {
+    "arquivo": "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/application/usecase/CotarItensService.java",
+    "de": "        return new Cotacao(linhas, subtotal, Instant.now(relogio));\n    }\n",
+    "para": "        return new Cotacao(linhas, subtotal, Instant.now(relogio));\n    }\n\n    /** A seção é lida só quando há meio a meio: o item comum continua numa ida só ao banco. */\n    private LinhaCotada juntar(UUID estabelecimentoId, List<Produto> sabores, List<LinhaCotada> cotados) {\n        Optional<Categoria> secao = categorias.buscarPorId(sabores.get(0).getCategoriaId())\n                .filter(categoria -> categoria.getEstabelecimentoId().equals(estabelecimentoId));\n        return MeioAMeio.juntar(MeioAMeio.regraDe(secao, sabores), sabores, cotados);\n    }\n"
+   },
+   {
+    "arquivo": "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/domain/exception/RegraDoCatalogoViolada.java",
+    "de": "        ESCOLHAS_FORA_DOS_LIMITES,\n",
+    "para": "        ESCOLHAS_FORA_DOS_LIMITES,\n        /** Meio a meio: mais sabores do que cabem, ou o mesmo sabor duas vezes (ADR-094). sem dados. */\n        MEIO_A_MEIO_SABORES,\n        /** Meio a meio: escolhas diferentes num grupo que é da pizza inteira. dados: o nome do grupo. */\n        MEIO_A_MEIO_ESCOLHA_DIFERENTE,\n        /** Meio a meio: os sabores não se misturam nesta loja — recusa de estado. dados: os nomes deles. */\n        MEIO_A_MEIO_NAO_COMBINAM,\n"
+   },
+   {
+    "arquivo": "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/domain/model/Categoria.java",
+    "de": "    private boolean ativa;\n\n",
+    "para": "    private boolean ativa;\n\n    /** Como os sabores desta seção se misturam (ADR-094). Nula: a seção não aceita meio a meio. */\n    private RegraDoMeioAMeio meioAMeio;\n\n"
+   },
+   {
+    "arquivo": "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/domain/model/Categoria.java",
+    "de": "        this.nome = Textos.exigirPreenchido(nome, \"nome da categoria\");\n    }\n\n",
+    "para": "        this.nome = Textos.exigirPreenchido(nome, \"nome da categoria\");\n    }\n\n    /**\n     * Liga o meio a meio nesta seção, com a regra de preço (ADR-094). Sem regra dita, vale a\n     * {@link RegraDoMeioAMeio#MEDIA}: é a decisão do Rafael, e não um acaso do código.\n     */\n    public void aceitarMeioAMeio(RegraDoMeioAMeio regra) {\n        this.meioAMeio = regra == null ? RegraDoMeioAMeio.MEDIA : regra;\n    }\n\n    /** Desliga. A regra não fica guardada: religar começa da média. */\n    public void recusarMeioAMeio() {\n        this.meioAMeio = null;\n    }\n\n"
+   },
+   {
+    "arquivo": "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/domain/model/Categoria.java",
+    "de": "        return ativa;\n    }\n\n",
+    "para": "        return ativa;\n    }\n\n    /** Nula quando a seção não aceita meio a meio. */\n    public RegraDoMeioAMeio getMeioAMeio() {\n        return meioAMeio;\n    }\n\n"
+   },
+   {
+    "arquivo": "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/domain/model/LinhaCotada.java",
+    "de": "import com.deliveryplatform.valuetypes.Money;\n",
+    "para": "import com.deliveryplatform.valuetypes.Money;\n\n"
+   },
+   {
+    "arquivo": "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/domain/model/LinhaCotada.java",
+    "de": " * @param opcoes        na ordem dos grupos e, dentro do grupo, na ordem das opções\n * @param precoUnitario {@code precoBase + Σ acrescimo}\n * @param subtotal      {@code precoUnitario × quantidade}\n",
+    "para": " * <p><b>O item meio a meio</b> (ADR-094) é o mesmo tipo: os campos do produto são os do primeiro sabor, e o\n * segundo vem em {@code outrosSabores}. No item comum a lista é vazia e a regra é nula. A lista não diz\n * \"segundo sabor\" de propósito: três sabores são uma lista maior, e não outro formato.\n *\n * @param opcoes           na ordem dos grupos e, dentro do grupo, na ordem das opções\n * @param precoDoSabor     a base e as escolhas obrigatórias, sem os adicionais\n * @param precoUnitario    no item comum, {@code precoBase + Σ acrescimo}; no meio a meio, a conta do\n *                         {@link MeioAMeio}\n * @param subtotal         {@code precoUnitario × quantidade}\n * @param regraDoMeioAMeio a regra que a seção usava na hora, congelada com o preço; nula no item comum\n"
+   },
+   {
+    "arquivo": "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/domain/model/LinhaCotada.java",
+    "de": "        List<OpcaoCotada> opcoes,\n",
+    "para": "        List<OpcaoCotada> opcoes,\n        Money precoDoSabor,\n"
+   },
+   {
+    "arquivo": "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/domain/model/LinhaCotada.java",
+    "de": "        ModoDeControle modoDeControle\n",
+    "para": "        ModoDeControle modoDeControle,\n        List<SaborCotado> outrosSabores,\n        RegraDoMeioAMeio regraDoMeioAMeio\n"
+   },
+   {
+    "arquivo": "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/domain/model/LinhaCotada.java",
+    "de": "        opcoes = List.copyOf(opcoes);\n",
+    "para": "        opcoes = List.copyOf(opcoes);\n        outrosSabores = List.copyOf(outrosSabores);\n"
+   },
+   {
+    "arquivo": "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/domain/model/Produto.java",
+    "de": "    private final List<GrupoDeOpcoes> gruposDeOpcoes = new ArrayList<>();\n",
+    "para": "    private final List<GrupoDeOpcoes> gruposDeOpcoes = new ArrayList<>();\n\n    /** A exceção à seção: o lojista tirou este sabor do meio a meio (ADR-094). */\n    private boolean foraDoMeioAMeio;\n"
+   },
+   {
+    "arquivo": "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/domain/model/Produto.java",
+    "de": "            this.disponibilidade = Disponibilidade.inicial();\n        }\n",
+    "para": "            this.disponibilidade = Disponibilidade.inicial();\n        }\n    }\n\n    /**\n     * Põe ou tira este sabor do meio a meio (ADR-094). <b>Sozinho não liga nada:</b> quem aceita misturar é a\n     * seção, e isto é a exceção dela. Por isso todo produto nasce aceitando.\n     */\n    public void definirMeioAMeio(boolean aceita) {\n        this.foraDoMeioAMeio = !aceita;\n"
+   },
+   {
+    "arquivo": "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/domain/model/Produto.java",
+    "de": "        List<OpcaoCotada> cotadas = new ArrayList<>();\n",
+    "para": "        List<OpcaoCotada> cotadas = new ArrayList<>();\n        Money precoDoSabor = precoBase;\n"
+   },
+   {
+    "arquivo": "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/domain/model/Produto.java",
+    "de": "                precoUnitario = precoUnitario.mais(o.acrescimo());\n",
+    "para": "                precoUnitario = precoUnitario.mais(o.acrescimo());\n                if (g.obrigatorio()) {\n                    precoDoSabor = precoDoSabor.mais(o.acrescimo());\n                }\n"
+   },
+   {
+    "arquivo": "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/domain/model/Produto.java",
+    "de": "        return new LinhaCotada(id, nome, precoBase, cotadas, precoUnitario, quantidade,\n                precoUnitario.vezes(quantidade), modoDeControle);\n",
+    "para": "        return new LinhaCotada(id, nome, precoBase, cotadas, precoDoSabor, precoUnitario, quantidade,\n                precoUnitario.vezes(quantidade), modoDeControle, List.of(), null);\n"
+   },
+   {
+    "arquivo": "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/domain/model/Produto.java",
+    "de": "        return modoDeControle;\n    }\n\n",
+    "para": "        return modoDeControle;\n    }\n\n    public boolean aceitaMeioAMeio() {\n        return !foraDoMeioAMeio;\n    }\n\n"
+   },
+   {
+    "arquivo": "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/domain/model/Textos.java",
+    "de": "import com.deliveryplatform.catalog.domain.exception.RegraDoCatalogoViolada;\n",
+    "para": "import com.deliveryplatform.catalog.domain.exception.RegraDoCatalogoViolada;\n\nimport java.text.Normalizer;\nimport java.util.Locale;\n"
+   },
+   {
+    "arquivo": "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/domain/model/Textos.java",
+    "de": "        return valor.trim();\n    }\n\n",
+    "para": "        return valor.trim();\n    }\n\n    /**\n     * O nome para comparar com outro que uma pessoa também digitou: sem acento, sem diferença de caixa e sem\n     * espaço dobrado. \"Média\", \"media\" e \"MÉDIA \" são o mesmo tamanho (ADR-094).\n     */\n    static String comparavel(String valor) {\n        return Normalizer.normalize(valor.trim(), Normalizer.Form.NFD)\n                .replaceAll(\"\\\\p{M}\", \"\")\n                .replaceAll(\"\\\\s+\", \" \")\n                .toLowerCase(Locale.ROOT);\n    }\n\n"
+   },
+   {
+    "arquivo": "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/infrastructure/persistence/entity/CategoriaDocumento.java",
+    "de": " * A categoria gravada (ADR-064). Os quatro campos do {@code catalogo.md} §1, o id e a\n",
+    "para": " * A categoria gravada (ADR-064). Os campos do {@code catalogo.md} §1, o id e a\n"
+   },
+   {
+    "arquivo": "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/infrastructure/persistence/entity/CategoriaDocumento.java",
+    "de": " * (ADR-052) — e o gatilho da ADR-052, <i>\"a segunda coleção com mais de um escritor\n * concorrente\"</i>, ainda não disparou: hoje a categoria só nasce, e nada a altera. A\n * versão está aqui para que renomear, reordenar e desativar, quando ganharem rota,\n * já encontrem a guarda pronta, e não uma coleção com documentos sem o campo.\n",
+    "para": " * (ADR-052). A categoria tem dois escritores desde a E-13 — renomear (ADR-093) e o meio a\n * meio (ADR-094) —, e é ela que recusa a gravação simultânea. Nasceu com a coleção, antes\n * de haver quem a disputasse, e por isso nenhum documento está sem o campo.\n"
+   },
+   {
+    "arquivo": "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/infrastructure/persistence/entity/CategoriaDocumento.java",
+    "de": "        boolean ativa,\n",
+    "para": "        boolean ativa,\n        /* A regra do meio a meio, em texto. Nula, e ausente nos documentos de antes da E-13: não aceita. */\n        String meioAMeio,\n"
+   },
+   {
+    "arquivo": "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/infrastructure/persistence/entity/ProdutoDocumento.java",
+    "de": "        List<GrupoDocumento> gruposDeOpcoes,\n",
+    "para": "        List<GrupoDocumento> gruposDeOpcoes,\n        /* A exceção do meio a meio (ADR-094). Boolean, e não boolean: ausente nos documentos de antes da E-13. */\n        Boolean foraDoMeioAMeio,\n"
+   },
+   {
+    "arquivo": "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/infrastructure/persistence/mapper/CategoriaMapper.java",
+    "de": "import com.deliveryplatform.catalog.domain.model.Categoria;\n",
+    "para": "import com.deliveryplatform.catalog.domain.model.Categoria;\nimport com.deliveryplatform.catalog.domain.model.RegraDoMeioAMeio;\n"
+   },
+   {
+    "arquivo": "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/infrastructure/persistence/mapper/CategoriaMapper.java",
+    "de": "                categoria.isAtiva(),\n",
+    "para": "                categoria.isAtiva(),\n                categoria.getMeioAMeio() == null ? null : categoria.getMeioAMeio().name(),\n"
+   },
+   {
+    "arquivo": "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/infrastructure/persistence/mapper/CategoriaMapper.java",
+    "de": "        return Categoria.reconstituir(\n                doc.id(), doc.estabelecimentoId(), doc.nome(), doc.ordem(), doc.ativa(),\n                doc.versao());\n",
+    "para": "        Categoria categoria = Categoria.reconstituir(\n                doc.id(), doc.estabelecimentoId(), doc.nome(), doc.ordem(), doc.ativa(),\n                doc.versao());\n        if (doc.meioAMeio() != null) {\n            categoria.aceitarMeioAMeio(RegraDoMeioAMeio.valueOf(doc.meioAMeio()));\n        }\n        return categoria;\n"
+   },
+   {
+    "arquivo": "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/infrastructure/persistence/mapper/ProdutoMapper.java",
+    "de": "                produto.getGruposDeOpcoes().stream().map(ProdutoMapper::grupo).toList(),\n",
+    "para": "                produto.getGruposDeOpcoes().stream().map(ProdutoMapper::grupo).toList(),\n                !produto.aceitaMeioAMeio(),\n"
+   },
+   {
+    "arquivo": "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/infrastructure/persistence/mapper/ProdutoMapper.java",
+    "de": "        return Produto.reconstituir(\n",
+    "para": "        Produto produto = Produto.reconstituir(\n"
+   },
+   {
+    "arquivo": "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/infrastructure/persistence/mapper/ProdutoMapper.java",
+    "de": "                doc.versao());\n",
+    "para": "                doc.versao());\n        produto.definirMeioAMeio(!Boolean.TRUE.equals(doc.foraDoMeioAMeio()));\n        return produto;\n"
+   },
+   {
+    "arquivo": "backend/services/catalog-service/src/test/java/com/deliveryplatform/catalog/unit/ErroDoCatalogoTest.java",
+    "de": "     * O único motivo desta classe que é recusa de estado: o pedido está bem formado, e é o\n",
+    "para": "     * Um dos dois motivos desta classe que são recusa de estado — o outro é o\n     * {@code MEIO_A_MEIO_NAO_COMBINAM}, no {@code MeioAMeioTest}: o pedido está bem formado, e é o\n"
+   },
+   {
+    "arquivo": "backend/services/catalog-service/src/test/java/com/deliveryplatform/catalog/unit/ErroDoCatalogoTest.java",
+    "de": "    @DisplayName(\"todo outro motivo de regra continua 400 — o 409 é de um motivo, não da classe\")\n    void os_outros_motivos_continuam_400() {\n        List<Motivo> deRegra = java.util.Arrays.stream(Motivo.values())\n                .filter(m -> m != Motivo.INTEGRIDADE && m != Motivo.RASCUNHO_NAO_SE_INATIVA)\n                .toList();\n\n        // Nove até a M3-2; a cotação acrescentou quatro (ADR-088). Quatro dados: o\n        // ESCOLHAS_FORA_DOS_LIMITES lê quatro, e os outros ignoram o que sobra.\n        assertThat(deRegra).as(\"os treze motivos de regra além do rascunho\").hasSize(13);\n",
+    "para": "    @DisplayName(\"todo outro motivo de regra continua 400 — o 409 é de dois motivos, não da classe\")\n    void os_outros_motivos_continuam_400() {\n        List<Motivo> deRegra = java.util.Arrays.stream(Motivo.values())\n                .filter(m -> m != Motivo.INTEGRIDADE && m != Motivo.RASCUNHO_NAO_SE_INATIVA\n                        && m != Motivo.MEIO_A_MEIO_NAO_COMBINAM)\n                .toList();\n\n        // Nove até a M3-2; a cotação acrescentou quatro (ADR-088), e o meio a meio, dois (ADR-094). Quatro dados: o\n        // ESCOLHAS_FORA_DOS_LIMITES lê quatro, e os outros ignoram o que sobra.\n        assertThat(deRegra).as(\"os quinze motivos de regra que não são de estado\").hasSize(15);\n"
+   },
+   {
+    "arquivo": "backend/services/catalog-service/src/test/java/com/deliveryplatform/catalog/unit/ProdutoMapperTest.java",
+    "de": "                bom.gruposDeOpcoes(), bom.versao());\n",
+    "para": "                bom.gruposDeOpcoes(), bom.foraDoMeioAMeio(), bom.versao());\n"
+   },
+   {
+    "arquivo": "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/domain/model/Categoria.java",
+    "de": "já a lista como raiz, com quatro campos e nada\n * mais. Ela nasceu",
+    "para": "já a lista como raiz. Ela nasceu"
+   },
+   {
+    "arquivo": "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/domain/model/Categoria.java",
+    "de": "tem rota desde a E-12 (ADR-093).\n",
+    "para": "tem rota desde a E-12 (ADR-093),\n * e o meio a meio, desde a E-13 (ADR-094).\n"
+   },
+   {
+    "arquivo": "backend/services/catalog-service/src/main/java/com/deliveryplatform/catalog/infrastructure/persistence/mapper/CategoriaMapper.java",
+    "de": "que o produto tem: a categoria só é\n * lida pela listagem, e um documento corrompido aqui",
+    "para": "que o produto tem: um documento\n * corrompido aqui"
+   }
+  ]
+ }
+}

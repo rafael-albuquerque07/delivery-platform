@@ -21,6 +21,7 @@ Produto  (raiz)
 ├── ordem                     posição dentro da categoria
 ├── estadoDePublicacao        RASCUNHO | ATIVO | INATIVO
 ├── modoDeControle            SEM_CONTROLE | QUALITATIVO | QUANTITATIVO
+├── foraDoMeioAMeio           a exceção à seção (ADR-094)
 ├── disponibilidade           estado, marcadoEm: Instant, expedienteDeReferencia: LocalDate
 └── GrupoDeOpcoes      [n]
     ├── nome, minEscolhas, maxEscolhas, ordem
@@ -28,6 +29,7 @@ Produto  (raiz)
 
 Categoria  (raiz)
 ├── estabelecimentoId, nome, ordem, ativa
+└── meioAMeio                 MEDIA | MAIS_CARA, ou nada: não aceita (ADR-094)
 ```
 
 > **26/09/2026.** `ordem` do `Produto` entrou nesta lista na rodada G-A: a §7
@@ -349,6 +351,11 @@ precoUnitario = precoBase + Σ acrescimo das opções escolhidas
 subtotal      = precoUnitario × quantidade
 ```
 
+**O item meio a meio tem outra conta** (E-13, ADR-094). O preço de cada sabor é a base com as escolhas obrigatórias; a regra
+da seção faz deles um só, a média ou o maior; cada adicional soma inteiro, uma vez; e o acréscimo negativo de um adicional
+vale pela parte do sabor — menos no grupo opcional de escolha única, em que ele vale inteiro, dito em um sabor ou nos
+dois. Grupo de escolha única é da pizza inteira, e grupo de várias escolhas é de uma metade.
+
 **O preço não varia por modalidade** (ADR-024). A diferença entre entrega e
 retirada vive na taxa por área (ADR-020) e no `descontoDeRetirada` do
 estabelecimento — nunca no `precoBase`. Por isso `cotar` não recebe modalidade.
@@ -384,7 +391,7 @@ Contrato e justificativa na ADR-018 e na ADR-088, que pôs a loja na URL —
 comportamento de domínio.
 
 ```
-cotar(estabelecimentoId, [ { produtoId, quantidade, opcoesEscolhidas[] } ])
+cotar(estabelecimentoId, [ { produtoId, quantidade, opcoesEscolhidas[], outrosSabores[]? } ])
 ```
 
 | Situação | Resposta | Por quê |
@@ -397,10 +404,14 @@ cotar(estabelecimentoId, [ { produtoId, quantidade, opcoesEscolhidas[] } ])
 | Opção escolhida indisponível | **409** | Idem |
 | Produto de outro estabelecimento | **409** | ADR-004 — um estabelecimento por pedido |
 | Produto inexistente | **409** | Igual ao de outra loja: as duas respondem o mesmo (M7, ADR-088) |
+| Meio a meio com mais de dois sabores, com o mesmo duas vezes, com bordas diferentes, ou com tamanhos diferentes que os dois têm | **400** | Pedido malformado (ADR-094) |
+| Meio a meio de sabores que não se combinam: seção que não aceita, seções diferentes, sabor tirado, ou tamanho escolhido que um dos dois não tem | **409** | O lojista configura, e pode ter mudado (ADR-094) |
 
 A distinção 400/409 não é preciosismo. O `order-service` trata as duas de formas
 diferentes: 400 é defeito e vira alerta; 409 é `ITEM_UNAVAILABLE` e volta ao
 cliente com a lista do que caiu, para reconfirmação (ADR-018).
+
+**O meio a meio tem um 409 sem a lista** (ADR-094): os sabores que não se combinam. O `detail` os nomeia.
 
 **A cotação é o ponto de verdade, não a listagem.** O cardápio exibido pode
 estar em cache de segundos atrás; a cotação lê o estado corrente. Entre ver a

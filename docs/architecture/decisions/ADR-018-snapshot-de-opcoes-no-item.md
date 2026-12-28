@@ -223,3 +223,10 @@ a loja sai do corpo e vai para a URL, como nas outras rotas (ADR-088). A nota de
 que *"é a rodada da cotação que a resolve"*: no marco 3 quem chama a cotação tem portador — o
 atendente (ADR-086) —, e a contradição da ADR-054 segue armada na linha 48 do razão. O corpo fica
 como está.
+
+## Emenda de 27/12/2026, E-13 — o item pode ter dois sabores
+
+**O item meio a meio é uma linha só** (ADR-094): os campos do produto são os do primeiro sabor, e o segundo vem em
+`outrosSabores`, com nome, preço e opções próprios. O pedido congela os dois, e a `regraDoMeioAMeio` que fez o preço. O
+preço unitário deixa de ser, nesse item, a base mais os acréscimos: é a conta da ADR-094, Decisão 6. No item comum, nada
+muda.

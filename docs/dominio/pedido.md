@@ -261,6 +261,7 @@ No instante de `RECEBIDO`, o pedido copia — não referencia:
 |---|---|---|
 | `nome`, `precoBase` do item | catálogo | Reajuste de preço reescreveria pedidos antigos |
 | opções escolhidas: nome e acréscimo | catálogo | "Sem cebola" sumiria se a opção fosse removida |
+| no meio a meio, o outro sabor — nome, preço e opções — e a regra da conta (ADR-094) | catálogo | A loja troca a média pela mais cara, e ninguém explica o preço antigo |
 | `estoqueControladoSnapshot` | catálogo | Marco 10 exigiria migration |
 | `nomeAreaSnapshot`, `taxaSnapshot` | `merchant-service` | Reajuste da taxa do bairro mudaria o histórico |
 | `enderecoTextual` | cliente | Cliente edita o endereço, o pedido antigo muda de destino |

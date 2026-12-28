@@ -54,9 +54,9 @@ A ADR escreve essa diferença, ou recusa a proposta.
 - **Criar em lote.** Quarenta pizzas com um grupo *Tamanho* de três opções são 200 chamadas: por produto,
   uma dele, uma do grupo e três das opções. Se a rede cair no meio, repetir cria produto dobrado. O lote
   pede uma chave que o torne seguro de repetir.
-- **O meio a meio.** O PRD o pede desde 27/12/2026 (H3.1), em rodada própria (ADR-093). Até ela, o modelo soma acréscimos, e muita pizzaria cobra a metade mais
-  cara. **O sistema não tem como escrever isso**, e a leitura tem de dizer *"não sei representar"* em vez de
-  aproximar.
+- **O meio a meio — feito na E-13 (ADR-094).** Liga-se na seção, com a média ou a mais cara. **A regra raramente está
+  escrita no cardápio:** a leitura pergunta, e não deduz. E ela tem de escrever o tamanho com o mesmo nome em todas as
+  pizzas, porque é pelo nome que os dois sabores se casam.
 
 ## 4. O que a ADR tem de resolver — nenhum decidido
 
