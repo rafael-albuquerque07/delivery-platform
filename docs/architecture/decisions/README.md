@@ -31,7 +31,7 @@
 | 027 | O que conta como mudança compatível num evento | ✅ aceita · **emendada** (17/10/2026: a exceção do §2, medida no primeiro valor novo num enum publicado) |
 | 028 | Pedido mínimo por modalidade, sobre o subtotal dos itens | ✅ aceita |
 | 029 | Recuperação do administrador único | ✅ aceita · **emendada** (16/11/2026: de onde se lê a origem do pagamento; 27/12/2026: o documento muda, e tem histórico — ADR-092) |
-| 030 | Devolução não é estorno | ✅ aceita |
+| 030 | Devolução não é estorno | ✅ aceita · **emendada** (28/12/2026: o marco 8 também não custodia — R-23) |
 | 031 | Nome de evento é único no repositório | ✅ aceita |
 | 032 | A guarda da conferência pergunta, não escuta | ✅ aceita |
 | 033 | O estado da jornada é perguntado | ✅ aceita |
@@ -91,7 +91,7 @@
 | 088 | A cotação do catálogo: a loja na URL, o vínculo basta, e o 409 traz tudo o que caiu | ✅ aceita · **emendada** (27/12/2026: a cotação do meio a meio — ADR-094) |
 | 089 | O 400 da forma é um `ProblemDetail`: frase para gente, e os campos à parte | ✅ aceita · **emendada** (13/12/2026: o `identity` declara as recusas — I-1) |
 | 090 | O que se cadastra se corrige; o que aconteceu se ajusta | ✅ aceita · **emenda a 077** · **emendada** (27/12/2026: o olho da senha veio com as telas da loja — W-L) |
-| 091 | Vende-se completo: o atendente e o fiscal vêm antes da primeira venda | ✅ aceita |
+| 091 | Vende-se completo: o atendente e o fiscal vêm antes da primeira venda | ✅ aceita · **emendada** (28/12/2026: o cartão online cai na conta do lojista, como o Pix — R-23) |
 | 092 | A loja corrige o que o cadastro gravou | ✅ aceita · **emenda a 011, a 025, a 029 e a 080** · **emendada** (27/12/2026: as cinco rotas têm tela — W-L) |
 | 093 | O cardápio se corrige, e marcar o que acabou não é alterar o produto | ✅ aceita · **emenda a 011, a 064, a 077 e a 086** · **emendada** (28/12/2026: as quatro correções têm tela — W-M) |
 | 094 | A pizza de dois sabores: a seção liga, a loja escolhe a conta, e a média é o padrão | ✅ aceita · **emenda a 018, a 086 e a 088** · **emendada** (27/12/2026: a escolha da pizza inteira custa o maior preço — E-14) · **emendada** (28/12/2026: a configuração tem tela — W-M) |

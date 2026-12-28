@@ -356,7 +356,8 @@ o outro, os dois existem ao mesmo tempo. A ADR-030 tem o raciocínio inteiro.
 
 No marco 4 **nenhuma** devolução é executada pelo sistema: a plataforma não
 custodiou o valor (P1), então `formaDeDevolucao = FORA_DO_SISTEMA` é o caso
-normal e `EXECUTADA` significa que alguém marcou. `ESTORNO_PSP` entra no marco 8.
+normal e `EXECUTADA` significa que alguém marcou. `ESTORNO_PSP` é
+do marco 8, se ele decidir que o sistema comanda o estorno (ADR-030, emenda da R-23).
 
 Detalhe dos quatro caminhos em [`pagamento.md`](pagamento.md) §6.
 

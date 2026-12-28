@@ -112,7 +112,7 @@ piloto.
 grátis. **O preço da assinatura parte daqui.** *O provedor é um exemplo, e não a escolha dele; a página dele avisa que há
 outra tabela para 2027, que não foi aberta. O preço das mensagens veio de terceiros: a tabela da Meta não foi aberta.*
 
-**O que fica fora:** o pagamento online do marco 8, que não segura a venda (ADR-091). O Pix cai na conta do lojista, e a
+**O que fica fora:** o pagamento online do marco 8, que não segura a venda (ADR-091). O Pix e o cartão caem na conta do lojista, e a
 plataforma cobrar em nome da loja continua atrás do portão do advogado.
 
 ## 6. O que não muda

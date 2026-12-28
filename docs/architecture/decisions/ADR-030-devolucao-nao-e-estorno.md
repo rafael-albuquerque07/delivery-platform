@@ -1,6 +1,6 @@
 # ADR-030 — Devolução não é estorno, e não é liquidação negativa
 
-**Status:** Aceita — 25/08/2026
+**Status:** Aceita — 25/08/2026 · **emendada em 28/12/2026**: o marco 8 também não custodia (R-23)
 **Fecha:** a promessa de devolução de H4.4 do PRD, que não tinha dono nem modelo
 **Relacionada:** ADR-009 (valores e liquidação), ADR-010 (saga e pivô), ADR-023 (fronteira order × payment)
 **Detalhada em:** `docs/dominio/pagamento.md` §5–§7
@@ -202,3 +202,14 @@ nesta decisão sem ser resolvida por ela: quanto mais longa a espera, maior a
 janela do §6 — confirmação chegando depois do cancelamento. Encurtar o prazo
 reduz devoluções desse tipo e aumenta os `NAO_LIQUIDADO` falsos. Depende do PSP
 escolhido, e por isso segue onde está.
+
+## Emenda de 28/12/2026, R-23 — o marco 8 também não custodia
+
+**A tabela do Contexto dizia "sim" na coluna "Custodiado?"** para o pedido pago online, e deixou de valer: o Pix e o cartão online caem
+na conta do lojista (ADR-091, Decisão 4 e emenda desta data). **Nenhum dos quatro caminhos é de dinheiro que a plataforma custodiou.**
+
+**O que separa o estorno do registro deixa de ser a custódia.** O `ESTORNO_PSP` continua a ser do pagamento online,
+e o dinheiro que volta sai da conta do lojista. O Pix na entrega também passa por um provedor, e no marco 4 a devolução dele continua
+`FORA_DO_SISTEMA` (Decisão 5). **Se o sistema pode comandar o estorno, o marco 8 decide**, depois da mesma leitura do art. 22:
+até ela, a plataforma só registra. **Nas Decisões 2 e 5**, o *"o sistema comanda, o provedor executa"* e o *"a execução, no
+marco 8"* passam a depender dessa decisão. As Decisões 1, 3, 4 e 6 não mudam, e o registro continua nascendo completo no marco 4.

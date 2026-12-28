@@ -213,7 +213,9 @@ dia em que um portão for aberto.*
 4. Este produto — que não cobra, não recebe e não entrega — **é plataforma digital** nos termos
    do art. 22 da LC 214/2025, com a redação da LC 227/2026?
 5. **Passa a ser**, se gerar a cobrança do Pix em nome do lojista? O marco 4 já a gera, para o QR na entrega (H5.3;
-   `pagamento.md`, passo 1), e o marco 8, para o pagamento online.
+   `pagamento.md`, passo 1), e o marco 8, para o pagamento online. **E se gerar
+   a do cartão**, crédito ou débito, que também cai na conta do lojista (ADR-091, emenda da R-23)? **E se
+   comandar o estorno**, com o dinheiro saindo da conta dele?
 6. Guardar o certificado A1 do lojista para emitir em nome dele: que contrato e que
    responsabilidade isso exige?
 

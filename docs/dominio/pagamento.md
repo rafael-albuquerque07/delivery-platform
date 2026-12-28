@@ -160,16 +160,19 @@ Esta é a seção que P1 obriga a existir, e a distinção que ela carrega é do
 tipo daquela entre recuperar conta e recuperar estabelecimento: **duas coisas
 que parecem uma.**
 
-| | Dinheiro que a plataforma custodiou | Dinheiro que a plataforma nunca teve |
+| | Dinheiro que passou pelo provedor, online | Dinheiro pago na porta |
 |---|---|---|
-| Quando ocorre | Pix online, cartão — **marco 8** | tudo o que é pago na porta — **marco 4** |
-| Quem devolve | o PSP, comandado daqui | o comerciante, por fora |
-| O que o sistema faz | **estorna** e registra | **registra que é devido** |
-| Quando termina | confirmação do PSP | alguém marca como paga |
+| Quando ocorre | Pix online, cartão — **marco 8** | **marco 4** |
+| Onde caiu | na conta do comerciante (ADR-091) | na conta dele, no caixa da loja ou na mão do entregador |
+| Quem devolve | o comerciante, por fora; ou o PSP, comandado daqui, **só se o marco 8 o decidir** (ADR-030, emenda da R-23) | o comerciante, por fora |
+| O que o sistema faz | **registra que é devido**; se puder comandar, também **estorna** | **registra que é devido** |
+| Quando termina | alguém marca como paga; no estorno, a confirmação do PSP | alguém marca como paga |
 
 > **Estorno é uma das formas de devolver, não é sinônimo de devolver.**
-> No marco 4 não há um único caso em que a plataforma possa estornar, porque
-> não há um único caso em que ela tenha recebido.
+> No marco 4 a plataforma não estorna nada, nem o Pix da porta, que também
+> passa por um provedor: ela só registra (ADR-030 §5). No marco 8 ela também não
+> recebe o dinheiro; o que pode mudar é ela comandar a devolução, da conta do
+> comerciante.
 
 O que ela pode fazer é o que um caderno faria melhor que a memória: dizer que há
 R$ 6,00 devidos àquele cliente, desde quando, por qual motivo, e se já foram
@@ -229,7 +232,7 @@ devida — foi dada. Somá-la produziria devolução onde não há.
 | 1 | `AJUSTE_POSTERIOR` | O pedido foi pago e depois um `Ajuste` derrubou o `totalEfetivo` — cortesia por item que veio errado, desconto negociado depois da entrega | 4 |
 | 2 | `LIQUIDACAO_DUPLICADA` | Duas liquidações confirmadas para o mesmo valor. O caso real: o cliente pagou o QR e, achando que não passou, pagou em dinheiro também | 4 |
 | 3 | `CONFIRMACAO_APOS_CANCELAMENTO` | O webhook do Pix chegou **depois** de o pedido ser cancelado | 4 |
-| 4 | `CANCELAMENTO_DE_PEDIDO_PAGO` | T12 — cancelado a partir de `PAGO`. É o caso que H4.4 nomeia, e o único com estorno de verdade | 8 |
+| 4 | `CANCELAMENTO_DE_PEDIDO_PAGO` | T12 — cancelado a partir de `PAGO`. É o caso que H4.4 nomeia, e o único que pode ter estorno, se o marco 8 o decidir (§5) | 8 |
 
 ### O terceiro é o desconfortável
 
@@ -370,8 +373,8 @@ Os argumentos para mantê-lo separado, e eles não são simetria:
 - **Um endereço público na internet**, com política de retentativa que não é
   nossa e formato que não controlamos. Isolar a superfície pública num serviço
   fino é o motivo de ele ser fino.
-- **É onde o marco 8 aterrissa.** Cartão, cobrança antecipada e estorno real
-  crescem aqui sem tocar no pedido — e a emissão fiscal chega junto.
+- **É onde o marco 8 aterrissa.** Cartão, cobrança antecipada e, se o marco 8
+  o decidir (§5), o estorno crescem aqui sem tocar no pedido — e a emissão fiscal chega junto.
 
 O argumento contrário — que isto poderia ser um adaptador dentro do
 `order-service` até o marco 8 — é legítimo e está registrado nas alternativas da

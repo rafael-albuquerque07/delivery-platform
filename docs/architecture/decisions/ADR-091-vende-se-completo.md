@@ -1,6 +1,6 @@
 # ADR-091 — Vende-se completo: o atendente e o fiscal vêm antes da primeira venda
 
-- **Status:** aceita
+- **Status:** aceita · **emendada em 28/12/2026**: o cartão online cai na conta do lojista, como o Pix (R-23)
 - **Data:** 27/12/2026
 - **Rodada:** R-22
 - **Relacionada:** ADR-083 (a primeira porta é o painel, e o canal vem logo depois), ADR-075 (o 7a), ADR-013 (o dado da
@@ -73,3 +73,17 @@ partir do marco N"* pela ordem de construção. Nenhum critério de hoje depende
 **Nenhum.** O que esta decisão adia tem gatilho na proposta `pronto-para-vender.md`. A leitura do art. 22 se abre com a
 loja do piloto (razão, linha 151): a resposta diz se a Decisão 4 continua, e se o QR do marco 4, que também cria a
 cobrança, pode ser usado por uma loja de verdade.
+
+## Emenda de 28/12/2026, R-23 — o cartão online cai na conta do lojista, como o Pix
+
+**Decisão do Rafael, de 28/12/2026: o cartão segue a mesma regra do Pix.** No pagamento online do marco 8, o crédito e o débito caem
+sempre na conta do lojista no provedor, e nunca na da plataforma. A Decisão 4 falava só do Pix.
+
+**Vale também a outra metade dela, nas palavras do Rafael:** *"A plataforma só registra, até um advogado ler o art. 22."* É o da
+LC 214/2025. Criar a cobrança do
+cartão em nome do lojista levanta a mesma dúvida que criar a do Pix, e a pergunta 5 da proposta fiscal passa a citar os dois.
+
+**Com isso, a plataforma não custodia pagamento nenhum**, na porta nem online. A P1 do PRD diz *"na maioria das transações"*: continua
+verdadeira, e não muda aqui. O valor `PLATAFORMA` do `responsavelCustodia` (ADR-009) fica sem caso que o use.
+
+**O que não muda:** o cartão na maquininha do lojista e o Pix na entrega, do marco 4.
