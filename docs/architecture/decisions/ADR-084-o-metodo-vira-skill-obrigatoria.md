@@ -1,6 +1,6 @@
 # ADR-084 — O método vira skill obrigatória do repositório
 
-- **Status:** aceita · **emendada em 17/11/2026**: o critério aponta para o teste (S-3) · **emendada em 18/11/2026**: o revisor de pacote (S-4) · **emendada em 18/11/2026**: o subagente é do repositório (S-5) · **emendada em 22/11/2026**: o revisor de diff (S-6) · **emendada em 22/11/2026**: o pacote aplicado fica no repositório (S-7) · **emendada em 23/11/2026**: a busca no Git Bash e fora das rodadas, e a versão no §0 (S-8) · **emendada em 23/11/2026**: a guarda do Bash (S-9) · **emendada em 25/11/2026**: o auditor de marco (S-10) · **emendada em 13/12/2026**: a fonte entre aspas e a busca no repositório inteiro (S-11)
+- **Status:** aceita · **emendada em 17/11/2026**: o critério aponta para o teste (S-3) · **emendada em 18/11/2026**: o revisor de pacote (S-4) · **emendada em 18/11/2026**: o subagente é do repositório (S-5) · **emendada em 22/11/2026**: o revisor de diff (S-6) · **emendada em 22/11/2026**: o pacote aplicado fica no repositório (S-7) · **emendada em 23/11/2026**: a busca no Git Bash e fora das rodadas, e a versão no §0 (S-8) · **emendada em 23/11/2026**: a guarda do Bash (S-9) · **emendada em 25/11/2026**: o auditor de marco (S-10) · **emendada em 13/12/2026**: a fonte entre aspas e a busca no repositório inteiro (S-11) · **emendada em 28/12/2026**: cada rodada deixa a sua linha de medidas (S-13)
 - **Data:** 17/11/2026
 - **Rodada:** S-1
 - **Relacionada:** ADR-072 (a seção que o comando colhe, e a segunda passada do `docs/dividas.md`),
@@ -149,3 +149,11 @@ fonte entre aspas), 20 (os gatilhos que a rodada pode disparar) e 21 (o número 
 e a 13 e a 15 crescem; o `revisor-de-pacote` ganha um item por regra nova, e o script da rodada
 confere que toda regra tem item; o `revisor-de-diff` busca no repositório inteiro; e o
 `aplicar-rodada.md` escreve o conserto no lugar, que quatro rodadas já faziam. O corpo fica como está.
+
+## Emenda de 28/12/2026, S-13 — cada rodada deixa a sua linha de medidas
+
+O método tinha regras para achar erro, e nenhuma conta por rodada que mostrasse se elas funcionam. **O Rafael pediu três medidas por rodada em
+28/12/2026:** se o pacote entrou como veio; quantas perguntas a rodada fez a ele, e em quantas paradas; e que defeitos já estavam no
+`main`, sem registro, quando ela os achou. Cada rodada escreve uma linha no `docs/rodadas/MEDIDAS.md`, que diz como cada uma se conta.
+O `aplicar-rodada.md`, passo 12, manda escrevê-la, e a mesma linha fecha o relatório do chat. **Nenhuma delas é meta.** O corpo fica
+como está.

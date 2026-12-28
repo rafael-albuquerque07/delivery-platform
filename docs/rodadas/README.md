@@ -7,6 +7,8 @@ Uma pasta por rodada, com o nome dela — `M3-2/`, `S-7/` —, e dentro:
   ele (scripts, modelos, textos para copiar);
 - **`RELATORIO.md`** — o relatório resumido, na forma abaixo.
 
+**Ao lado das pastas, o [`MEDIDAS.md`](MEDIDAS.md)**: uma linha por rodada, desde a R-22 (S-13).
+
 **Rodada de medição** não tem commit: a pasta dela entra aqui no commit da rodada que vem logo
 depois. **Versão que parou não se guarda:** o `RELATORIO.md` da versão aplicada diz que ela existiu,
 até onde foi e por que parou.

@@ -48,9 +48,10 @@ O Rafael extrai uma pasta na raiz do repositório e pede para aplicar o `.md` de
     confira você mesmo, item por item da lista dele, e diga que foi assim.*
 12. **O pacote aplicado fica em `docs/rodadas/<RODADA>/`, no commit da rodada** — o último, quando
     são dois: a pasta do pacote como rodou, e um `RELATORIO.md` com o relatório resumido, na forma
-    do `docs/rodadas/README.md`. A contagem de arquivos que o pacote prevê para o commit não inclui
-    essa pasta. Depois, a pasta original vai para `_to_delete/`, que o git ignora. Não se apaga.
-    Rodada de medição não tem commit: a pasta dela entra em `docs/rodadas/` no commit da rodada que
+    do `docs/rodadas/README.md`. **E uma linha no `docs/rodadas/MEDIDAS.md`**, contada como ele manda.
+    A contagem de arquivos que o pacote prevê para o commit não inclui a pasta nem essa linha.
+    Depois, a pasta original vai para `_to_delete/`, que o git ignora. Não se apaga.
+    Rodada de medição não tem commit: a pasta e a linha dela entram em `docs/rodadas/` no commit da rodada que
     vem logo depois. Versão que parou não se guarda: o `RELATORIO.md` da versão aplicada diz que ela
     existiu, até onde foi e por que parou.
     **Antes do commit, as duas conferências do que entra na pasta** — as duas têm de dar `1`:
@@ -67,7 +68,7 @@ O Rafael extrai uma pasta na raiz do repositório e pede para aplicar o `.md` de
 
 O que se mediu (comando e saída) · o que se mudou (arquivo e linha) · cada pergunta ao Rafael e a
 resposta dele · o que ficou de fora, e por quê · o estado final (`git status --short`,
-`git log --oneline -1`).
+`git log --oneline -1`) · **por último, a linha da rodada no `docs/rodadas/MEDIDAS.md`**.
 
 ⚠ **Nunca no relatório:** linha do `.env` que o pacote não nomeou, token, senha, nem caminho com o
 nome de usuário do Windows. **E nenhum `ls -l` nem `ls -la`**, nem para olhar uma pasta por conta
