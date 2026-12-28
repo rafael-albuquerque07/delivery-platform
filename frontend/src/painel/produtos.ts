@@ -56,6 +56,8 @@ export type Produto = {
   ordem: number;
   /** Lido, nunca derivado do `vendavel` (ADR-068 §2). `null` se desconhecido. */
   publicacao: EstadoDePublicacao | null;
+  /** Falso quando o lojista o tirou do meio a meio da seção (ADR-094). */
+  aceitaMeioAMeio: boolean;
 };
 
 export type PaginaDeProdutos = {
@@ -92,6 +94,7 @@ export function produtoParaTela(produto: ProdutoDoContrato | ProdutoInteiroDoCon
     categoriaId: produto.categoriaId ?? null,
     ordem: produto.ordem ?? 0,
     publicacao: publicacaoConhecida(produto.estadoDePublicacao),
+    aceitaMeioAMeio: produto.aceitaMeioAMeio !== false,
   };
 }
 

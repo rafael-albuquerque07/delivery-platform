@@ -1,5 +1,6 @@
 import { estadoConhecido, type EstadoDeDisponibilidade } from '../api/disponibilidade';
 import type { components } from '../api/generated/catalog';
+import type { ModoDeControle } from './modos';
 import { precoLegivel, publicacaoConhecida, type EstadoDePublicacao } from './produtos';
 
 /**
@@ -29,6 +30,8 @@ export type OpcaoNaTela = {
   /** `null` quando o acréscimo é zero — e aí a tela não mostra nada (W-D). */
   acrescimo: string | null;
   disponibilidade: EstadoDeDisponibilidade | null;
+  /** O número do contrato, para o formulário de corrigir (W-M). */
+  valor: number | undefined;
   /** A posição que o servidor mandou — só para derivar a da opção nova (W-J). */
   ordem: number;
 };
@@ -38,6 +41,8 @@ export type GrupoNaTela = {
   nome: string;
   /** A frase de quantas escolhas o grupo pede, tirada do `min` e do `max`. */
   regra: string;
+  minimo: number;
+  maximo: number;
   obrigatorio: boolean;
   opcoes: OpcaoNaTela[];
   ordem: number;
@@ -46,7 +51,12 @@ export type GrupoNaTela = {
 export type ProdutoAbertoNaTela = {
   id: string;
   nome: string;
+  descricao: string;
   preco: string;
+  /** O que o formulário de corrigir preenche (W-M). */
+  precoBase: number | undefined;
+  categoriaId: string;
+  modo: ModoDeControle;
   vendavel: boolean;
   disponibilidade: EstadoDeDisponibilidade | null;
   /** Lido, como na lista (ADR-068 §2). `null` se desconhecido — e aí a tela não oferece escrita. */
@@ -62,7 +72,11 @@ export function produtoAbertoParaTela(produto: ProdutoInteiroDoContrato): Produt
   return {
     id: String(produto.id ?? ''),
     nome: produto.nome ?? '',
+    descricao: produto.descricao ?? '',
     preco: precoLegivel(produto.precoBase),
+    precoBase: produto.precoBase,
+    categoriaId: produto.categoriaId ?? '',
+    modo: produto.modoDeControle ?? 'QUALITATIVO',
     vendavel: produto.vendavel === true,
     disponibilidade: estadoConhecido(produto.disponibilidade),
     publicacao: publicacaoConhecida(produto.estadoDePublicacao),
@@ -77,6 +91,8 @@ function grupoParaTela(grupo: GrupoDoContrato): GrupoNaTela {
     id: String(grupo.id ?? ''),
     nome: grupo.nome ?? '',
     regra: regraDoGrupo(min, max),
+    minimo: min,
+    maximo: max,
     obrigatorio: min >= 1,
     opcoes: naOrdem(grupo.opcoes ?? []).map(opcaoParaTela),
     ordem: grupo.ordem ?? 0,
@@ -88,6 +104,7 @@ function opcaoParaTela(opcao: OpcaoDoContrato): OpcaoNaTela {
     id: String(opcao.id ?? ''),
     nome: opcao.nome ?? '',
     acrescimo: acrescimoLegivel(opcao.acrescimo),
+    valor: opcao.acrescimo,
     disponibilidade: estadoConhecido(opcao.disponibilidade),
     ordem: opcao.ordem ?? 0,
   };

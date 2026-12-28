@@ -10,7 +10,15 @@ import type { Produto } from './produtos';
 export type CategoriaDoContrato = components['schemas']['CategoriaResponse'];
 
 /** Uma seção na forma da tela. "Seção" para quem lê; `Categoria` no domínio (ADR-035). */
-export type SecaoDoCardapio = { id: string; nome: string; ordem: number };
+export type SecaoDoCardapio = {
+  id: string;
+  nome: string;
+  ordem: number;
+  /** A regra do meio a meio (ADR-094). `null` quando a seção não o aceita. */
+  meioAMeio: RegraDoMeioAMeio | null;
+};
+
+export type RegraDoMeioAMeio = NonNullable<CategoriaDoContrato['meioAMeio']>;
 
 export type GrupoDoCardapio = {
   /** `null` no grupo "Sem seção". */
@@ -30,6 +38,7 @@ export function secaoParaTela(categoria: CategoriaDoContrato): SecaoDoCardapio {
     id: String(categoria.id ?? ''),
     nome: categoria.nome ?? '',
     ordem: categoria.ordem ?? 0,
+    meioAMeio: categoria.meioAMeio ?? null,
   };
 }
 

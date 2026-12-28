@@ -14,11 +14,14 @@ import { useSessao } from '../auth/useSessao';
 import { Botao } from '../componentes/Botao';
 import { Campo } from '../componentes/Campo';
 import { proximaOrdem } from './cardapio';
+import { CorrigirGrupo, CorrigirOpcao, CorrigirProduto } from './FormulariosDeCorrigir';
 import { MarcarEstado } from './MarcarDisponibilidade';
+import { numeroDe } from './numeros';
 import {
   caminhoDoProduto,
   produtoAbertoParaTela,
   type GrupoNaTela,
+  type OpcaoNaTela,
   type ProdutoInteiroDoContrato,
 } from './produtoInteiro';
 
@@ -52,10 +55,16 @@ import {
  * a C3, a C4 e a C2 são do `catalog`, e a tela não as reimplementa.
  *
  * **Uma exceção, escrita na ADR-079:** num produto **no ar**, o lugar do "criar grupo" diz
- * *"Para mudar os grupos, tire o produto do ar."*, com a ação ao lado. O servidor recusa
+ * *"Para criar um grupo novo, tire o produto do ar."*, com a ação ao lado. O servidor recusa
  * grupo novo num produto publicado **sempre** — o grupo nasce vazio, e a C4 recobrada o
  * recusa (ADR-077) —, e não pelo que se digita. A opção num grupo existente o servidor
  * aceita, e o formulário dela fica.
+ *
+ * ## Corrigir (W-M, ADR-093)
+ *
+ * Com o mesmo `podeMontar`, o produto, cada grupo e cada opção têm um "Corrigir" ao lado, e o
+ * formulário abre no lugar. **Vale também no ar.** Um formulário por vez: abrir outro fecha o
+ * primeiro, e depois de salvar a tela relê o produto, como nas outras escritas dela.
  */
 export function ProdutoAberto({
   estabelecimentoId,
@@ -107,6 +116,9 @@ function ProdutoCarregado({
   const recurso = useRecurso<ProdutoInteiroDoContrato>(
     caminhoDoProduto(estabelecimentoId, produtoId),
   );
+  // O id do que está sendo corrigido: o do produto, o de um grupo ou o de uma opção.
+  const [corrigindo, definirCorrigindo] = useState<string | null>(null);
+  const fechar = () => definirCorrigindo(null);
 
   const voltar = (
     <Botao variante="discreto" onClick={aoVoltar}>
@@ -159,8 +171,24 @@ function ProdutoCarregado({
             </span>
           )}
           <span className="tabular-nums text-slate-700 dark:text-slate-300">{produto.preco}</span>
+          {monta && (
+            <BotaoDeCorrigir nome={produto.nome} aoTocar={() => definirCorrigindo(produto.id)} />
+          )}
         </span>
       </header>
+
+      {corrigindo === produto.id && (
+        <CorrigirProduto
+          estabelecimentoId={estabelecimentoId}
+          produto={produto}
+          aoSalvar={aoRecarregar}
+          aoCancelar={fechar}
+        />
+      )}
+
+      {produto.descricao !== '' && (
+        <p className="text-sm text-slate-700 dark:text-slate-200">{produto.descricao}</p>
+      )}
 
       <p className="text-sm text-slate-600 dark:text-slate-300">
         {produto.disponibilidade === null
@@ -189,6 +217,30 @@ function ProdutoCarregado({
           }
           aoMarcar={aoRecarregar}
           aoRecarregar={aoRecarregar}
+          aoCorrigir={monta ? definirCorrigindo : undefined}
+          correcaoDoGrupo={
+            corrigindo === grupo.id ? (
+              <CorrigirGrupo
+                estabelecimentoId={estabelecimentoId}
+                produtoId={produto.id}
+                grupo={grupo}
+                aoSalvar={aoRecarregar}
+                aoCancelar={fechar}
+              />
+            ) : null
+          }
+          correcaoDaOpcao={(opcao) =>
+            corrigindo === opcao.id ? (
+              <CorrigirOpcao
+                estabelecimentoId={estabelecimentoId}
+                produtoId={produto.id}
+                grupoId={grupo.id}
+                opcao={opcao}
+                aoSalvar={aoRecarregar}
+                aoCancelar={fechar}
+              />
+            ) : null
+          }
           novaOpcao={
             monta ? (
               <NovaOpcaoNoGrupo
@@ -220,11 +272,6 @@ function ProdutoCarregado({
         ))}
     </section>
   );
-}
-
-/** Texto do formulário para o número do contrato — leitura, não conta. Vazio vira `NaN`, que o JSON escreve `null`. */
-function numeroDe(texto: string): number {
-  return texto.trim() === '' ? Number.NaN : Number(texto.replace(',', '.'));
 }
 
 /**
@@ -272,7 +319,7 @@ function SaidaDoAr({
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center gap-3">
         <p className="text-sm text-slate-700 dark:text-slate-200">
-          Para mudar os grupos, tire o produto do ar.
+          Para criar um grupo novo, tire o produto do ar.
         </p>
         {podeTirarDoAr && (
           <Botao type="button" variante="discreto" ocupado={enviando} onClick={() => void tirar()}>
@@ -468,14 +515,29 @@ function NovaOpcaoNoGrupo({
   );
 }
 
+function BotaoDeCorrigir({ nome, aoTocar }: { nome: string; aoTocar: () => void }) {
+  return (
+    <Botao type="button" variante="discreto" aria-label={`Corrigir ${nome}`} onClick={aoTocar}>
+      Corrigir
+    </Botao>
+  );
+}
+
 function Grupo({
   grupo,
   podeMarcar,
   enviar,
   aoMarcar,
   aoRecarregar,
+  aoCorrigir,
+  correcaoDoGrupo,
+  correcaoDaOpcao,
   novaOpcao,
 }: {
+  /** Abre a correção do grupo ou da opção, pelo id. Ausente quando a tela não monta. */
+  aoCorrigir: ((id: string) => void) | undefined;
+  correcaoDoGrupo: ReactNode;
+  correcaoDaOpcao: (opcao: OpcaoNaTela) => ReactNode;
   /** O formulário da opção nova, quando a tela monta — ou nada. */
   novaOpcao: ReactNode;
   grupo: GrupoNaTela;
@@ -493,12 +555,18 @@ function Grupo({
       aria-label={grupo.nome}
       className="rounded border border-slate-200 p-3 dark:border-slate-700"
     >
-      <h3 className="font-medium text-slate-900 dark:text-slate-100">
-        {grupo.nome}{' '}
-        <span className="text-sm font-normal text-slate-500 dark:text-slate-400">
-          · {grupo.regra}
-        </span>
-      </h3>
+      <div className="flex items-baseline justify-between gap-3">
+        <h3 className="font-medium text-slate-900 dark:text-slate-100">
+          {grupo.nome}{' '}
+          <span className="text-sm font-normal text-slate-500 dark:text-slate-400">
+            · {grupo.regra}
+          </span>
+        </h3>
+        {aoCorrigir !== undefined && (
+          <BotaoDeCorrigir nome={grupo.nome} aoTocar={() => aoCorrigir(grupo.id)} />
+        )}
+      </div>
+      {correcaoDoGrupo}
 
       {grupo.opcoes.length === 0 ? (
         // Grupo sem opção nenhuma é defeito de cadastro — e obrigatório, ninguém o
@@ -526,8 +594,12 @@ function Grupo({
                       ? 'estado não reconhecido'
                       : ROTULO[opcao.disponibilidade]}
                   </span>
+                  {aoCorrigir !== undefined && (
+                    <BotaoDeCorrigir nome={opcao.nome} aoTocar={() => aoCorrigir(opcao.id)} />
+                  )}
                 </span>
               </div>
+              {correcaoDaOpcao(opcao)}
               {podeMarcar && (
                 <MarcarEstado
                   nome={opcao.nome}

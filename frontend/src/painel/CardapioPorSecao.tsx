@@ -1,6 +1,12 @@
 import { useState, type FormEvent } from 'react';
 
-import { criarSecao, despublicarProduto, fraseDaRecusa, publicarProduto } from '../api/cardapio';
+import {
+  criarSecao,
+  despublicarProduto,
+  fraseDaRecusa,
+  publicarProduto,
+  type SecaoCriada,
+} from '../api/cardapio';
 import { ErroDaApi } from '../api/cliente';
 import { useRecurso } from '../api/useRecurso';
 import { useSessao } from '../auth/useSessao';
@@ -16,6 +22,8 @@ import {
   type GrupoDoCardapio,
   type SecaoDoCardapio,
 } from './cardapio';
+import { RenomearSecao } from './FormulariosDeCorrigir';
+import { MeioAMeioDaSecao } from './MeioAMeioDaSecao';
 import {
   caminhoDosProdutos,
   paraTela,
@@ -48,8 +56,11 @@ import {
  * - **Tirar do ar é o botão do publicado**, no mesmo lugar (W-J, ADR-079): a rota é o
  *   `DELETE` da E-7, e o produto volta como `INATIVO` — com o botão de publicar de novo.
  *
+ * - **O nome da seção e o meio a meio se corrigem no título dela** (W-M, ADR-093 e ADR-094), e o
+ *   que o servidor devolveu substitui o da lista, sem reler.
+ *
  * Os botões aparecem por permissão — `CRIAR_PRODUTO` para criar, `ALTERAR_PRODUTO` para
- * publicar, `DESATIVAR_PRODUTO` para tirar do ar —, pelo mesmo critério do menu:
+ * publicar e corrigir, `DESATIVAR_PRODUTO` para tirar do ar —, pelo mesmo critério do menu:
  * conveniência, não segurança (premissas §2.2).
  *
  * ## A página
@@ -109,7 +120,10 @@ function CardapioCarregado({
   const produtos = useRecurso<PaginaDoContrato>(
     caminhoDosProdutos(estabelecimentoId, TAMANHO_DO_CARDAPIO),
   );
-  // O produto que a publicação devolveu substitui o da lista — é o estado que vale.
+  // A seção e o produto que a escrita devolveu substituem os da lista — é o estado que vale.
+  const [secoesDevolvidas, definirSecoes] = useState<ReadonlyMap<string, SecaoDoCardapio>>(
+    new Map(),
+  );
   const [devolvidos, definirDevolvidos] = useState<ReadonlyMap<string, Produto>>(new Map());
 
   if (secoes.estado === 'carregando' || produtos.estado === 'carregando') {
@@ -128,7 +142,9 @@ function CardapioCarregado({
     );
   }
 
-  const listaDeSecoes = (secoes.dados ?? []).map(secaoParaTela);
+  const listaDeSecoes = (secoes.dados ?? [])
+    .map(secaoParaTela)
+    .map((daLista) => secoesDevolvidas.get(daLista.id) ?? daLista);
   const pagina = paraTela(produtos.dados);
   const atuais = pagina.produtos.map((daLista) => devolvidos.get(daLista.id) ?? daLista);
   const grupos = agrupar(listaDeSecoes, atuais);
@@ -167,6 +183,10 @@ function CardapioCarregado({
             aoPublicado={(produto) =>
               definirDevolvidos((atual) => new Map(atual).set(produto.id, produto))
             }
+            aoMudarSecao={(voltou) => {
+              const secao = secaoParaTela(voltou);
+              definirSecoes((atual) => new Map(atual).set(secao.id, secao));
+            }}
           />
         ))
       )}
@@ -250,6 +270,7 @@ function GrupoDaTela({
   podePublicar,
   podeTirarDoAr,
   aoPublicado,
+  aoMudarSecao,
 }: {
   grupo: GrupoDoCardapio;
   estabelecimentoId: string;
@@ -257,13 +278,63 @@ function GrupoDaTela({
   podePublicar: boolean;
   podeTirarDoAr: boolean;
   aoPublicado: (produto: Produto) => void;
+  aoMudarSecao: (secao: SecaoCriada) => void;
 }) {
-  const titulo = grupo.secao?.nome ?? 'Sem seção';
+  const { secao } = grupo;
+  const titulo = secao?.nome ?? 'Sem seção';
+  const [aberto, definirAberto] = useState<'nome' | 'meio-a-meio' | null>(null);
+  const alternar = (qual: 'nome' | 'meio-a-meio') =>
+    definirAberto((atual) => (atual === qual ? null : qual));
   return (
     <section aria-label={titulo}>
-      <h3 className="text-sm font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-        {titulo}
-      </h3>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+        <h3 className="text-sm font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+          {titulo}
+        </h3>
+        {/* A mesma permissão do servidor nas duas: ALTERAR_PRODUTO. */}
+        {podePublicar && secao !== null && (
+          <span className="flex">
+            <Botao
+              type="button"
+              variante="discreto"
+              aria-label={`Renomear ${titulo}`}
+              aria-expanded={aberto === 'nome'}
+              onClick={() => alternar('nome')}
+            >
+              Renomear
+            </Botao>
+            <Botao
+              type="button"
+              variante="discreto"
+              aria-label={`Meio a meio de ${titulo}`}
+              aria-expanded={aberto === 'meio-a-meio'}
+              onClick={() => alternar('meio-a-meio')}
+            >
+              {secao.meioAMeio === null ? 'Meio a meio' : 'Meio a meio: ligado'}
+            </Botao>
+          </span>
+        )}
+      </div>
+      {aberto === 'nome' && secao !== null && (
+        <RenomearSecao
+          estabelecimentoId={estabelecimentoId}
+          secao={secao}
+          aoSalvar={(nova) => {
+            aoMudarSecao(nova);
+            definirAberto(null);
+          }}
+          aoCancelar={() => definirAberto(null)}
+        />
+      )}
+      {aberto === 'meio-a-meio' && secao !== null && (
+        <MeioAMeioDaSecao
+          estabelecimentoId={estabelecimentoId}
+          secao={secao}
+          produtos={grupo.produtos}
+          aoMudarSecao={aoMudarSecao}
+          aoMudarProduto={aoPublicado}
+        />
+      )}
       {grupo.produtos.length === 0 ? (
         <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
           Nenhum produto nesta seção.
@@ -274,6 +345,9 @@ function GrupoDaTela({
             <LinhaDoProduto
               key={produto.id}
               produto={produto}
+              foraDoMeioAMeio={
+                secao !== null && secao.meioAMeio !== null && !produto.aceitaMeioAMeio
+              }
               estabelecimentoId={estabelecimentoId}
               aoAbrir={aoAbrir}
               podePublicar={podePublicar}
@@ -289,6 +363,7 @@ function GrupoDaTela({
 
 function LinhaDoProduto({
   produto,
+  foraDoMeioAMeio,
   estabelecimentoId,
   aoAbrir,
   podePublicar,
@@ -296,6 +371,7 @@ function LinhaDoProduto({
   aoPublicado,
 }: {
   produto: Produto;
+  foraDoMeioAMeio: boolean;
   estabelecimentoId: string;
   aoAbrir: ((produtoId: string) => void) | undefined;
   podePublicar: boolean;
@@ -339,7 +415,7 @@ function LinhaDoProduto({
 
   return (
     <li className="py-3">
-      <div className="flex items-baseline justify-between gap-4">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         {aoAbrir === undefined ? (
           <span className="text-slate-900 dark:text-slate-100">{produto.nome}</span>
         ) : (
@@ -351,9 +427,12 @@ function LinhaDoProduto({
             {produto.nome}
           </button>
         )}
-        <span className="flex items-baseline gap-3">
+        <span className="ml-auto flex items-baseline gap-3 whitespace-nowrap">
           {estado !== null && (
             <span className="text-xs text-slate-500 dark:text-slate-400">{estado}</span>
+          )}
+          {foraDoMeioAMeio && (
+            <span className="text-xs text-slate-500 dark:text-slate-400">só inteira</span>
           )}
           {produto.publicacao === 'ATIVO' && !produto.vendavel && (
             <span className="rounded bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">

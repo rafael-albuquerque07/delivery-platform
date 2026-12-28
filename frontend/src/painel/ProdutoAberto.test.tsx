@@ -382,7 +382,7 @@ describe('ProdutoAberto — montar grupos e opções', () => {
     montarParaMontar();
     await screen.findByRole('heading', { name: 'Pizza margherita' });
 
-    expect(screen.getByText('Para mudar os grupos, tire o produto do ar.')).toBeInTheDocument();
+    expect(screen.getByText('Para criar um grupo novo, tire o produto do ar.')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Tirar do ar' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Criar grupo' })).toBeNull();
     // O servidor aceita opção num produto publicado (só a C2 a recusaria): o formulário fica.
@@ -397,7 +397,7 @@ describe('ProdutoAberto — montar grupos e opções', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Tirar do ar' }));
 
     expect(await screen.findByRole('button', { name: 'Criar grupo' })).toBeInTheDocument();
-    expect(screen.queryByText('Para mudar os grupos, tire o produto do ar.')).toBeNull();
+    expect(screen.queryByText('Para criar um grupo novo, tire o produto do ar.')).toBeNull();
     expect(escritas('DELETE').map(([caminho]) => caminho)).toEqual([
       '/api/v1/merchants/loja-1/catalog/produtos/p-1/publicacao',
     ]);
@@ -421,7 +421,7 @@ describe('ProdutoAberto — montar grupos e opções', () => {
     montarParaMontar({ podeTirarDoAr: false });
     await screen.findByRole('heading', { name: 'Pizza margherita' });
 
-    expect(screen.getByText('Para mudar os grupos, tire o produto do ar.')).toBeInTheDocument();
+    expect(screen.getByText('Para criar um grupo novo, tire o produto do ar.')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Tirar do ar' })).toBeNull();
   });
 

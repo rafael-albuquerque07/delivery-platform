@@ -13,15 +13,8 @@ import {
   TAMANHO_DO_CARDAPIO,
   type CategoriaDoContrato,
 } from './cardapio';
+import { MODOS, type ModoDeControle } from './modos';
 import { caminhoDosProdutos, paraTela, type PaginaDoContrato } from './produtos';
-
-type ModoDeControle = CorpoDoProduto['modoDeControle'];
-
-/** Os modos vêm do contrato; o rótulo é daqui. O `Record` exige do typecheck todos eles. */
-const MODOS: Record<ModoDeControle, string> = {
-  QUALITATIVO: 'Pode acabar no dia — uma pizza, um sabor',
-  SEM_CONTROLE: 'Não acaba — um refrigerante em lata',
-};
 
 /**
  * O produto novo — `/painel/lojas/:estabelecimentoId/produtos/novo` (ADR-067 §3): cinco
