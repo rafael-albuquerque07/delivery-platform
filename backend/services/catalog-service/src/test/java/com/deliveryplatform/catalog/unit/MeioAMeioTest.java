@@ -1,9 +1,11 @@
 package com.deliveryplatform.catalog.unit;
 
 import com.deliveryplatform.catalog.api.error.TratadorDeErros;
+import com.deliveryplatform.catalog.domain.exception.OpcoesIndisponiveis;
 import com.deliveryplatform.catalog.domain.exception.RegraDoCatalogoViolada;
 import com.deliveryplatform.catalog.domain.exception.RegraDoCatalogoViolada.Motivo;
 import com.deliveryplatform.catalog.domain.model.Categoria;
+import com.deliveryplatform.catalog.domain.model.Disponibilidade;
 import com.deliveryplatform.catalog.domain.model.GrupoDeOpcoes;
 import com.deliveryplatform.catalog.domain.model.LinhaCotada;
 import com.deliveryplatform.catalog.domain.model.MeioAMeio;
@@ -161,6 +163,21 @@ class MeioAMeioTest {
         assertThat(MeioAMeio.juntar(RegraDoMeioAMeio.MEDIA, dois,
                 List.of(cotar(calabresa, 1, "Grande", "Bacon"), cotar(atum, 1, "Grande"))).precoUnitario())
                 .as("o bacon é de uma metade: 6 na calabresa, e não os 7 do atum").isEqualTo(Precos.reais("76.00"));
+    }
+
+    @Test
+    @DisplayName("a borda que acabou só no outro sabor é vendida, e pelo mesmo valor; dita no sabor em que acabou, cai")
+    void borda_esgotada_so_no_outro() {
+        Produto atum = pizza(pizzas.getId(), "Atum", "60.00", "25.00", "7.00", "Tamanho", "Grande");
+        GrupoDeOpcoes borda = atum.getGruposDeOpcoes().get(1);
+        UUID catupiry = borda.opcoes().get(0).id();
+        atum.corrigirOpcao(borda.id(), catupiry, "Catupiry", Precos.reais("10.00"));
+        atum.marcarOpcao(borda.id(), catupiry, Disponibilidade.esgotadoIndeterminado(null, null));
+
+        assertThat(MeioAMeio.juntar(RegraDoMeioAMeio.MEDIA, List.of(calabresa, atum),
+                List.of(cotar(calabresa, 1, "Grande", "Catupiry"), cotar(atum, 1, "Grande"))).precoUnitario())
+                .as("10, o maior preço, e não os 8 da calabresa").isEqualTo(Precos.reais("80.00"));
+        assertThatThrownBy(() -> cotar(atum, 1, "Grande", "Catupiry")).isInstanceOf(OpcoesIndisponiveis.class);
     }
 
     @Test
