@@ -164,7 +164,8 @@ Requisitos organizados por épico. Cada história traz critérios de aceite veri
 - Corrigir nome, descrição, seção e preço de um produto já criado, no cardápio ou fora dele (ADR-090)
 - Corrigir nome, mínimo e máximo de um grupo, e nome e acréscimo de uma opção, já criados (ADR-090)
 - Renomear uma seção do cardápio (ADR-090)
-- Pizza meio a meio: dois sabores que já estão no cardápio, num item só, com a regra de preço que a loja usa — a média dos dois, por padrão, ou o preço do mais caro —, e a regra aparece para quem compra (ADR-094)
+- Pizza meio a meio, do lado da loja: ligar na seção, escolher a regra de preço — a média dos dois sabores, por padrão, ou o preço do mais caro —, tirar um sabor da mistura e ver quais combinam (ADR-094)
+- Montar a pizza de dois sabores que já estão no cardápio, num item só, com a regra de preço da loja aparecendo para quem compra (ADR-094) — *Entra a partir do marco 3* (decisão de 28/12/2026: a tela de montar é a de lançar o pedido)
 
 **H3.2** Como comerciante, quero marcar o que acabou sem precisar contar estoque.
 - Estado por produto: disponível, acabando, esgotado hoje, esgotado por tempo indeterminado

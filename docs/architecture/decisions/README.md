@@ -94,7 +94,7 @@
 | 091 | Vende-se completo: o atendente e o fiscal vêm antes da primeira venda | ✅ aceita · **emendada** (28/12/2026: o cartão online cai na conta do lojista, como o Pix — R-23) |
 | 092 | A loja corrige o que o cadastro gravou | ✅ aceita · **emenda a 011, a 025, a 029 e a 080** · **emendada** (27/12/2026: as cinco rotas têm tela — W-L) |
 | 093 | O cardápio se corrige, e marcar o que acabou não é alterar o produto | ✅ aceita · **emenda a 011, a 064, a 077 e a 086** · **emendada** (28/12/2026: as quatro correções têm tela — W-M) |
-| 094 | A pizza de dois sabores: a seção liga, a loja escolhe a conta, e a média é o padrão | ✅ aceita · **emenda a 018, a 086 e a 088** · **emendada** (27/12/2026: a escolha da pizza inteira custa o maior preço — E-14) · **emendada** (28/12/2026: a configuração tem tela — W-M) |
+| 094 | A pizza de dois sabores: a seção liga, a loja escolhe a conta, e a média é o padrão | ✅ aceita · **emenda a 018, a 086 e a 088** · **emendada** (27/12/2026: a escolha da pizza inteira custa o maior preço — E-14) · **emendada** (28/12/2026: a configuração tem tela — W-M) · **emendada** (28/12/2026: o critério se divide entre os marcos 2 e 3 — R-24) |
 
 **Noventa e uma escritas, duas sem objeto — estas com registro próprio desde
 25/08/2026 —, nenhuma a escrever.**

@@ -1,6 +1,6 @@
 # ADR-094 — A pizza de dois sabores: a seção liga, a loja escolhe a conta, e a média é o padrão
 
-- **Status:** aceita · **emendada em 27/12/2026**: a escolha da pizza inteira custa o maior preço (E-14) · **emendada em 28/12/2026**: a configuração tem tela (W-M)
+- **Status:** aceita · **emendada em 27/12/2026**: a escolha da pizza inteira custa o maior preço (E-14) · **emendada em 28/12/2026**: a configuração tem tela (W-M) · **emendada em 28/12/2026**: o critério se divide entre os marcos 2 e 3 (R-24)
 - **Data:** 27/12/2026
 - **Rodada:** E-13
 - **Relacionada:** ADR-018 (o item congelado — emendada por esta), ADR-088 (a cotação — emendada), ADR-086 (as fatias do
@@ -177,3 +177,14 @@ e desconta no outro, valem as duas contas: soma inteiro o preço de um, e descon
 **O lojista liga o meio a meio no título da seção**, escolhe a conta, e tira ou devolve cada sabor. A tela mostra o aviso dos
 Procons quando ele escolhe a mais cara, antes de salvar (Decisão 1), e quais sabores combinam, como o servidor os separou
 (Decisão 8). **Continua faltando mostrar a regra a quem compra:** é da tela de lançar o pedido e do 7a.
+
+## Emenda de 28/12/2026, R-24 — o critério se divide entre os marcos 2 e 3
+
+**Decisão do Rafael, de 28/12/2026.** O critério do meio a meio, no PRD, pedia duas coisas de marcos diferentes: configurar, que é
+do cardápio, e montar a pizza numa tela, que é a de lançar o pedido (ADR-086, fatia 6). O marco 2 não fecharia antes do 3, e o
+Rafael decidiu em 13/12/2026 que o 3 espera o 1 e o 2 fecharem — decisão que não estava em `docs/`, e fica escrita aqui.
+
+- **3.1i, no marco 2:** o lojista liga na seção, escolhe a regra de preço, tira um sabor da mistura e vê quais combinam;
+- **3.1j, a partir do marco 3:** montar a pizza de dois sabores num item só, com a regra à vista de quem compra.
+
+**Nenhuma das oito decisões muda.**
