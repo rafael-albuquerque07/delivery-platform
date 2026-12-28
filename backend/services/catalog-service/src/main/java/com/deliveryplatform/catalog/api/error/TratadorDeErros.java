@@ -223,7 +223,7 @@ public class TratadorDeErros {
                     + "; diminua o máximo ou acrescente opções";
             case PUBLICACAO_PRECO_NAO_POSITIVO -> "com os acréscimos das opções, o produto "
                     + "pode sair por R$ " + d.get(0).replace('.', ',') + ", e o preço precisa "
-                    + "ser maior que zero; ajuste os acréscimos negativos";
+                    + "ser maior que zero; suba o preço do produto ou diminua o desconto das opções";
             case RASCUNHO_NAO_SE_INATIVA -> "este produto ainda é rascunho e nunca apareceu no "
                     + "cardápio; não há o que tirar do ar";
             case CATEGORIA_NAO_ENCONTRADA -> "a seção escolhida não está no cardápio desta "

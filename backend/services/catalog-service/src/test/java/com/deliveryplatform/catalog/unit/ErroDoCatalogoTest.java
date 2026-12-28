@@ -95,7 +95,8 @@ class ErroDoCatalogoTest {
                 List.of(Opcao.nova("Broto", Precos.reais("-12.50"), 0))));
         assertThat(detalheDe(p::publicar, Motivo.PUBLICACAO_PRECO_NAO_POSITIVO))
                 .isEqualTo("com os acréscimos das opções, o produto pode sair por R$ -2,50, "
-                        + "e o preço precisa ser maior que zero; ajuste os acréscimos negativos");
+                        + "e o preço precisa ser maior que zero; suba o preço do produto ou diminua o desconto "
+                        + "das opções");
     }
 
     /**

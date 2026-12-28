@@ -143,6 +143,27 @@ class MeioAMeioTest {
     }
 
     @Test
+    @DisplayName("a borda com dois preços custa o maior, dita num sabor, no outro ou nos dois; o bacon segue o da metade dele")
+    void borda_pelo_maior_preco() {
+        Produto atum = pizza(pizzas.getId(), "Atum", "60.00", "25.00", "7.00", "Tamanho", "Grande");
+        Opcao catupiry = atum.getGruposDeOpcoes().get(1).opcoes().get(0);
+        atum.corrigirOpcao(atum.getGruposDeOpcoes().get(1).id(), catupiry.id(), "CATUPIRY", Precos.reais("10.00"));
+        List<Produto> dois = List.of(calabresa, atum);
+
+        assertThat(MeioAMeio.juntar(RegraDoMeioAMeio.MEDIA, dois,
+                List.of(cotar(calabresa, 1, "Grande", "Catupiry"), cotar(atum, 1, "Grande"))).precoUnitario())
+                .as("dita só na calabresa, onde custa 8").isEqualTo(Precos.reais("80.00"));
+        assertThat(MeioAMeio.juntar(RegraDoMeioAMeio.MEDIA, dois,
+                List.of(cotar(calabresa, 1, "Grande"), cotar(atum, 1, "Grande", "Catupiry"))).precoUnitario())
+                .isEqualTo(Precos.reais("80.00"));
+        assertThat(MeioAMeio.juntar(RegraDoMeioAMeio.MEDIA, dois, List.of(cotar(calabresa, 1, "Grande", "Catupiry"),
+                cotar(atum, 1, "Grande", "Catupiry"))).precoUnitario()).isEqualTo(Precos.reais("80.00"));
+        assertThat(MeioAMeio.juntar(RegraDoMeioAMeio.MEDIA, dois,
+                List.of(cotar(calabresa, 1, "Grande", "Bacon"), cotar(atum, 1, "Grande"))).precoUnitario())
+                .as("o bacon é de uma metade: 6 na calabresa, e não os 7 do atum").isEqualTo(Precos.reais("76.00"));
+    }
+
+    @Test
     @DisplayName("tirar o queijo de uma metade desconta meio queijo; das duas, o queijo inteiro")
     void desconto() {
         assertThat(juntar(RegraDoMeioAMeio.MEDIA,

@@ -33,7 +33,8 @@ import java.util.stream.Stream;
  *   <li>o preço de cada sabor é a base com as escolhas obrigatórias — a calabresa Grande inteira;</li>
  *   <li>a regra da seção faz deles um preço só: a média, ou o mais caro;</li>
  *   <li>o adicional soma <b>inteiro, uma vez</b>: o bacon numa metade custa o bacon, e o mesmo bacon nas duas
- *       também;</li>
+ *       também. <b>O da escolha única vale o maior preço</b> entre os sabores que têm a opção, dito num sabor ou
+ *       nos dois: a borda é da pizza (E-14);</li>
  *   <li>o acréscimo negativo de um adicional vale <b>pela parte dele</b>: tirar o queijo de meia pizza desconta
  *       meio queijo. <b>O da escolha única vale inteiro</b>, dito num sabor ou nos dois: "sem borda" é da
  *       pizza, e cada sabor que tem a opção desconta a parte dele.</li>
@@ -119,20 +120,16 @@ public final class MeioAMeio {
         List<Money> descontos = new ArrayList<>();
         for (int i = 0; i < sabores.size(); i++) {
             Money desconto = Money.ZERO;
-            for (OpcaoCotada opcao : cotados.get(i).opcoes()) {
-                if (grupoDe(sabores.get(i), opcao).obrigatorio()) {
-                    continue;
-                }
-                if (opcao.acrescimo().ehNegativo()) {
-                    desconto = desconto.mais(opcao.acrescimo());
+            for (Adicional adicional : adicionaisDe(sabores, cotados, i)) {
+                if (adicional.acrescimo().ehNegativo()) {
+                    desconto = desconto.mais(adicional.acrescimo());
                 } else {
-                    // O mesmo adicional nos dois sabores é um só. Com preços diferentes, vale o maior: é o que
-                    // ele custaria pedido só naquela metade.
-                    adicionais.merge(chave(opcao.nomeDoGrupo()) + "/" + chave(opcao.nomeDaOpcao()),
-                            opcao.acrescimo(), (um, outro) -> um.maiorQue(outro) ? um : outro);
+                    // O mesmo adicional nos dois sabores é um só. Com preços diferentes, vale o maior.
+                    adicionais.merge(adicional.chave(), adicional.acrescimo(),
+                            (um, outro) -> um.maiorQue(outro) ? um : outro);
                 }
             }
-            descontos.add(desconto.mais(descontoDitoNoOutro(sabores, cotados, i)));
+            descontos.add(desconto);
         }
         for (Money adicional : adicionais.values()) {
             preco = preco.mais(adicional);
@@ -146,15 +143,30 @@ public final class MeioAMeio {
                 cotados.stream().skip(1).map(SaborCotado::de).toList(), regra);
     }
 
+    /** Uma escolha que não é obrigatória, com o preço que ela tem num dos sabores. */
+    private record Adicional(String chave, Money acrescimo) {
+
+        static Adicional de(String grupo, String opcao, Money acrescimo) {
+            return new Adicional(MeioAMeio.chave(grupo) + "/" + MeioAMeio.chave(opcao), acrescimo);
+        }
+    }
+
     /**
-     * O que este sabor desconta pela escolha da pizza inteira que só o outro disse: a opção de mesmo nome
-     * <b>dele</b>, com o valor dele. Sem isto, a mesma pizza teria dois preços, conforme onde se marcou. O sabor
-     * que não tem a opção não desconta nada, e é o que mantém o preço maior que zero.
+     * Os adicionais que contam para este sabor: os que ele disse e, da pizza inteira, os que só o outro disse —
+     * a opção de mesmo nome <b>dele</b>, com o preço dele. Sem isto, a mesma pizza teria dois preços, conforme
+     * onde se marcou. O sabor que não tem a opção não entra com nada, e é o que mantém o preço maior que zero.
+     *
+     * <p>Conta o preço, e não a disponibilidade: a borda que acabou só no outro sabor não muda o valor desta.
      */
-    private static Money descontoDitoNoOutro(List<Produto> sabores, List<LinhaCotada> cotados, int este) {
-        Set<String> ditos = cotados.get(este).opcoes().stream()
-                .map(opcao -> chave(opcao.nomeDoGrupo())).collect(Collectors.toCollection(HashSet::new));
-        Money desconto = Money.ZERO;
+    private static List<Adicional> adicionaisDe(List<Produto> sabores, List<LinhaCotada> cotados, int este) {
+        List<Adicional> adicionais = new ArrayList<>();
+        Set<String> ditos = new HashSet<>();
+        for (OpcaoCotada opcao : cotados.get(este).opcoes()) {
+            ditos.add(chave(opcao.nomeDoGrupo()));
+            if (!grupoDe(sabores.get(este), opcao).obrigatorio()) {
+                adicionais.add(Adicional.de(opcao.nomeDoGrupo(), opcao.nomeDaOpcao(), opcao.acrescimo()));
+            }
+        }
         for (int i = 0; i < sabores.size(); i++) {
             for (OpcaoCotada opcao : cotados.get(i).opcoes()) {
                 GrupoDeOpcoes grupo = grupoDe(sabores.get(i), opcao);
@@ -162,11 +174,11 @@ public final class MeioAMeio {
                         || !ditos.add(chave(opcao.nomeDoGrupo()))) {
                     continue;
                 }
-                desconto = desconto.mais(opcaoDaPizza(sabores.get(este), opcao.nomeDoGrupo(), opcao.nomeDaOpcao())
-                        .map(Opcao::acrescimo).filter(Money::ehNegativo).orElse(Money.ZERO));
+                opcaoDaPizza(sabores.get(este), opcao.nomeDoGrupo(), opcao.nomeDaOpcao()).ifPresent(dele ->
+                        adicionais.add(Adicional.de(opcao.nomeDoGrupo(), opcao.nomeDaOpcao(), dele.acrescimo())));
             }
         }
-        return desconto;
+        return adicionais;
     }
 
     /** A opção deste sabor com este nome, num grupo de escolha única com este nome. */
