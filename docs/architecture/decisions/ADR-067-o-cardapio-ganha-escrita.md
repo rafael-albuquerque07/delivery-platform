@@ -1,6 +1,6 @@
 # ADR-067 — O cardápio ganha escrita, e a seção passa a significar alguma coisa
 
-- **Status:** aceita · **emendada em 10/11/2026**: o publicado ganha botão de volta
+- **Status:** aceita · **emendada em 10/11/2026**: o publicado ganha botão de volta · **emendada em 28/12/2026**: a seção se corrige no título dela (W-M)
 - **Data:** 11/10/2026
 - **Rodada:** W-F
 - **Relacionada:** ADR-016 (front mínimo), ADR-047 (a sessão), ADR-053 (o contrato declara),
@@ -198,3 +198,13 @@ disparou com a W-J.** A dívida dele tinha sido paga antes, pela rota (linha 62 
 
 **A `ordem` derivada do §4 ganha dois irmãos**: a do grupo e a da opção (ADR-079 §4).
 
+## Emenda de 28/12/2026, W-M — a seção se corrige no título dela
+
+**Renomear e o meio a meio** ficam ao lado do título da seção, sob `ALTERAR_PRODUTO`, e abrem no lugar. O que o servidor
+devolveu substitui o da lista, sem reler, como a ADR-079 (§2) faz com o produto publicado. O segundo gatilho desta ADR disparou com
+isso, e a resposta está na ADR-064, emenda desta data.
+
+**O critério do §3 vale para criar, e não para corrigir:** o formulário de corrigir nasce preenchido com o que está gravado, e
+recarregar perde só o que se digitou e não se salvou (confirmado pelo Rafael, 28/12/2026).
+
+**O produto que o lojista tirou da mistura aparece como *"só inteira"*** na linha dele, e só quando a seção aceita meio a meio.

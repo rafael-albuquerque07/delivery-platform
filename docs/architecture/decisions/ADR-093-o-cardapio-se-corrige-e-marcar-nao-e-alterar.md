@@ -1,6 +1,6 @@
 # ADR-093 — O cardápio se corrige, e marcar o que acabou não é alterar o produto
 
-- **Status:** aceita
+- **Status:** aceita · **emendada em 28/12/2026**: as quatro correções têm tela (W-M)
 - **Data:** 27/12/2026
 - **Rodada:** E-12
 - **Relacionada:** ADR-090 (o que se cadastra se corrige), ADR-064 (a categoria — emendada por esta), ADR-077 (o
@@ -97,3 +97,8 @@ acesso no meio do expediente.
 
 **A primeira correção perdida porque duas pessoas editaram o mesmo produto.** Aí o corpo leva a versão que a tela leu, e a
 gravação sobre uma mais nova é recusada.
+
+## Emenda de 28/12/2026, W-M — as quatro correções têm tela
+
+O produto, o grupo e a opção se corrigem no produto aberto (ADR-079, emenda desta data), e a seção, no título dela (ADR-067).
+Cada formulário nasce preenchido. **O gatilho desta ADR continua:** o corpo não leva a versão que a tela leu.

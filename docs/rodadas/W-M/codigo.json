@@ -1,0 +1,234 @@
+{
+ "novos": {
+  "testes": [
+   "frontend/src/painel/FormulariosDeCorrigir.test.tsx",
+   "frontend/src/painel/MeioAMeioDaSecao.test.tsx"
+  ],
+  "codigo": [
+   "frontend/src/painel/FormulariosDeCorrigir.tsx",
+   "frontend/src/painel/MeioAMeioDaSecao.tsx",
+   "frontend/src/painel/modos.ts"
+  ]
+ },
+ "trocas": {
+  "testes": [
+   {
+    "arquivo": "frontend/src/painel/ProdutoAberto.test.tsx",
+    "de": "    montarParaMontar();\n    await screen.findByRole('heading', { name: 'Pizza margherita' });\n\n    expect(screen.getByText('Para mudar os grupos, tire o produto do ar.')).toBeInTheDocument();\n",
+    "para": "    montarParaMontar();\n    await screen.findByRole('heading', { name: 'Pizza margherita' });\n\n    expect(screen.getByText('Para criar um grupo novo, tire o produto do ar.')).toBeInTheDocument();\n"
+   },
+   {
+    "arquivo": "frontend/src/painel/ProdutoAberto.test.tsx",
+    "de": "    expect(screen.queryByText('Para mudar os grupos, tire o produto do ar.')).toBeNull();\n",
+    "para": "    expect(screen.queryByText('Para criar um grupo novo, tire o produto do ar.')).toBeNull();\n"
+   },
+   {
+    "arquivo": "frontend/src/painel/ProdutoAberto.test.tsx",
+    "de": "    montarParaMontar({ podeTirarDoAr: false });\n    await screen.findByRole('heading', { name: 'Pizza margherita' });\n\n    expect(screen.getByText('Para mudar os grupos, tire o produto do ar.')).toBeInTheDocument();\n",
+    "para": "    montarParaMontar({ podeTirarDoAr: false });\n    await screen.findByRole('heading', { name: 'Pizza margherita' });\n\n    expect(screen.getByText('Para criar um grupo novo, tire o produto do ar.')).toBeInTheDocument();\n"
+   }
+  ],
+  "codigo": [
+   {
+    "arquivo": "frontend/src/api/cardapio.ts",
+    "de": " * também tirar do ar (E-7), criar grupo e criar opção (E-6).\n",
+    "para": " * também tirar do ar (E-7), criar grupo e criar opção (E-6). Desde a W-M, corrigir o produto, o\n * grupo, a opção e o nome da seção (E-12, ADR-093), e o meio a meio (E-13, ADR-094).\n"
+   },
+   {
+    "arquivo": "frontend/src/api/cardapio.ts",
+    "de": "    `/api/v1/merchants/${estabelecimentoId}/catalog/produtos/${produtoId}/grupos/${grupoId}/opcoes`,\n    { metodo: 'POST', corpo, token },\n  );\n}\n\n",
+    "para": "    `/api/v1/merchants/${estabelecimentoId}/catalog/produtos/${produtoId}/grupos/${grupoId}/opcoes`,\n    { metodo: 'POST', corpo, token },\n  );\n}\n\nexport type CorrecaoDeProduto = components['schemas']['CorrecaoDeProdutoRequest'];\nexport type CorrecaoDeGrupo = components['schemas']['CorrecaoDeGrupoRequest'];\nexport type CorrecaoDeOpcao = components['schemas']['CorrecaoDeOpcaoRequest'];\nexport type CorrecaoDeSecao = components['schemas']['CorrecaoDeCategoriaRequest'];\nexport type MeioAMeioDaSecao = components['schemas']['MeioAMeioDaSecaoRequest'];\nexport type MeioAMeioDoProduto = components['schemas']['MeioAMeioDoProdutoRequest'];\nexport type SaboresQueCombinam = components['schemas']['SaboresQueCombinamResponse'];\n\nfunction caminhoDoCardapio(estabelecimentoId: string, recurso: string): string {\n  return `/api/v1/merchants/${estabelecimentoId}/catalog/${recurso}`;\n}\n\n/** Substitui a seção, o nome, a descrição, o preço e o modo. O publicado continua publicado. */\nexport function corrigirProduto(\n  estabelecimentoId: string,\n  produtoId: string,\n  corpo: CorrecaoDeProduto,\n  token: string,\n): Promise<ProdutoCriado> {\n  return chamar<ProdutoCriado>(caminhoDoCardapio(estabelecimentoId, `produtos/${produtoId}`), {\n    metodo: 'PUT',\n    corpo,\n    token,\n  });\n}\n\nexport function corrigirGrupo(\n  estabelecimentoId: string,\n  produtoId: string,\n  grupoId: string,\n  corpo: CorrecaoDeGrupo,\n  token: string,\n): Promise<ProdutoCriado> {\n  return chamar<ProdutoCriado>(\n    caminhoDoCardapio(estabelecimentoId, `produtos/${produtoId}/grupos/${grupoId}`),\n    { metodo: 'PUT', corpo, token },\n  );\n}\n\nexport function corrigirOpcao(\n  estabelecimentoId: string,\n  produtoId: string,\n  grupoId: string,\n  opcaoId: string,\n  corpo: CorrecaoDeOpcao,\n  token: string,\n): Promise<ProdutoCriado> {\n  return chamar<ProdutoCriado>(\n    caminhoDoCardapio(\n      estabelecimentoId,\n      `produtos/${produtoId}/grupos/${grupoId}/opcoes/${opcaoId}`,\n    ),\n    { metodo: 'PUT', corpo, token },\n  );\n}\n\nexport function renomearSecao(\n  estabelecimentoId: string,\n  secaoId: string,\n  corpo: CorrecaoDeSecao,\n  token: string,\n): Promise<SecaoCriada> {\n  return chamar<SecaoCriada>(caminhoDoCardapio(estabelecimentoId, `categorias/${secaoId}`), {\n    metodo: 'PUT',\n    corpo,\n    token,\n  });\n}\n\n/** O mesmo caminho lê quais sabores combinam (`GET`) e liga ou desliga na seção (`PUT`). */\nexport function caminhoDoMeioAMeio(estabelecimentoId: string, secaoId: string): string {\n  return caminhoDoCardapio(estabelecimentoId, `categorias/${secaoId}/meio-a-meio`);\n}\n\nexport function definirMeioAMeioDaSecao(\n  estabelecimentoId: string,\n  secaoId: string,\n  corpo: MeioAMeioDaSecao,\n  token: string,\n): Promise<SecaoCriada> {\n  return chamar<SecaoCriada>(caminhoDoMeioAMeio(estabelecimentoId, secaoId), {\n    metodo: 'PUT',\n    corpo,\n    token,\n  });\n}\n\nexport function definirMeioAMeioDoProduto(\n  estabelecimentoId: string,\n  produtoId: string,\n  corpo: MeioAMeioDoProduto,\n  token: string,\n): Promise<ProdutoCriado> {\n  return chamar<ProdutoCriado>(\n    caminhoDoCardapio(estabelecimentoId, `produtos/${produtoId}/meio-a-meio`),\n    { metodo: 'PUT', corpo, token },\n  );\n}\n\n"
+   },
+   {
+    "arquivo": "frontend/src/painel/CardapioPorSecao.tsx",
+    "de": "import { criarSecao, despublicarProduto, fraseDaRecusa, publicarProduto } from '../api/cardapio';\n",
+    "para": "import {\n  criarSecao,\n  despublicarProduto,\n  fraseDaRecusa,\n  publicarProduto,\n  type SecaoCriada,\n} from '../api/cardapio';\n"
+   },
+   {
+    "arquivo": "frontend/src/painel/CardapioPorSecao.tsx",
+    "de": "} from './cardapio';\n",
+    "para": "} from './cardapio';\nimport { RenomearSecao } from './FormulariosDeCorrigir';\nimport { MeioAMeioDaSecao } from './MeioAMeioDaSecao';\n"
+   },
+   {
+    "arquivo": "frontend/src/painel/CardapioPorSecao.tsx",
+    "de": " * Os botões aparecem por permissão — `CRIAR_PRODUTO` para criar, `ALTERAR_PRODUTO` para\n * publicar, `DESATIVAR_PRODUTO` para tirar do ar —, pelo mesmo critério do menu:\n",
+    "para": " * - **O nome da seção e o meio a meio se corrigem no título dela** (W-M, ADR-093 e ADR-094), e o\n *   que o servidor devolveu substitui o da lista, sem reler.\n *\n * Os botões aparecem por permissão — `CRIAR_PRODUTO` para criar, `ALTERAR_PRODUTO` para\n * publicar e corrigir, `DESATIVAR_PRODUTO` para tirar do ar —, pelo mesmo critério do menu:\n"
+   },
+   {
+    "arquivo": "frontend/src/painel/CardapioPorSecao.tsx",
+    "de": "  // O produto que a publicação devolveu substitui o da lista — é o estado que vale.\n",
+    "para": "  // A seção e o produto que a escrita devolveu substituem os da lista — é o estado que vale.\n  const [secoesDevolvidas, definirSecoes] = useState<ReadonlyMap<string, SecaoDoCardapio>>(\n    new Map(),\n  );\n"
+   },
+   {
+    "arquivo": "frontend/src/painel/CardapioPorSecao.tsx",
+    "de": "  const listaDeSecoes = (secoes.dados ?? []).map(secaoParaTela);\n",
+    "para": "  const listaDeSecoes = (secoes.dados ?? [])\n    .map(secaoParaTela)\n    .map((daLista) => secoesDevolvidas.get(daLista.id) ?? daLista);\n"
+   },
+   {
+    "arquivo": "frontend/src/painel/CardapioPorSecao.tsx",
+    "de": "            }\n",
+    "para": "            }\n            aoMudarSecao={(voltou) => {\n              const secao = secaoParaTela(voltou);\n              definirSecoes((atual) => new Map(atual).set(secao.id, secao));\n            }}\n"
+   },
+   {
+    "arquivo": "frontend/src/painel/CardapioPorSecao.tsx",
+    "de": "  grupo,\n  estabelecimentoId,\n  aoAbrir,\n  podePublicar,\n  podeTirarDoAr,\n  aoPublicado,\n",
+    "para": "  grupo,\n  estabelecimentoId,\n  aoAbrir,\n  podePublicar,\n  podeTirarDoAr,\n  aoPublicado,\n  aoMudarSecao,\n"
+   },
+   {
+    "arquivo": "frontend/src/painel/CardapioPorSecao.tsx",
+    "de": "}) {\n  const titulo = grupo.secao?.nome ?? 'Sem seção';\n  return (\n    <section aria-label={titulo}>\n      <h3 className=\"text-sm font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400\">\n        {titulo}\n      </h3>\n",
+    "para": "  aoMudarSecao: (secao: SecaoCriada) => void;\n}) {\n  const { secao } = grupo;\n  const titulo = secao?.nome ?? 'Sem seção';\n  const [aberto, definirAberto] = useState<'nome' | 'meio-a-meio' | null>(null);\n  const alternar = (qual: 'nome' | 'meio-a-meio') =>\n    definirAberto((atual) => (atual === qual ? null : qual));\n  return (\n    <section aria-label={titulo}>\n      <div className=\"flex flex-wrap items-baseline justify-between gap-x-4\">\n        <h3 className=\"text-sm font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400\">\n          {titulo}\n        </h3>\n        {/* A mesma permissão do servidor nas duas: ALTERAR_PRODUTO. */}\n        {podePublicar && secao !== null && (\n          <span className=\"flex\">\n            <Botao\n              type=\"button\"\n              variante=\"discreto\"\n              aria-label={`Renomear ${titulo}`}\n              aria-expanded={aberto === 'nome'}\n              onClick={() => alternar('nome')}\n            >\n              Renomear\n            </Botao>\n            <Botao\n              type=\"button\"\n              variante=\"discreto\"\n              aria-label={`Meio a meio de ${titulo}`}\n              aria-expanded={aberto === 'meio-a-meio'}\n              onClick={() => alternar('meio-a-meio')}\n            >\n              {secao.meioAMeio === null ? 'Meio a meio' : 'Meio a meio: ligado'}\n            </Botao>\n          </span>\n        )}\n      </div>\n      {aberto === 'nome' && secao !== null && (\n        <RenomearSecao\n          estabelecimentoId={estabelecimentoId}\n          secao={secao}\n          aoSalvar={(nova) => {\n            aoMudarSecao(nova);\n            definirAberto(null);\n          }}\n          aoCancelar={() => definirAberto(null)}\n        />\n      )}\n      {aberto === 'meio-a-meio' && secao !== null && (\n        <MeioAMeioDaSecao\n          estabelecimentoId={estabelecimentoId}\n          secao={secao}\n          produtos={grupo.produtos}\n          aoMudarSecao={aoMudarSecao}\n          aoMudarProduto={aoPublicado}\n        />\n      )}\n"
+   },
+   {
+    "arquivo": "frontend/src/painel/CardapioPorSecao.tsx",
+    "de": "              produto={produto}\n",
+    "para": "              produto={produto}\n              foraDoMeioAMeio={\n                secao !== null && secao.meioAMeio !== null && !produto.aceitaMeioAMeio\n              }\n"
+   },
+   {
+    "arquivo": "frontend/src/painel/CardapioPorSecao.tsx",
+    "de": "  produto,\n",
+    "para": "  produto,\n  foraDoMeioAMeio,\n"
+   },
+   {
+    "arquivo": "frontend/src/painel/CardapioPorSecao.tsx",
+    "de": "  produto: Produto;\n",
+    "para": "  produto: Produto;\n  foraDoMeioAMeio: boolean;\n"
+   },
+   {
+    "arquivo": "frontend/src/painel/CardapioPorSecao.tsx",
+    "de": "      <div className=\"flex items-baseline justify-between gap-4\">\n",
+    "para": "      <div className=\"flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1\">\n"
+   },
+   {
+    "arquivo": "frontend/src/painel/CardapioPorSecao.tsx",
+    "de": "        <span className=\"flex items-baseline gap-3\">\n          {estado !== null && (\n            <span className=\"text-xs text-slate-500 dark:text-slate-400\">{estado}</span>\n",
+    "para": "        <span className=\"ml-auto flex items-baseline gap-3 whitespace-nowrap\">\n          {estado !== null && (\n            <span className=\"text-xs text-slate-500 dark:text-slate-400\">{estado}</span>\n          )}\n          {foraDoMeioAMeio && (\n            <span className=\"text-xs text-slate-500 dark:text-slate-400\">só inteira</span>\n"
+   },
+   {
+    "arquivo": "frontend/src/painel/NovoProduto.tsx",
+    "de": "import { caminhoDosProdutos, paraTela, type PaginaDoContrato } from './produtos';\n\ntype ModoDeControle = CorpoDoProduto['modoDeControle'];\n\n/** Os modos vêm do contrato; o rótulo é daqui. O `Record` exige do typecheck todos eles. */\nconst MODOS: Record<ModoDeControle, string> = {\n  QUALITATIVO: 'Pode acabar no dia — uma pizza, um sabor',\n  SEM_CONTROLE: 'Não acaba — um refrigerante em lata',\n};\n",
+    "para": "import { MODOS, type ModoDeControle } from './modos';\nimport { caminhoDosProdutos, paraTela, type PaginaDoContrato } from './produtos';\n"
+   },
+   {
+    "arquivo": "frontend/src/painel/ProdutoAberto.tsx",
+    "de": "import { MarcarEstado } from './MarcarDisponibilidade';\n",
+    "para": "import { CorrigirGrupo, CorrigirOpcao, CorrigirProduto } from './FormulariosDeCorrigir';\nimport { MarcarEstado } from './MarcarDisponibilidade';\nimport { numeroDe } from './numeros';\n"
+   },
+   {
+    "arquivo": "frontend/src/painel/ProdutoAberto.tsx",
+    "de": "  type GrupoNaTela,\n",
+    "para": "  type GrupoNaTela,\n  type OpcaoNaTela,\n"
+   },
+   {
+    "arquivo": "frontend/src/painel/ProdutoAberto.tsx",
+    "de": " * *\"Para mudar os grupos, tire o produto do ar.\"*, com a ação ao lado. O servidor recusa\n",
+    "para": " * *\"Para criar um grupo novo, tire o produto do ar.\"*, com a ação ao lado. O servidor recusa\n"
+   },
+   {
+    "arquivo": "frontend/src/painel/ProdutoAberto.tsx",
+    "de": " * aceita, e o formulário dela fica.\n",
+    "para": " * aceita, e o formulário dela fica.\n *\n * ## Corrigir (W-M, ADR-093)\n *\n * Com o mesmo `podeMontar`, o produto, cada grupo e cada opção têm um \"Corrigir\" ao lado, e o\n * formulário abre no lugar. **Vale também no ar.** Um formulário por vez: abrir outro fecha o\n * primeiro, e depois de salvar a tela relê o produto, como nas outras escritas dela.\n"
+   },
+   {
+    "arquivo": "frontend/src/painel/ProdutoAberto.tsx",
+    "de": "    caminhoDoProduto(estabelecimentoId, produtoId),\n  );\n",
+    "para": "    caminhoDoProduto(estabelecimentoId, produtoId),\n  );\n  // O id do que está sendo corrigido: o do produto, o de um grupo ou o de uma opção.\n  const [corrigindo, definirCorrigindo] = useState<string | null>(null);\n  const fechar = () => definirCorrigindo(null);\n"
+   },
+   {
+    "arquivo": "frontend/src/painel/ProdutoAberto.tsx",
+    "de": "        </span>\n      </header>\n",
+    "para": "          {monta && (\n            <BotaoDeCorrigir nome={produto.nome} aoTocar={() => definirCorrigindo(produto.id)} />\n          )}\n        </span>\n      </header>\n\n      {corrigindo === produto.id && (\n        <CorrigirProduto\n          estabelecimentoId={estabelecimentoId}\n          produto={produto}\n          aoSalvar={aoRecarregar}\n          aoCancelar={fechar}\n        />\n      )}\n\n      {produto.descricao !== '' && (\n        <p className=\"text-sm text-slate-700 dark:text-slate-200\">{produto.descricao}</p>\n      )}\n"
+   },
+   {
+    "arquivo": "frontend/src/painel/ProdutoAberto.tsx",
+    "de": "          aoMarcar={aoRecarregar}\n          aoRecarregar={aoRecarregar}\n",
+    "para": "          aoMarcar={aoRecarregar}\n          aoRecarregar={aoRecarregar}\n          aoCorrigir={monta ? definirCorrigindo : undefined}\n          correcaoDoGrupo={\n            corrigindo === grupo.id ? (\n              <CorrigirGrupo\n                estabelecimentoId={estabelecimentoId}\n                produtoId={produto.id}\n                grupo={grupo}\n                aoSalvar={aoRecarregar}\n                aoCancelar={fechar}\n              />\n            ) : null\n          }\n          correcaoDaOpcao={(opcao) =>\n            corrigindo === opcao.id ? (\n              <CorrigirOpcao\n                estabelecimentoId={estabelecimentoId}\n                produtoId={produto.id}\n                grupoId={grupo.id}\n                opcao={opcao}\n                aoSalvar={aoRecarregar}\n                aoCancelar={fechar}\n              />\n            ) : null\n          }\n"
+   },
+   {
+    "arquivo": "frontend/src/painel/ProdutoAberto.tsx",
+    "de": "}\n\n/** Texto do formulário para o número do contrato — leitura, não conta. Vazio vira `NaN`, que o JSON escreve `null`. */\nfunction numeroDe(texto: string): number {\n  return texto.trim() === '' ? Number.NaN : Number(texto.replace(',', '.'));\n",
+    "para": ""
+   },
+   {
+    "arquivo": "frontend/src/painel/ProdutoAberto.tsx",
+    "de": "          Para mudar os grupos, tire o produto do ar.\n",
+    "para": "          Para criar um grupo novo, tire o produto do ar.\n"
+   },
+   {
+    "arquivo": "frontend/src/painel/ProdutoAberto.tsx",
+    "de": "      )}\n    </form>\n  );\n}\n\n",
+    "para": "      )}\n    </form>\n  );\n}\n\nfunction BotaoDeCorrigir({ nome, aoTocar }: { nome: string; aoTocar: () => void }) {\n  return (\n    <Botao type=\"button\" variante=\"discreto\" aria-label={`Corrigir ${nome}`} onClick={aoTocar}>\n      Corrigir\n    </Botao>\n  );\n}\n\n"
+   },
+   {
+    "arquivo": "frontend/src/painel/ProdutoAberto.tsx",
+    "de": "  novaOpcao,\n}: {\n",
+    "para": "  aoCorrigir,\n  correcaoDoGrupo,\n  correcaoDaOpcao,\n  novaOpcao,\n}: {\n  /** Abre a correção do grupo ou da opção, pelo id. Ausente quando a tela não monta. */\n  aoCorrigir: ((id: string) => void) | undefined;\n  correcaoDoGrupo: ReactNode;\n  correcaoDaOpcao: (opcao: OpcaoNaTela) => ReactNode;\n"
+   },
+   {
+    "arquivo": "frontend/src/painel/ProdutoAberto.tsx",
+    "de": "      <h3 className=\"font-medium text-slate-900 dark:text-slate-100\">\n        {grupo.nome}{' '}\n        <span className=\"text-sm font-normal text-slate-500 dark:text-slate-400\">\n          · {grupo.regra}\n        </span>\n      </h3>\n",
+    "para": "      <div className=\"flex items-baseline justify-between gap-3\">\n        <h3 className=\"font-medium text-slate-900 dark:text-slate-100\">\n          {grupo.nome}{' '}\n          <span className=\"text-sm font-normal text-slate-500 dark:text-slate-400\">\n            · {grupo.regra}\n          </span>\n        </h3>\n        {aoCorrigir !== undefined && (\n          <BotaoDeCorrigir nome={grupo.nome} aoTocar={() => aoCorrigir(grupo.id)} />\n        )}\n      </div>\n      {correcaoDoGrupo}\n"
+   },
+   {
+    "arquivo": "frontend/src/painel/ProdutoAberto.tsx",
+    "de": "                </span>\n              </div>\n",
+    "para": "                  {aoCorrigir !== undefined && (\n                    <BotaoDeCorrigir nome={opcao.nome} aoTocar={() => aoCorrigir(opcao.id)} />\n                  )}\n                </span>\n              </div>\n              {correcaoDaOpcao(opcao)}\n"
+   },
+   {
+    "arquivo": "frontend/src/painel/cardapio.ts",
+    "de": "export type SecaoDoCardapio = { id: string; nome: string; ordem: number };\n",
+    "para": "export type SecaoDoCardapio = {\n  id: string;\n  nome: string;\n  ordem: number;\n  /** A regra do meio a meio (ADR-094). `null` quando a seção não o aceita. */\n  meioAMeio: RegraDoMeioAMeio | null;\n};\n\nexport type RegraDoMeioAMeio = NonNullable<CategoriaDoContrato['meioAMeio']>;\n"
+   },
+   {
+    "arquivo": "frontend/src/painel/cardapio.ts",
+    "de": "    ordem: categoria.ordem ?? 0,\n",
+    "para": "    ordem: categoria.ordem ?? 0,\n    meioAMeio: categoria.meioAMeio ?? null,\n"
+   },
+   {
+    "arquivo": "frontend/src/painel/produtoInteiro.ts",
+    "de": "import type { components } from '../api/generated/catalog';\n",
+    "para": "import type { components } from '../api/generated/catalog';\nimport type { ModoDeControle } from './modos';\n"
+   },
+   {
+    "arquivo": "frontend/src/painel/produtoInteiro.ts",
+    "de": "  acrescimo: string | null;\n  disponibilidade: EstadoDeDisponibilidade | null;\n",
+    "para": "  acrescimo: string | null;\n  disponibilidade: EstadoDeDisponibilidade | null;\n  /** O número do contrato, para o formulário de corrigir (W-M). */\n  valor: number | undefined;\n"
+   },
+   {
+    "arquivo": "frontend/src/painel/produtoInteiro.ts",
+    "de": "  regra: string;\n",
+    "para": "  regra: string;\n  minimo: number;\n  maximo: number;\n"
+   },
+   {
+    "arquivo": "frontend/src/painel/produtoInteiro.ts",
+    "de": "  preco: string;\n",
+    "para": "  descricao: string;\n  preco: string;\n  /** O que o formulário de corrigir preenche (W-M). */\n  precoBase: number | undefined;\n  categoriaId: string;\n  modo: ModoDeControle;\n"
+   },
+   {
+    "arquivo": "frontend/src/painel/produtoInteiro.ts",
+    "de": "    preco: precoLegivel(produto.precoBase),\n",
+    "para": "    descricao: produto.descricao ?? '',\n    preco: precoLegivel(produto.precoBase),\n    precoBase: produto.precoBase,\n    categoriaId: produto.categoriaId ?? '',\n    modo: produto.modoDeControle ?? 'QUALITATIVO',\n"
+   },
+   {
+    "arquivo": "frontend/src/painel/produtoInteiro.ts",
+    "de": "    regra: regraDoGrupo(min, max),\n",
+    "para": "    regra: regraDoGrupo(min, max),\n    minimo: min,\n    maximo: max,\n"
+   },
+   {
+    "arquivo": "frontend/src/painel/produtoInteiro.ts",
+    "de": "    acrescimo: acrescimoLegivel(opcao.acrescimo),\n",
+    "para": "    acrescimo: acrescimoLegivel(opcao.acrescimo),\n    valor: opcao.acrescimo,\n"
+   },
+   {
+    "arquivo": "frontend/src/painel/produtos.ts",
+    "de": "  publicacao: EstadoDePublicacao | null;\n",
+    "para": "  publicacao: EstadoDePublicacao | null;\n  /** Falso quando o lojista o tirou do meio a meio da seção (ADR-094). */\n  aceitaMeioAMeio: boolean;\n"
+   },
+   {
+    "arquivo": "frontend/src/painel/produtos.ts",
+    "de": "    publicacao: publicacaoConhecida(produto.estadoDePublicacao),\n",
+    "para": "    publicacao: publicacaoConhecida(produto.estadoDePublicacao),\n    aceitaMeioAMeio: produto.aceitaMeioAMeio !== false,\n"
+   }
+  ]
+ }
+}

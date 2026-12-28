@@ -1,6 +1,6 @@
 # ADR-094 — A pizza de dois sabores: a seção liga, a loja escolhe a conta, e a média é o padrão
 
-- **Status:** aceita · **emendada em 27/12/2026**: a escolha da pizza inteira custa o maior preço (E-14)
+- **Status:** aceita · **emendada em 27/12/2026**: a escolha da pizza inteira custa o maior preço (E-14) · **emendada em 28/12/2026**: a configuração tem tela (W-M)
 - **Data:** 27/12/2026
 - **Rodada:** E-13
 - **Relacionada:** ADR-018 (o item congelado — emendada por esta), ADR-088 (a cotação — emendada), ADR-086 (as fatias do
@@ -169,5 +169,11 @@ metade — o grupo de várias escolhas, como o bacon — continua com o preço d
 **O desconto não muda** (passo 4): cada sabor que tem a opção desconta a parte do valor dele. Se a mesma opção soma em um sabor
 e desconta no outro, valem as duas contas: soma inteiro o preço de um, e desconta a parte do outro (escolha da rodada).
 
-**Conta o preço, e não a disponibilidade** (escolha da rodada): se a borda acabou só no Camarão e o pedido a diz na Calabresa, ela
+**Conta o preço, e não a disponibilidade** (confirmado pelo Rafael, 28/12/2026): se a borda acabou só no Camarão e o pedido a diz na Calabresa, ela
 é vendida, e pelo mesmo valor.
+
+## Emenda de 28/12/2026, W-M — a configuração tem tela
+
+**O lojista liga o meio a meio no título da seção**, escolhe a conta, e tira ou devolve cada sabor. A tela mostra o aviso dos
+Procons quando ele escolhe a mais cara, antes de salvar (Decisão 1), e quais sabores combinam, como o servidor os separou
+(Decisão 8). **Continua faltando mostrar a regra a quem compra:** é da tela de lançar o pedido e do 7a.

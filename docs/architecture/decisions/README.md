@@ -64,10 +64,10 @@
 | 060 | A primeira rota de escrita, e o que o agregado exige para a loja nascer | ✅ aceita · **emendada** (13/12/2026: o 400 da forma sai do tratador — ADR-089) |
 | 061 | A loja escolhida mora na URL | ✅ aceita |
 | 063 | O erro do catálogo diz de quem é a culpa | ✅ aceita |
-| 064 | A categoria ganha persistência, e só criar e listar | ✅ aceita · **emendada** (13/12/2026: o 400 da forma passa a ter `detail` — ADR-089) · **emendada** (27/12/2026: renomear tem rota — ADR-093) |
+| 064 | A categoria ganha persistência, e só criar e listar | ✅ aceita · **emendada** (13/12/2026: o 400 da forma passa a ter `detail` — ADR-089) · **emendada** (27/12/2026: renomear tem rota — ADR-093) · **emendada** (28/12/2026: renomear tem tela, e o que falta espera um pedido — W-M) |
 | 065 | O produto nasce por rota, e o cardápio é publicado por quem o monta | ✅ aceita · **emendada** (08/11/2026: a rota de tirar do ar nasce sem tela — ADR-078) |
 | 066 | A referência do corpo que não resolve é pedido inválido | ✅ aceita |
-| 067 | O cardápio ganha escrita, e a seção passa a significar alguma coisa | ✅ aceita · **emendada** (10/11/2026: o publicado ganha botão de volta — ADR-079) |
+| 067 | O cardápio ganha escrita, e a seção passa a significar alguma coisa | ✅ aceita · **emendada** (10/11/2026: o publicado ganha botão de volta — ADR-079) · **emendada** (28/12/2026: a seção se corrige no título dela — W-M) |
 | 068 | A listagem mostra o rascunho, porque quem a chama é o painel | ✅ aceita · **emendada** (22/11/2026: a cotação da porta da ADR-018 tem código) |
 | 069 | O convite chega pela mão de quem convida, e o token se lê uma vez | ✅ aceita |
 | 070 | A tela do convite, e o segredo que já está no navegador de quem o recebeu | ✅ aceita · **emendada** (19/10/2026: uma ação, e ela é aceitar — ADR-076) |
@@ -79,7 +79,7 @@
 | 076 | O convite aceita antes de entrar | ✅ aceita |
 | 077 | O grupo de opções e a opção ganham rota, dentro do produto | ✅ aceita · **emendada** (08/11/2026: o caminho de volta tem rota — ADR-078; 27/12/2026: alguém pediu para corrigir — ADR-090) · **emendada** (27/12/2026: o grupo e a opção se corrigem — ADR-093) |
 | 078 | O produto sai do cardápio, sob a permissão que já existia | ✅ aceita · **emendada** (10/11/2026: o rascunho responde 409, e a atribuição estava errada) |
-| 079 | A tela dos grupos, e o produto que sai do ar para mudar de forma | ✅ aceita |
+| 079 | A tela dos grupos, e o produto que sai do ar para mudar de forma | ✅ aceita · **emendada** (28/12/2026: o produto, o grupo e a opção se corrigem no lugar — W-M) |
 | 080 | Duas configurações ganham rota, e a lista das escritas que faltam encolhe | ✅ aceita · **emendada** (27/12/2026: as modalidades ganham rota — ADR-092) |
 | 081 | A última escrita do merchant, e a lista que o semeador sustentava | ✅ aceita |
 | 082 | A segunda tela da CONFIGURAR_LOJA, e o zero que não é ausência | ✅ aceita · **emendada** (27/12/2026: a seção tem nove blocos, e os rótulos, um módulo — W-L) |
@@ -93,8 +93,8 @@
 | 090 | O que se cadastra se corrige; o que aconteceu se ajusta | ✅ aceita · **emenda a 077** · **emendada** (27/12/2026: o olho da senha veio com as telas da loja — W-L) |
 | 091 | Vende-se completo: o atendente e o fiscal vêm antes da primeira venda | ✅ aceita |
 | 092 | A loja corrige o que o cadastro gravou | ✅ aceita · **emenda a 011, a 025, a 029 e a 080** · **emendada** (27/12/2026: as cinco rotas têm tela — W-L) |
-| 093 | O cardápio se corrige, e marcar o que acabou não é alterar o produto | ✅ aceita · **emenda a 011, a 064, a 077 e a 086** |
-| 094 | A pizza de dois sabores: a seção liga, a loja escolhe a conta, e a média é o padrão | ✅ aceita · **emenda a 018, a 086 e a 088** · **emendada** (27/12/2026: a escolha da pizza inteira custa o maior preço — E-14) |
+| 093 | O cardápio se corrige, e marcar o que acabou não é alterar o produto | ✅ aceita · **emenda a 011, a 064, a 077 e a 086** · **emendada** (28/12/2026: as quatro correções têm tela — W-M) |
+| 094 | A pizza de dois sabores: a seção liga, a loja escolhe a conta, e a média é o padrão | ✅ aceita · **emenda a 018, a 086 e a 088** · **emendada** (27/12/2026: a escolha da pizza inteira custa o maior preço — E-14) · **emendada** (28/12/2026: a configuração tem tela — W-M) |
 
 **Noventa e uma escritas, duas sem objeto — estas com registro próprio desde
 25/08/2026 —, nenhuma a escrever.**

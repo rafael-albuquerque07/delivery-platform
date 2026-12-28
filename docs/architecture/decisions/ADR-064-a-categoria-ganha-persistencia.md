@@ -1,6 +1,6 @@
 # ADR-064 — A categoria ganha persistência, e só criar e listar
 
-- **Status:** aceita · **emendada em 13/12/2026**: o 400 da forma passa a ter `detail` (T-1, ADR-089)
+- **Status:** aceita · **emendada em 13/12/2026**: o 400 da forma passa a ter `detail` (T-1, ADR-089) · **emendada em 28/12/2026**: renomear tem tela, e o que falta espera um pedido (W-M)
 - **Data:** 11/10/2026
 - **Rodada:** E-3b
 - **Relacionada:** C13 (`catalogo.md` §9), a §1 e a §7 do `catalogo.md`, ADR-017 (catálogo
@@ -160,3 +160,10 @@ mais a mensagem dela para o 400 (ADR-055). O corpo fica como está.
 
 `PUT /categorias/{categoriaId}`, sob `ALTERAR_PRODUTO` (ADR-093). **Veio antes da tela que o gatilho esperava**, porque a
 ADR-090 pediu que tudo o que se cadastra se corrija. Reordenar, ativar e desativar continuam como esta ADR os deixou.
+
+## Emenda de 28/12/2026, W-M — renomear tem tela, e o que falta espera um pedido
+
+A tela de renomear nasceu (ADR-067, emenda desta data), e com ela disparou o primeiro gatilho desta ADR. **Renomear está
+pago** desde a E-12. Para o resto a condição passa a ser outra, porque uma tela que renomeia não pede as outras três:
+**a primeira pessoa que pedir para mudar a ordem das seções, ou para esconder uma sem tirar os produtos dela.** Aí nascem as
+rotas de reordenar, ativar e desativar — e reordenar arrasta o outbox do `catalog`.

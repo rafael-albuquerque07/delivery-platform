@@ -1,6 +1,6 @@
 # ADR-079 — A tela dos grupos, e o produto que sai do ar para mudar de forma
 
-- **Status:** aceita
+- **Status:** aceita · **emendada em 28/12/2026**: o produto, o grupo e a opção se corrigem no lugar (W-M)
 - **Data:** 10/11/2026
 - **Rodada:** W-J
 - **Relacionada:** ADR-077 (o grupo de opções e a opção ganham rota), ADR-078 (o produto sai
@@ -115,3 +115,14 @@ parte, da ADR-078. Aí a frase do §3 fica falsa e sai da tela, e a exceção de
 
 **A primeira pessoa que pedir para mudar a ordem de um grupo ou de uma opção.** Aí nasce a
 rota de reordenar, e a `ordem` do grupo e da opção deixa de ser derivada pela tela.
+
+## Emenda de 28/12/2026, W-M — o produto, o grupo e a opção se corrigem no lugar
+
+**O produto aberto a partir do cardápio ganha um "Corrigir" ao lado de cada coisa** — o produto, o grupo e a opção —, sob
+`ALTERAR_PRODUTO`, no ar e fora dele (ADR-093). Um formulário por vez. Depois de salvar, a tela relê o produto, como nas outras
+escritas dela.
+
+**A frase do §3 mudou, porque ficou falsa:** corrigir um grupo no ar já se faz, e o que continua impossível é criar um. Agora ela
+diz *"Para criar um grupo novo, tire o produto do ar."* A exceção é a mesma, e só para o grupo novo.
+
+**E a descrição do produto passa a aparecer** na tela dele: até aqui, quem a digitava não a via de novo.
