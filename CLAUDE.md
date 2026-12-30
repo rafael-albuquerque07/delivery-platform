@@ -74,7 +74,7 @@ A duplicação entre modelo de domínio e entidade é intencional.
 
 Estas não são preferências de estilo. Quebrar qualquer uma é defeito.
 
-1. **Nenhuma entrega ou retirada conclui sem liquidação registrada** — método
+1. **Nenhuma entrega, retirada ou conta de mesa conclui sem liquidação registrada** — método
    efetivo, valor efetivo e responsável pela custódia. `NAO_LIQUIDADO` é registro
    válido; ausência de registro não é.
    A garantia é estrutural porque T16 exige jornada aberta, e não porque alguém

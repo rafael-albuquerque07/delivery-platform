@@ -54,6 +54,7 @@ De todas as dores acima, uma se repete todo dia, envolve dinheiro e gera conflit
 | Entregadores | 1 a 4, **próprios** — diarista, CLT ou fixo da casa |
 | Origem do pedido | WhatsApp majoritariamente; telefone e balcão em menor volume |
 | Pagamento | Predominantemente na entrega: dinheiro, maquininha e Pix |
+| Como serve | Entrega, retirada e consumo no local — os três, ou os que a loja escolher (ADR-096) |
 | Maturidade digital | Opera pelo celular; raramente usa computador |
 
 ### 3.2 Personas
@@ -230,13 +231,30 @@ pedido que chega por telefone ou no balcão não tem história em marco nenhum**
 §11 — *"painel e balcão continuam operando"* — seria falsa. Desde 17/11/2026 ela é também a
 primeira porta por onde um pedido nasce, e entra com o marco 3, antes do 7a (ADR-083).
 
+**H4.6** Como atendente, quero abrir a conta de uma mesa e ir somando os pedidos dela, para que quem come na loja peça quantas vezes quiser e pague no fim.
+- A loja escolhe oferecer o consumo no local, ao lado da entrega e da retirada, com as formas de pagamento dele e a taxa de serviço, se cobrar
+  - *Verificável:* QUANDO a loja liga o consumo no local, O SISTEMA DEVE exigir ao menos uma forma de pagamento para ele, e a taxa de serviço DEVE nascer em zero; e ENQUANTO ele estiver desligado, O SISTEMA DEVE recusar conta e pedido nessa modalidade.
+- O atendente abre a conta com o nome ou o número da mesa
+  - *Verificável:* QUANDO o atendente abre a conta de uma mesa que já tem conta aberta, O SISTEMA DEVE mostrar a que existe, e NÃO DEVE abrir outra.
+- Cada vez que a mesa pede é um pedido novo, somado à conta, e ele vai para a mesma fila da cozinha com a mesa à vista
+  - *Verificável:* QUANDO o atendente lança um pedido na conta, O SISTEMA DEVE criá-lo pela T01, sem endereço, sem taxa de entrega, sem desconto de retirada e sem pedido mínimo, e DEVE mostrar a mesa na fila, na tela da produção e na comanda da cozinha.
+- A conta mostra, a qualquer hora, os pedidos, o subtotal, a taxa de serviço numa linha própria e o total
+  - *Verificável:* QUANDO um pedido da conta é cancelado, O SISTEMA DEVE tirá-lo do subtotal e da taxa, e DEVE continuar mostrando-o, marcado.
+- *Entra a partir do marco 3* (ADR-096); pagar e fechar a conta é a H5.4
+
+A H4.6 se soma à H1.2, que o marco 1 entrega com a entrega e a retirada.
+
 ### E5 — Liquidação e troco
 
 **H5.1** Como comerciante, quero registrar como cada pedido foi efetivamente pago.
-- Momento do pagamento: online, na entrega ou na retirada
+- Momento do pagamento: online, na entrega, na retirada ou na conta da mesa
 - **Método declarado** — o que o cliente disse que pagaria — registrado separadamente do **método liquidado** — o que de fato aconteceu
 - Métodos presenciais: dinheiro, cartão na maquininha, Pix na entrega
 - Não recebido é registro válido e explícito, nunca ausência de registro
+- Encerrar o pedido é um toque: cada forma de pagamento é um botão, e o toque registra o pagamento e encerra (ADR-095)
+  - *Verificável:* QUANDO o atendente toca numa forma de pagamento de um pedido que pode ser concluído, O SISTEMA DEVE gravar a liquidação, com o valor devido, a forma do botão e o responsável pela custódia — no Pix, usar a que nasceu com a cobrança —, e concluir o pedido na mesma transação; DEVE destacar a forma que o cliente declarou; e DEVE oferecer, à parte, pagar em duas formas, outro valor e não recebido. *Para o pedido de entrega, entra a partir do marco 6* (ADR-095).
+- Os pedidos que ficaram abertos aparecem numa lista só, e o painel avisa quando a loja fecha (ADR-095)
+  - *Verificável:* QUANDO o atendente abre a lista, O SISTEMA DEVE mostrar todos os pedidos da loja que não terminaram, de qualquer status e de qualquer dia, o mais antigo primeiro, oferecendo em cada um só o que a tabela de transições permite no estado dele: encerrar, cancelar ou registrar a tentativa frustrada; o pedido de mesa se encerra pela conta (H5.4); e, QUANDO a loja fecha pelo horário e sobra algum, O SISTEMA DEVE destacar quantos são, sem impedir nada.
 
 > Declarado e liquidado divergem no caso normal, não na exceção: o cliente pede dinheiro e acaba pagando no cartão porque o entregador não tinha troco. Um campo só destrói a informação de que era preciso levar troco — e com ela a medição de acerto do preparo de caixa.
 
@@ -251,6 +269,15 @@ primeira porta por onde um pedido nasce, e entra com o marco 3, antes do 7a (ADR
 - **Comprovante em imagem apresentado ao entregador não confirma pagamento**
 - Estado só passa a liquidado com a confirmação do provedor
 - A tela do entregador mostra a situação de forma inequívoca, sem texto ambíguo
+
+**H5.4** Como atendente, quero fechar a conta da mesa e receber de uma ou de várias pessoas.
+- A conta pode ser dividida entre as pessoas da mesa
+  - *Verificável:* QUANDO a conta é dividida, a soma das partes DEVE ser igual ao total da conta, até o centavo; e cada parte DEVE ter a sua forma de pagamento, pelo mesmo toque da H5.1.
+- A taxa de serviço pode sair da conta, se o cliente não quiser pagá-la
+  - *Verificável:* QUANDO o atendente tira a taxa, O SISTEMA DEVE recalcular o total antes de receber, e DEVE guardar que ela foi tirada e por quem.
+- A conta só fecha com tudo registrado, e os pedidos dela terminam juntos
+  - *Verificável:* ENQUANTO faltar parte sem registro de pagamento, ou de não recebido, O SISTEMA NÃO DEVE fechar a conta nem concluir pedido nenhum dela; e, QUANDO fecha, DEVE concluir todos na mesma transação.
+- *Entra a partir do marco 4* (ADR-096)
 
 ### E6 — Entregadores e despacho
 
@@ -292,7 +319,7 @@ primeira porta por onde um pedido nasce, e entra com o marco 3, antes do 7a (ADR
 
   > **Atendido apenas para entrega no MVP.** O fechamento consolida o que passou
   > por jornada de entregador; pedido retirado no balcão registra liquidação e
-  > não gera lançamento. O total do estabelecimento — entrega, retirada e balcão
+  > não gera lançamento, nem a conta da mesa. O total do estabelecimento — entrega, retirada, balcão e mesa
   > — depende do fechamento de caixa da loja, que está nomeado em
   > `docs/dominio/liquidacao.md` §10 e não tem dono.
 
@@ -353,6 +380,7 @@ Registrados explicitamente para evitar retorno em cada revisão de escopo.
 | Repasse financeiro e conciliação bancária | O produto registra o acerto operacional; não movimenta valor |
 | Cobrança da assinatura do comerciante | A mensalidade é cobrada fora do produto, por provedor de cobrança recorrente, e o produto não guarda cartão nem boleto — não é o dinheiro dos pedidos, que é a linha de cima |
 | Cupons, promoções e precificação dinâmica | Campos existem no modelo com valor neutro; regra fica para depois |
+| Mapa de mesas, reserva, juntar mesas e trocar de mesa | A conta da mesa (H4.6 e H5.4) atende quem come na loja; o resto espera uma loja pedir |
 | Operação em múltiplas cidades ou regiões | Fora do perfil-alvo inicial |
 | Avaliações e reputação | Não resolve a dor que decide a compra |
 
@@ -405,8 +433,8 @@ Cada marco entrega valor operável, não uma camada técnica.
 |---|---|---|---|
 | **1** | Conta, estabelecimento, equipe e permissões | Cadastrar a loja e o time, com poderes diferentes | H1.1, H1.2, H1.3, H2.1, H2.2 |
 | **2** | Cardápio com opções e disponibilidade qualitativa | Publicar o cardápio e marcar o que acabou | H3.1, H3.2 |
-| **3** | Painel de pedidos e ciclo de preparo | Receber e acompanhar pedidos numa tela | H4.1, H4.4, H4.5 |
-| **4** | Liquidação presencial, troco e Pix confirmado | Registrar como cada pedido foi pago de verdade | H5.1, H5.2, H5.3 |
+| **3** | Painel de pedidos e ciclo de preparo | Receber e acompanhar pedidos numa tela, e somar a conta da mesa | H4.1, H4.4, H4.5, H4.6 |
+| **4** | Liquidação presencial, troco e Pix confirmado | Registrar como cada pedido foi pago de verdade, e fechar a conta da mesa | H5.1, H5.2, H5.3, H5.4 |
 | **5** | Entregadores, vínculo, remuneração e despacho | Despachar e saber quem está com cada pedido | H6.1, H6.2, H6.3 |
 | **6** | **Fechamento de expediente** | Fechar o dia com extrato por entregador | H7.1, H7.2, H7.3 |
 | **7** | Canal WhatsApp determinístico — **o 7a vem logo depois do marco 3** (ADR-083) | Receber pedido pelo WhatsApp com menu numerado | 7a: H4.2, H8.1, H8.2 · 7b: H8.3 |
@@ -473,7 +501,7 @@ venda espera o atendente do 9 e a nota do 8. O título desta seção vale para a
 
 Detalhados no documento de arquitetura; resumidos aqui pelo que afeta a experiência.
 
-- **Confiabilidade financeira.** Nenhuma entrega ou retirada é concluída sem liquidação registrada, com método efetivo, valor efetivo e responsável pela custódia identificados.
+- **Confiabilidade financeira.** Nenhuma entrega, retirada ou conta de mesa é concluída sem liquidação registrada, com método efetivo, valor efetivo e responsável pela custódia identificados.
 - **Isolamento entre estabelecimentos.** Nenhum dado atravessa a fronteira de uma loja, mesmo com o identificador conhecido.
 - **Continuidade.** Falha do canal externo não impede operar pelo painel e pelo balcão.
 - **Desempenho percebido.** O painel responde em pico de pedidos; a fila é a tela mais otimizada do produto.
@@ -488,8 +516,9 @@ Detalhados no documento de arquitetura; resumidos aqui pelo que afeta a experiê
 |---|---|
 | **Estabelecimento** | A loja. Unidade de isolamento de dados, equipe e cardápio |
 | **Vínculo** | Relação entre uma pessoa e um estabelecimento, com papel e permissões próprios |
-| **Modalidade** | Entrega ou retirada no balcão |
-| **Momento do pagamento** | Online, na entrega ou na retirada |
+| **Modalidade** | Entrega, retirada no balcão ou consumo no local |
+| **Conta da mesa** | O que uma mesa pediu e falta pagar: um ou mais pedidos, e a taxa de serviço |
+| **Momento do pagamento** | Online, na entrega, na retirada ou na conta da mesa |
 | **Método declarado** | O que o cliente disse que pagaria |
 | **Método liquidado** | O que de fato aconteceu |
 | **Liquidação** | Registro de que um pedido foi pago, com método, valor e responsável pela custódia |

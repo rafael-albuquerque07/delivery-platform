@@ -271,7 +271,7 @@ este parágrafo dizia *"trinta e nove"*, quando já eram sessenta e sete.
   estar no payload do evento desde o primeiro evento.
 - **Valor cobrado vem do pedido.** Nunca de um número enviado pelo cliente, e
   nunca calculado pela interpretação automática do canal.
-- **Nenhuma entrega ou retirada conclui sem liquidação registrada.**
+- **Nenhuma entrega, retirada ou conta de mesa conclui sem liquidação registrada.**
 
 ---
 
@@ -284,8 +284,8 @@ A numeração é a de [`docs/PRD.md`](docs/PRD.md) §10, e é a única que vale.
 | 0 | ✅ Esqueleto: build, módulos, Compose, CI | — |
 | 1 | Conta, estabelecimento, equipe e permissões | Cadastrar a loja e o time, com poderes diferentes |
 | 2 | Cardápio com opções e disponibilidade qualitativa | Publicar o cardápio e marcar o que acabou |
-| 3 | Painel de pedidos e ciclo de preparo | Receber e acompanhar pedidos numa tela |
-| 4 | Liquidação presencial, troco e Pix confirmado | Registrar como cada pedido foi pago de verdade |
+| 3 | Painel de pedidos e ciclo de preparo | Receber e acompanhar pedidos numa tela, e somar a conta da mesa |
+| 4 | Liquidação presencial, troco e Pix confirmado | Registrar como cada pedido foi pago de verdade, e fechar a conta da mesa |
 | 5 | Entregadores, vínculo, remuneração e despacho | Despachar e saber quem está com cada pedido |
 | **6** | **Fechamento de expediente** | **Fechar o dia com extrato por entregador** |
 | 7 | Canal WhatsApp determinístico | Receber pedido pelo WhatsApp com menu numerado |

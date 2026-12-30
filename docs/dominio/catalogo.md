@@ -427,7 +427,7 @@ agora". Reserva só existe no modo `QUANTITATIVO`, no marco 10.
 
 | Modo | Comportamento | Marco |
 |---|---|---|
-| `SEM_CONTROLE` | Sempre disponível. Refrigerante em lata, taxa de serviço | 2 |
+| `SEM_CONTROLE` | Sempre disponível. Refrigerante em lata | 2 |
 | `QUALITATIVO` | Os quatro estados da §3. **Padrão do MVP** | 2 |
 | `QUANTITATIVO` | Saldo, reserva ao entrar no pedido, baixa na conclusão | **10** |
 

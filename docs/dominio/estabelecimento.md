@@ -576,6 +576,10 @@ No fechamento do pedido, `metodoDeclarado` tem que pertencer ao conjunto da
 matriz descreve o que a loja aceita hoje, e um pedido antigo já registrou o que
 foi de fato declarado e liquidado.
 
+**A terceira modalidade está decidida e sem código: o consumo no local** (ADR-096), com as suas
+formas de pagar na mesma matriz e o pedido mínimo sempre em zero. Entra na rodada de antes da fatia 4
+do marco 3.
+
 **Não existe campo `modalidadesAceitas`.** A loja aceita a modalidade se há
 entrada para ela no mapa: `modalidadesAceitas` é `metodosPorModalidade.keySet()`,
 derivado. Os dois campos existiam lado a lado, e as chaves de um eram os
@@ -583,7 +587,8 @@ elementos do outro — dois campos que precisam ser iguais são uma invariante a
 testar para sempre e a violar por descuido, que é o mesmo argumento com que a
 emenda de 26/08 colapsou `deliveryFee` em `taxaSnapshot`.
 
-Mapa vazio é inválido: uma loja que não entrega nem deixa retirar não opera. E
+Mapa vazio é inválido: uma loja que não entrega, não deixa retirar nem
+serve no local não opera. E
 modalidade com conjunto de métodos vazio também é — aceitar entrega sem aceitar
 forma nenhuma de pagar é pedido que entra e não fecha.
 

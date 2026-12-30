@@ -317,7 +317,7 @@ os fechamentos cujo `diaOperacional` é o dia procurado.
 **Este número não é o caixa da loja.** Ele consolida o que passou por jornada
 de entregador. Pedido retirado no balcão satisfaz I6 — a `Liquidacao` existe,
 o dinheiro entrou —, mas não gera lançamento nenhum e por isso não aparece
-aqui. Nem venda de balcão sem pedido. O fechamento de caixa do
+aqui. Nem venda de balcão sem pedido, nem conta de mesa (ADR-096). O fechamento de caixa do
 estabelecimento, que consolidaria os dois, está no §9 e não tem dono.
 
 ---
@@ -432,7 +432,7 @@ abertura.
   continua em aberto.
 - **Formato do extrato exportável** (H7.2). É apresentação.
 - **Fechamento de caixa da loja** (não do entregador), que consolida também
-  vendas de balcão e pedidos retirados. Escopo maior, e depende deste.
+  vendas de balcão, pedidos retirados e contas de mesa (ADR-096). Escopo maior, e depende deste.
   **É do `settlement-service`** — é fechamento, mesmo domínio, mesma disciplina
   de documento imutável —, e entra em **marco próprio, depois do marco 6**. Não
   atrasa o 6: o produto vendável é o fechamento do entregador, e é ele que

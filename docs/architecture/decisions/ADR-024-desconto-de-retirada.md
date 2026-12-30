@@ -1,6 +1,6 @@
 # ADR-024 — Desconto de retirada, não preço por modalidade
 
-**Status:** Aceita — 23/08/2026 · **emendada em 16/10/2026**: o pedido mínimo existe desde a ADR-028 · **emendada em 22/11/2026**: o prazo chegou, e a decisão está confirmada (M3-2)
+**Status:** Aceita — 23/08/2026 · **emendada em 16/10/2026**: o pedido mínimo existe desde a ADR-028 · **emendada em 22/11/2026**: o prazo chegou, e a decisão está confirmada (M3-2) · **emendada em 30/12/2026**: são três modalidades, e o preço continua um só (R-25)
 **Relacionada:** ADR-009 (modelo de valores), ADR-018 (cotação), ADR-020 (taxa por área), ADR-022 (remuneração do entregador)
 **Premissa do PRD:** "Modalidade — entrega ou retirada no balcão"
 **Detalhada em:** `docs/dominio/pedido.md` I12 · `docs/dominio/estabelecimento.md` §2
@@ -254,3 +254,11 @@ Esta ADR pediu que a pergunta do preço por modalidade fosse respondida antes de
 M3-2, e o Rafael confirmou antes: **o preço não varia por modalidade, e o `cotar` não recebe
 modalidade** (ADR-088, Decisão 3). A diferença entre entrega e retirada continua na taxa da área e
 no desconto de retirada. O corpo fica como está.
+
+## Emenda de 30/12/2026, R-25 — são três modalidades, e o preço continua um só
+
+O Contexto diz *"São **duas** modalidades, não três"* e *"Não há consumo no local, não há comanda de mesa, não há taxa de
+serviço"*. **Era verdade até a ADR-096**, decisão do Rafael: a loja pode servir no local, com a conta da mesa.
+
+**A decisão desta ADR não muda, e vale para as três:** o preço não varia por modalidade, e a cotação não a recebe; e todo item
+vendável é vendável nas três. O consumo no local não tem desconto de retirada nem taxa de entrega. A taxa de serviço é da conta da mesa, e não do preço do item.

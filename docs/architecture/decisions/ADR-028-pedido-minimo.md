@@ -1,6 +1,6 @@
 # ADR-028 — Pedido mínimo por modalidade, sobre o subtotal dos itens
 
-**Status:** Aceita — 24/08/2026
+**Status:** Aceita — 24/08/2026 · **emendada em 30/12/2026**: o consumo no local não tem pedido mínimo (R-25)
 **Fecha a consequência assumida da:** ADR-024 (desconto de retirada)
 **Relacionada:** ADR-009 (modelo de valores), ADR-020 (taxa por área)
 **Detalhada em:** `docs/dominio/estabelecimento.md` §4 · `docs/dominio/pedido.md` T01
@@ -151,3 +151,9 @@ aqui.
 A guarda do §2 passa a ler `subtotalDosItens`. É renome de idioma (ADR-035),
 decidido junto com a emenda da **ADR-009** — a semântica não muda, e o pedido
 mínimo continua medido sem a taxa de entrega.
+
+## Emenda de 30/12/2026, R-25 — o consumo no local não tem pedido mínimo
+
+A terceira modalidade (ADR-096) entra na matriz com o mínimo **sempre em zero**, e a loja não o muda. O mínimo é cobrado a cada
+pedido, e na mesa cada vez que se pede é um pedido novo: um mínimo recusaria o refrigerante de quem já pediu duas pizzas. Para a
+entrega e a retirada, nada muda.

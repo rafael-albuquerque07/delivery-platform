@@ -1,7 +1,7 @@
 # ADR-009 — Modelo de valores do pedido
 
 **Status:** Aceita — 16/08/2026 · **emendada em 21/08/2026** pela arquitetura v1.1 · **emendada em
-27/09/2026**: em MongoDB, `Money` grava como dois textos
+27/09/2026**: em MongoDB, `Money` grava como dois textos · **emendada em 30/12/2026**: a modalidade ganha o consumo no local (R-25)
 **Relacionada:** ADR-018 (snapshot dos itens), ADR-020 (taxa por área), ADR-022 (remuneração do entregador)
 **Substitui internamente:** a referência à ADR-019, revogada
 **Premissas do PRD que sustentam esta decisão:** P1, P2, P5
@@ -299,3 +299,11 @@ catálogo não faz nem um nem outro — a cotação soma em memória, com `Money
 **Gatilho escrito:** quando alguém precisar ordenar o cardápio por preço no
 banco, o campo vira `Decimal128` e isso é um `changeUnit` de transformação, não
 uma mudança de código.
+
+## Emenda de 30/12/2026, R-25 — a modalidade ganha o consumo no local
+
+**A árvore do `Pedido` diz `modalidade ENTREGA | RETIRADA`, e passam a ser três** (ADR-096): entra o consumo no local. O momento
+do pagamento dele é a conta da mesa, e o nome desse valor a fatia 4 da ADR-086 escreve.
+
+**A taxa de serviço da mesa não é o `serviceFee` que esta ADR tirou.** Aquele era comissão da plataforma sobre a venda, e continua
+fora. Esta é cobrada pela loja, e a plataforma não recebe nada dela. Mora na conta da mesa, e não no pedido.

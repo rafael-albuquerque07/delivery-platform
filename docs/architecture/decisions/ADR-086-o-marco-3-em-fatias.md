@@ -1,6 +1,6 @@
 # ADR-086 — O marco 3 em fatias
 
-- **Status:** aceita · **emendada em 18/11/2026**: a fatia 1 são duas consultas (M3-1) · **emendada em 22/11/2026**: a fatia 2 decidida (M3-2) · **emendada em 23/11/2026**: a fatia 3 decidida (M3-3) · **emendada em 12/12/2026**: a impressão entra no marco 3 (P-7) · **emendada em 27/12/2026**: a linha não guarda o preço da borda cobrada pelo outro sabor (E-14)
+- **Status:** aceita · **emendada em 18/11/2026**: a fatia 1 são duas consultas (M3-1) · **emendada em 22/11/2026**: a fatia 2 decidida (M3-2) · **emendada em 23/11/2026**: a fatia 3 decidida (M3-3) · **emendada em 12/12/2026**: a impressão entra no marco 3 (P-7) · **emendada em 27/12/2026**: a linha não guarda o preço da borda cobrada pelo outro sabor (E-14) · **emendada em 30/12/2026**: o consumo no local entra nas fatias, e a fatia 4 decide o aceite automático (R-25)
 - **Data:** 17/11/2026
 - **Rodada:** P-5
 - **Relacionada:** ADR-083 (a primeira porta do pedido é o painel), ADR-018 (a cotação), ADR-045 e
@@ -158,3 +158,26 @@ de lançar mostra a regra antes de fechar o pedido**, porque quem compra tem de 
 custa 10 (ADR-094, emenda desta data). A linha da cotação traz a opção com os 8, e o total com os 10. O desconto da pizza inteira
 tem o mesmo efeito desde a E-13. **Guardar só as opções escolhidas não explica o preço depois**, e o pedido não volta ao catálogo
 para o explicar (`pedido.md`, §5). A tela de lançar mostra o preço que a cotação devolveu, e não soma os acréscimos.
+
+## Emenda de 30/12/2026, R-25 — o consumo no local entra nas fatias, e a fatia 4 decide o aceite automático
+
+**O consumo no local** (ADR-096) entra no marco 3 por decisão do Rafael, e as fatias não mudam de número:
+
+| Onde | O que entra |
+|---|---|
+| **antes da fatia 4** | a loja oferece o consumo no local e diz a taxa de serviço, no `merchant` e nas telas de cadastro e de configurar |
+| **fatia 4** | o `Pedido` nasce com as três modalidades |
+| **fatia 4b**, entre a 4 e a 5 | a conta da mesa, no `order`: abrir, somar pedidos, ler o total |
+| **fatias 5, 6 e 6b** | a mesa na fila, a tela das mesas, e a mesa na comanda da cozinha |
+
+**A conta não cabe antes da fatia 4**, porque é feita de pedidos. **O §4 continua valendo:** no marco 3 nenhum pedido termina com
+sucesso, e a conta também não. Pagar e fechar a conta é do marco 4 (PRD, H5.4).
+
+**Gatilho escrito:** a primeira rodada que desenhar a fatia 4. Aí ela decide se a loja pode ligar o **aceite automático**, em que o
+pedido novo já entra confirmado. *O Rafael quer a opção; a decisão é da fatia 4.* O que ela precisa responder:
+
+- **o `pedido.md` chama `CONFIRMADO` de ato humano.** Com a opção ligada, o ato é o de quem a ligou, e o registro diz isso;
+- **a guarda da T02 continua:** com a loja fechada, o pedido espera uma pessoa;
+- **o som e o destaque da H4.1 vão *"até alguém confirmar o pedido (T02)"*.** Sem esse toque, é preciso dizer quando o destaque sai;
+- **o pedido que o atendente lança** (H4.5) hoje também espera a T02;
+- **recusar deixa de ser possível:** depois do aceite, a saída é cancelar com motivo (T11).

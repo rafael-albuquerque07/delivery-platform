@@ -10,7 +10,7 @@
 | 006 | O rascunho pertence à conversa; não existe carrinho | ✅ aceita |
 | 007 | Mongock para versionamento de esquema no MongoDB | ✅ aceita · **emendada** (27/09/2026: `@EnableMongock`, DDL em `@BeforeExecution`, convenção de id) |
 | 008 | MongoDB como replica set de nó único | ✅ aceita · **emendada** (27/09/2026: `withReplicaSet()` na Testcontainers 2; `spring.mongodb.uri` no Boot 4) |
-| 009 | Modelo de valores do pedido | ✅ aceita · **emendada pela v1.1** · **emendada** (27/09/2026: `Money` em documento é texto) |
+| 009 | Modelo de valores do pedido | ✅ aceita · **emendada pela v1.1** · **emendada** (27/09/2026: `Money` em documento é texto) · **emendada** (30/12/2026: a modalidade ganha o consumo no local — R-25) |
 | 010 | Saga do pedido: pivô em `PRONTO`, pagamento fora da transação | ✅ aceita · **reescrita pela v1.1** |
 | 011 | Autorização comercial: cache em processo, invalidação por evento, fail-closed | ✅ aceita · **emendada** (26/09/2026: a porta não recebe `usuarioId` — ADR-045; 28/09/2026: primeiro consumidor, sem cache até a G-B4; 29/09/2026: `topic` com fila exclusiva, e o cache existe; 17/10/2026: `CONFIGURAR_LOJA`, e por que ela é ampla; 19/10/2026: a permissão não alcança quem já era membro; 23/11/2026: a `LANCAR_PEDIDO`, e a dívida de 19/10 paga; 27/12/2026: o papel estreita, no documento — ADR-092) · **emendada** (27/12/2026: a `MARCAR_DISPONIBILIDADE` — ADR-093) |
 | 012 | Roteamento do gateway por recurso, não por serviço | ✅ aceita · **emendada** (24/09/2026: limite de taxa e `correlationId` fora do marco 1; 30/09/2026: `/api/v1/me` compartilhado, a ordem decide; 16/10/2026: a tabela não acompanhou o gateway; 16/10/2026 (2): a tabela deixa de ser a lista, e o teste deriva do gateway) |
@@ -25,11 +25,11 @@
 | 021 | Catálogo de serviços do MVP — oito serviços | ✅ aceita · **emendada** (24/09/2026: `merchant` sem Redis; 26/09/2026: `order` e `delivery` sem Redis; 27/09/2026: `catalog` sem o starter, motivo mantido) |
 | 022 | A remuneração do entregador pertence ao vínculo | ✅ aceita |
 | 023 | Fronteira `order` × `payment`: pedido é dono do registro | ✅ aceita |
-| 024 | Desconto de retirada, não preço por modalidade | ✅ aceita · **emendada** (07/10/2026: o `cotar` é marco 3, e o prazo desta decisão vai com ele) · **emendada** (22/11/2026: o prazo chegou, e a decisão está confirmada) |
+| 024 | Desconto de retirada, não preço por modalidade | ✅ aceita · **emendada** (07/10/2026: o `cotar` é marco 3, e o prazo desta decisão vai com ele) · **emendada** (22/11/2026: o prazo chegou, e a decisão está confirmada) · **emendada** (30/12/2026: são três modalidades, e o preço continua um só — R-25) |
 | 025 | Fuso horário do estabelecimento e o dia operacional | ✅ aceita · **emendada** (26/09/2026: um evento de abertura por dia operacional — ADR-046) · **emendada** (12/12/2026: a numeração reinicia a cada dia operacional) · **emendada** (27/12/2026: o fuso só troca com a loja fechada — ADR-092) |
 | 026 | Fila morta, retentativa e reprocessamento | ✅ aceita · **emendada** (29/09/2026: consumidor de invalidação não tem retentativa nem fila morta) · **emendada** (10/10/2026: recusa definitiva vai à fila morta na primeira entrega) |
 | 027 | O que conta como mudança compatível num evento | ✅ aceita · **emendada** (17/10/2026: a exceção do §2, medida no primeiro valor novo num enum publicado) |
-| 028 | Pedido mínimo por modalidade, sobre o subtotal dos itens | ✅ aceita |
+| 028 | Pedido mínimo por modalidade, sobre o subtotal dos itens | ✅ aceita · **emendada** (30/12/2026: o consumo no local não tem pedido mínimo — R-25) |
 | 029 | Recuperação do administrador único | ✅ aceita · **emendada** (16/11/2026: de onde se lê a origem do pagamento; 27/12/2026: o documento muda, e tem histórico — ADR-092) |
 | 030 | Devolução não é estorno | ✅ aceita · **emendada** (28/12/2026: o marco 8 também não custodia — R-23) |
 | 031 | Nome de evento é único no repositório | ✅ aceita |
@@ -86,7 +86,7 @@
 | 083 | A primeira porta do pedido é o painel, e o canal vem logo depois | ✅ aceita |
 | 084 | O método vira skill obrigatória do repositório | ✅ aceita · **emendada** (17/11/2026: o critério aponta para o teste) · **emendada** (18/11/2026: o revisor de pacote) · **emendada** (18/11/2026: o subagente é do repositório) · **emendada** (22/11/2026: o revisor de diff) · **emendada** (22/11/2026: o pacote aplicado fica no repositório) · **emendada** (23/11/2026: a busca no Git Bash e fora das rodadas, e a versão no §0) · **emendada** (23/11/2026: a guarda do Bash) · **emendada** (25/11/2026: o auditor de marco) · **emendada** (13/12/2026: a fonte entre aspas e a busca no repositório inteiro) · **emendada** (28/12/2026: cada rodada deixa a sua linha de medidas — S-13) |
 | 085 | As ideias de plataforma esperam pelo gatilho | ✅ aceita |
-| 086 | O marco 3 em fatias | ✅ aceita · **emendada** (18/11/2026: a fatia 1 são duas consultas — ADR-087) · **emendada** (22/11/2026: a fatia 2 decidida — ADR-088) · **emendada** (23/11/2026: a fatia 3 decidida) · **emendada** (12/12/2026: a impressão entra no marco 3) · **emendada** (27/12/2026: o meio a meio vem antes da fatia 4 — ADR-093) · **emendada** (27/12/2026: o que a fatia 4 e a tela herdam do meio a meio — ADR-094) · **emendada** (27/12/2026: a linha não guarda o preço da borda cobrada pelo outro sabor — E-14) |
+| 086 | O marco 3 em fatias | ✅ aceita · **emendada** (18/11/2026: a fatia 1 são duas consultas — ADR-087) · **emendada** (22/11/2026: a fatia 2 decidida — ADR-088) · **emendada** (23/11/2026: a fatia 3 decidida) · **emendada** (12/12/2026: a impressão entra no marco 3) · **emendada** (27/12/2026: o meio a meio vem antes da fatia 4 — ADR-093) · **emendada** (27/12/2026: o que a fatia 4 e a tela herdam do meio a meio — ADR-094) · **emendada** (27/12/2026: a linha não guarda o preço da borda cobrada pelo outro sabor — E-14) · **emendada** (30/12/2026: o consumo no local entra nas fatias, e a fatia 4 decide o aceite automático — R-25) |
 | 087 | A operação da loja e as condições do pedido, em duas consultas | ✅ aceita |
 | 088 | A cotação do catálogo: a loja na URL, o vínculo basta, e o 409 traz tudo o que caiu | ✅ aceita · **emendada** (27/12/2026: a cotação do meio a meio — ADR-094) |
 | 089 | O 400 da forma é um `ProblemDetail`: frase para gente, e os campos à parte | ✅ aceita · **emendada** (13/12/2026: o `identity` declara as recusas — I-1) |
@@ -95,8 +95,10 @@
 | 092 | A loja corrige o que o cadastro gravou | ✅ aceita · **emenda a 011, a 025, a 029 e a 080** · **emendada** (27/12/2026: as cinco rotas têm tela — W-L) |
 | 093 | O cardápio se corrige, e marcar o que acabou não é alterar o produto | ✅ aceita · **emenda a 011, a 064, a 077 e a 086** · **emendada** (28/12/2026: as quatro correções têm tela — W-M) |
 | 094 | A pizza de dois sabores: a seção liga, a loja escolhe a conta, e a média é o padrão | ✅ aceita · **emenda a 018, a 086 e a 088** · **emendada** (27/12/2026: a escolha da pizza inteira custa o maior preço — E-14) · **emendada** (28/12/2026: a configuração tem tela — W-M) · **emendada** (28/12/2026: o critério se divide entre os marcos 2 e 3 — R-24) |
+| 095 | Encerrar o pedido é um toque, e o que ficou aberto aparece quando a loja fecha | ✅ aceita |
+| 096 | A loja serve no local, e a mesa tem uma conta | ✅ aceita · **emenda a 009, a 024, a 028 e a 086** |
 
-**Noventa e uma escritas, duas sem objeto — estas com registro próprio desde
+**Noventa e três escritas, duas sem objeto — estas com registro próprio desde
 25/08/2026 —, nenhuma a escrever.**
 
 ## Onde mora o quê

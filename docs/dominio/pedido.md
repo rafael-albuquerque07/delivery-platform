@@ -418,6 +418,14 @@ evento — invariante 7 do `CLAUDE.md`.
 ## 9. O que este documento deliberadamente não decide
 
 - **Ordem de exibição da fila do painel.** É produto, não domínio.
+- **O consumo no local e a conta da mesa** (ADR-096). As árvores e as tabelas acima têm duas
+  modalidades. A terceira, os estados do pedido servido na mesa e a ligação dele com a conta, a
+  fatia 4 escreve aqui, antes da primeira migration; a conta é da fatia 4b.
+  O que falta responder para receber e fechar a conta está na ADR-096, nas Consequências.
+- **O aceite automático.** Se a loja o liga, quem confirma e quando ele não vale: a fatia 4 decide
+  (ADR-086, emenda da R-25).
+- **O toque errado ao encerrar** (ADR-095). Nenhuma transição sai de `ENTREGUE` nem de `RETIRADO`,
+  e o `Ajuste` corrige valor, não forma de pagamento. A primeira rodada do marco 4 decide.
 - **Política de quantas tentativas de entrega.** É configuração por
   estabelecimento, não regra do agregado.
 - **Prazo para o Pix `AGUARDANDO_CONFIRMACAO` virar `NAO_LIQUIDADO`.** Depende
