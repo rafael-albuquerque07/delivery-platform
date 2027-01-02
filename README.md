@@ -286,7 +286,7 @@ A numeração é a de [`docs/PRD.md`](docs/PRD.md) §10, e é a única que vale.
 | 3 | Painel de pedidos e ciclo de preparo | Receber e acompanhar pedidos numa tela, e somar a conta da mesa |
 | 4 | Liquidação presencial, troco e Pix confirmado | Registrar como cada pedido foi pago de verdade, e fechar a conta da mesa |
 | 5 | Entregadores, vínculo, remuneração e despacho | Despachar e saber quem está com cada pedido |
-| **6** | **Fechamento de expediente** | **Fechar o dia com extrato por entregador** |
+| **6** | **Fechamento de expediente** | **Fechar o dia com extrato por entregador, e saber o que as vendas dizem** |
 | 7 | Canal WhatsApp determinístico | Receber pedido pelo WhatsApp com menu numerado |
 | 8 | Pagamento online e emissão fiscal | Cobrar antecipado e emitir documento |
 | 9 | Atendimento assistido e escalonamento | Atender sozinho a maior parte dos pedidos |

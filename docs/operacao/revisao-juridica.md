@@ -80,11 +80,13 @@ sempre?"). O teste de balanceamento está escrito em
 
 **Perguntar.** As duas se sustentam? A recusa automática por reincidência
 configura decisão automatizada com efeito ao titular, exigindo direito de revisão
-explícito?
+explícito? E medir a frequência de cada cliente para dizer ao comerciante **quantos pararam de
+pedir**, e mostrar-lhe **a lista**, com nome e telefone, para ele os chamar de volta: cabem no histórico do
+cliente, pedem hipótese própria, ou pedem consentimento (ADR-097)?
 
 **O que muda.** O histórico do canal foi construído **isolado, para poder ser
 desligado**. Se não sobreviver, desliga-se o recurso e o resto do produto não é
-afetado.
+afetado. **Os clientes que pararam de pedir** não se constroem antes da resposta: nem o número, nem a lista.
 
 ---
 

@@ -3,7 +3,7 @@
 **Status:** Aceita — 24/08/2026 · **emendada pela ADR-046** (26/09/2026): é um evento de
 abertura por dia operacional, não um por transição · **emendada em 12/12/2026**: a numeração
 reinicia a cada dia operacional (P-7) · **emendada em 27/12/2026**: o fuso só troca com a loja
-fechada (ADR-092)
+fechada (ADR-092) · **emendada em 02/01/2027**: a tela Vendas é o quinto lugar que usa o dia operacional (R-27)
 **Relacionada:** ADR-011 (autorização), ADR-013 (retenção), ADR-021 (catálogo de serviços)
 **Detalhada em:** `docs/dominio/estabelecimento.md` §4 · `docs/dominio/liquidacao.md` §2 e §6 · `docs/dominio/catalogo.md` §3
 **Fecha duas pendências:** fuso horário (`estabelecimento.md` §9) e jornada que cruza a meia-noite (`liquidacao.md` §9)
@@ -282,3 +282,9 @@ A §2 diz que o comerciante troca o fuso *"num toque"*, e fala do cadastro. **De
 configuração da loja, e só fora do horário de funcionamento** (ADR-092, Decisão 3; decisão do Rafael, de
 27/12/2026). Com uma faixa em curso, a troca moveria o começo e o fim do expediente que está acontecendo. A pausa
 não conta como fechada.
+
+## Emenda de 02/01/2027, R-27 — a tela Vendas é o quinto lugar que usa o dia operacional
+
+O Contexto diz *"Quatro lugares, e só quatro"*. **São cinco desde a ADR-097**, decisão do Rafael: a tela Vendas pergunta em que dia o
+pedido nasceu. O `order` grava o dia no pedido desde a fatia 4 do marco 3, e não o recalcula: o valor vem do `merchant`, que continua a ser
+quem o calcula (ADR-046 §6).

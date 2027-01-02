@@ -156,6 +156,8 @@ ADR-013 mandou construir.
    balanceamento, ou a forma esperada é outra?
 5. A retenção de **24 meses de inatividade** para o contato é adequada à
    finalidade, ou é longa demais para a hipótese B?
+6. **Contar os clientes que pararam de pedir**, ou listá-los com nome e telefone para o comerciante os chamar
+   de volta (ADR-097, Decisão 4): cabe na hipótese B, pede um teste próprio, ou pede consentimento?
 
 ---
 

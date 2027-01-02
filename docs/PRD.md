@@ -323,6 +323,21 @@ A H4.6 se soma à H1.2, que o marco 1 entrega com a entrega e a retirada.
   > — depende do fechamento de caixa da loja, que está nomeado em
   > `docs/dominio/liquidacao.md` §10: é do `settlement-service`, e vem depois do marco 6, salvo se a rodada dele decidir o contrário (ADR-096).
 
+**H7.4** Como comerciante, quero ver o que as minhas vendas dizem, para decidir o que comprar, que preço cobrar e quando abrir.
+- Quanto vendi no dia, na semana e no mês, comparado com o período anterior (ADR-097)
+  - *Verificável:* QUANDO quem tem a permissão de ver vendas abre a tela, O SISTEMA DEVE somar os pedidos concluídos das três modalidades, pelo `totalEfetivo` sem a gorjeta, com a taxa de entrega à parte, no dia operacional em que o pedido nasceu; DEVE dizer à parte quanto falta receber, com o Pix que espera confirmação separado do não recebido; DEVE comparar o dia com o mesmo dia da semana anterior até a mesma hora, e a semana e o mês com os anteriores até o mesmo ponto; e, se não houver período anterior, DEVE dizê-lo em vez de mostrar zero.
+- O que mais sai e o que quase não sai
+  - *Verificável:* QUANDO o lojista abre essa pergunta, O SISTEMA DEVE listar os produtos por quantidade e por valor, com os do cardápio que não venderam nenhum; e a pizza de dois sabores DEVE contar meia para cada sabor.
+- Em que dia da semana e em que hora a loja vende mais, no fuso da loja
+  - *Verificável:* PARA um pedido que nasceu às 01:30 de domingo, O SISTEMA DEVE contá-lo no sábado, à 01h, mesmo que ele tenha sido encerrado noutro dia.
+- O que se deixou de vender: os cancelados, por motivo e valor, e o que acabou, em quantas vezes, e a hora em que acabou e voltou
+  - *Verificável:* QUANDO um produto ou uma opção acaba e volta, O SISTEMA DEVE guardar as duas horas; e NÃO DEVE mostrar um valor de venda perdida, porque ninguém o sabe.
+- Quantos clientes costumavam pedir e pararam
+  - *Verificável:* O SISTEMA DEVE mostrar o número, e NÃO DEVE mostrar nome nem telefone. *Só se constrói depois da resposta do advogado* (`docs/operacao/revisao-juridica.md`, 3.2).
+- Quem não tem a permissão de ver vendas não vê a tela, e a rota responde 403
+
+A tela não substitui o fechamento: ela diz quanto se vendeu, e ele, quanto entrou pelas entregas (H7.3).
+
 ### E8 — Canal WhatsApp
 
 **H8.1** Como cliente, quero pedir pelo WhatsApp sem instalar nada.
@@ -436,7 +451,7 @@ Cada marco entrega valor operável, não uma camada técnica.
 | **3** | Painel de pedidos e ciclo de preparo | Receber e acompanhar pedidos numa tela, e somar a conta da mesa | H4.1, H4.4, H4.5, H4.6 |
 | **4** | Liquidação presencial, troco e Pix confirmado | Registrar como cada pedido foi pago de verdade, e fechar a conta da mesa | H5.1, H5.2, H5.3, H5.4 |
 | **5** | Entregadores, vínculo, remuneração e despacho | Despachar e saber quem está com cada pedido | H6.1, H6.2, H6.3 |
-| **6** | **Fechamento de expediente** | Fechar o dia com extrato por entregador | H7.1, H7.2, H7.3 |
+| **6** | **Fechamento de expediente** | Fechar o dia com extrato por entregador, e saber o que as vendas dizem | H7.1, H7.2, H7.3, H7.4 |
 | **7** | Canal WhatsApp determinístico — **o 7a vem logo depois do marco 3** (ADR-083) | Receber pedido pelo WhatsApp com menu numerado | 7a: H4.2, H8.1, H8.2 · 7b: H8.3 |
 | **8** | Pagamento online e emissão fiscal | Cobrar antecipado e emitir documento | H10.1 |
 | **9** | Atendimento assistido e escalonamento — **vem antes do 8** (ADR-091) | Atender sozinho a maior parte dos pedidos | H9.1, H9.2, H9.3 |

@@ -26,7 +26,7 @@
 | 022 | A remuneração do entregador pertence ao vínculo | ✅ aceita |
 | 023 | Fronteira `order` × `payment`: pedido é dono do registro | ✅ aceita |
 | 024 | Desconto de retirada, não preço por modalidade | ✅ aceita · **emendada** (07/10/2026: o `cotar` é marco 3, e o prazo desta decisão vai com ele) · **emendada** (22/11/2026: o prazo chegou, e a decisão está confirmada) · **emendada** (30/12/2026: são três modalidades, e o preço continua um só — R-25) |
-| 025 | Fuso horário do estabelecimento e o dia operacional | ✅ aceita · **emendada** (26/09/2026: um evento de abertura por dia operacional — ADR-046) · **emendada** (12/12/2026: a numeração reinicia a cada dia operacional) · **emendada** (27/12/2026: o fuso só troca com a loja fechada — ADR-092) |
+| 025 | Fuso horário do estabelecimento e o dia operacional | ✅ aceita · **emendada** (26/09/2026: um evento de abertura por dia operacional — ADR-046) · **emendada** (12/12/2026: a numeração reinicia a cada dia operacional) · **emendada** (27/12/2026: o fuso só troca com a loja fechada — ADR-092) · **emendada** (02/01/2027: a tela Vendas é o quinto lugar que usa o dia operacional — R-27) |
 | 026 | Fila morta, retentativa e reprocessamento | ✅ aceita · **emendada** (29/09/2026: consumidor de invalidação não tem retentativa nem fila morta) · **emendada** (10/10/2026: recusa definitiva vai à fila morta na primeira entrega) |
 | 027 | O que conta como mudança compatível num evento | ✅ aceita · **emendada** (17/10/2026: a exceção do §2, medida no primeiro valor novo num enum publicado) |
 | 028 | Pedido mínimo por modalidade, sobre o subtotal dos itens | ✅ aceita · **emendada** (30/12/2026: o consumo no local não tem pedido mínimo — R-25) |
@@ -97,8 +97,9 @@
 | 094 | A pizza de dois sabores: a seção liga, a loja escolhe a conta, e a média é o padrão | ✅ aceita · **emenda a 018, a 086 e a 088** · **emendada** (27/12/2026: a escolha da pizza inteira custa o maior preço — E-14) · **emendada** (28/12/2026: a configuração tem tela — W-M) · **emendada** (28/12/2026: o critério se divide entre os marcos 2 e 3 — R-24) |
 | 095 | Encerrar o pedido é um toque, e o que ficou aberto aparece quando a loja fecha | ✅ aceita |
 | 096 | A loja serve no local, e a mesa tem uma conta | ✅ aceita · **emenda a 009, a 024, a 028 e a 086** |
+| 097 | As vendas respondem perguntas, e cada serviço conta o que é dele | ✅ aceita |
 
-**Noventa e três escritas, duas sem objeto — estas com registro próprio desde
+**Noventa e quatro escritas, duas sem objeto — estas com registro próprio desde
 25/08/2026 —, nenhuma a escrever.**
 
 ## Onde mora o quê

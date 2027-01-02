@@ -141,6 +141,9 @@ MARCAR_DISPONIBILIDADE
 > colaborador convidado com as dez não entra, nem o administrador promovido depois: papel não é
 > lista de permissões.
 
+> **`VER_VENDAS` abre a tela Vendas**, da H7.4, no marco 6 (ADR-097). Nenhuma rota a exige hoje, e o menu do painel não a liga
+> a tela nenhuma.
+
 > **`GERENCIAR_JORNADA` é acréscimo ao PRD**, e está marcado como tal. Abrir
 > turno, registrar adiantamento e fechar jornada mexem em dinheiro e não cabem
 > em nenhuma das permissões de H2.1 — `VER_VENDAS` é leitura, `VER_ENTREGA` é

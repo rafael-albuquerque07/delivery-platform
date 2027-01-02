@@ -126,6 +126,9 @@ calabresa".
 regra — quem transformar isso em bloqueio quebra a operação de quem usa o estado
 para dizer "vai até umas dez da noite".
 
+**O estado é o de agora, e a história dele não se guarda.** A partir do marco 6, cada mudança fica registrada, com a hora e sem dizer quem
+marcou, para a tela Vendas mostrar quantas vezes um item acabou, e a hora em que acabou e voltou (ADR-097, Decisão 6).
+
 ### A reativação automática, e por que ela não é um cron
 
 O PRD é explícito sobre o valor disto:
