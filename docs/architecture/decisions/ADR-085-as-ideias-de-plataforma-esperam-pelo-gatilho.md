@@ -1,6 +1,6 @@
 # ADR-085 — As ideias de plataforma esperam pelo gatilho
 
-- **Status:** aceita · **emendada em 17/11/2026**: a conversa fiscal entra no repositório (R-15)
+- **Status:** aceita · **emendada em 17/11/2026**: a conversa fiscal entra no repositório (R-15) · **emendada em 02/01/2027**: as portas para quem é de fora ganham regra, e um segundo momento (R-28)
 - **Data:** 17/11/2026
 - **Rodada:** R-14
 - **Relacionada:** ADR-027 (compatibilidade de eventos), ADR-056 (recurso de outra loja é 404),
@@ -108,3 +108,11 @@ comerciante.
 
 A conversa sobre emissão fiscal citada no Contexto está registrada na proposta `docs/propostas/emissao-fiscal-onde-mora-o-certificado.md`, que
 entrou no repositório nesta rodada. O corpo fica como está.
+
+## Emenda de 02/01/2027, R-28 — as portas para quem é de fora ganham regra, e um segundo momento
+
+O último gatilho desta ADR espera *"o primeiro comerciante que pedir para integrar outro sistema"*. **Ele continua valendo, e ganha
+companhia:** pela ADR-098, o fim do marco 6 também abre a pergunta, mesmo sem ninguém pedir.
+
+A ADR que esse gatilho pede, sobre o produto virar plataforma, começa das cinco regras da ADR-098: uma regra só, conexão por loja e com
+permissão, leitura primeiro, nenhum dado de cliente, e a data de reavaliar.

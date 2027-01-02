@@ -47,3 +47,4 @@ pipeline o tinha apontado antes dela.
 | R-25 | 30/12/2026 | v1 | não | 4 · 1 | 2 (—, revisor; —, revisor) |
 | R-26 | 02/01/2027 | v3 | não | 4 · 1 | 1 (W-F, revisor) |
 | R-27 | 02/01/2027 | v1 | não | 4 · 1 | zero |
+| R-28 | 02/01/2027 | v1 | não | 4 · 1 | zero |

@@ -167,6 +167,7 @@ contador** — e a proposta da emissão fiscal já conta com que o lojista tenha
 celular (`PRD.md`:61 e :62, a Marli). O que um sistema de retaguarda faria por integração, aqui
 cabe numa exportação — uma planilha e um documento para ler — que ele manda a quem fecha as contas
 dele. **Uma API para sistemas de gestão não é candidata**: não há do outro lado quem a chame.
+*Reaberta pela ADR-098: a pergunta volta no fim do marco 6, e até lá a exportação é o caminho.*
 
 **O que a rodada que desenhar o formato pesa:**
 
@@ -194,7 +195,7 @@ contador pertence ao segundo, mas o formato nasce no primeiro. O gatilho pega o 
   de um template aprovado (`conversa.md`:272), e se paga: é do 7a. *O consentimento é juízo de quem
   escreveu, não fonte.*
 - **Uma API para sistemas de gestão** do comerciante. A seção 5 diz por quê — *juízo de quem escreveu,
-  sobre o comerciante da persona*.
+  sobre o comerciante da persona*. A ADR-098 a reabre no fim do marco 6.
 - **Um código curto além do número do dia**, para a conferência entre cozinha, balcão e
   entregador. O número da P-7 já faz a conferência dentro da loja, e a via do entregador imprime
   nome e telefone de qualquer forma — o código não tiraria dado pessoal do papel.

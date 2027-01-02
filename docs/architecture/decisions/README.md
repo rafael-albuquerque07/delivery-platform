@@ -85,7 +85,7 @@
 | 082 | A segunda tela da CONFIGURAR_LOJA, e o zero que não é ausência | ✅ aceita · **emendada** (27/12/2026: a seção tem nove blocos, e os rótulos, um módulo — W-L) |
 | 083 | A primeira porta do pedido é o painel, e o canal vem logo depois | ✅ aceita |
 | 084 | O método vira skill obrigatória do repositório | ✅ aceita · **emendada** (17/11/2026: o critério aponta para o teste) · **emendada** (18/11/2026: o revisor de pacote) · **emendada** (18/11/2026: o subagente é do repositório) · **emendada** (22/11/2026: o revisor de diff) · **emendada** (22/11/2026: o pacote aplicado fica no repositório) · **emendada** (23/11/2026: a busca no Git Bash e fora das rodadas, e a versão no §0) · **emendada** (23/11/2026: a guarda do Bash) · **emendada** (25/11/2026: o auditor de marco) · **emendada** (13/12/2026: a fonte entre aspas e a busca no repositório inteiro) · **emendada** (28/12/2026: cada rodada deixa a sua linha de medidas — S-13) |
-| 085 | As ideias de plataforma esperam pelo gatilho | ✅ aceita |
+| 085 | As ideias de plataforma esperam pelo gatilho | ✅ aceita · **emendada** (02/01/2027: as portas para quem é de fora ganham regra, e um segundo momento — R-28) |
 | 086 | O marco 3 em fatias | ✅ aceita · **emendada** (18/11/2026: a fatia 1 são duas consultas — ADR-087) · **emendada** (22/11/2026: a fatia 2 decidida — ADR-088) · **emendada** (23/11/2026: a fatia 3 decidida) · **emendada** (12/12/2026: a impressão entra no marco 3) · **emendada** (27/12/2026: o meio a meio vem antes da fatia 4 — ADR-093) · **emendada** (27/12/2026: o que a fatia 4 e a tela herdam do meio a meio — ADR-094) · **emendada** (27/12/2026: a linha não guarda o preço da borda cobrada pelo outro sabor — E-14) · **emendada** (30/12/2026: o consumo no local entra nas fatias, e a fatia 4 decide o aceite automático — R-25) · **emendada** (02/01/2027: a fatia 4 grava desde o primeiro pedido o que as métricas vão ler — R-26) |
 | 087 | A operação da loja e as condições do pedido, em duas consultas | ✅ aceita |
 | 088 | A cotação do catálogo: a loja na URL, o vínculo basta, e o 409 traz tudo o que caiu | ✅ aceita · **emendada** (27/12/2026: a cotação do meio a meio — ADR-094) |
@@ -98,8 +98,9 @@
 | 095 | Encerrar o pedido é um toque, e o que ficou aberto aparece quando a loja fecha | ✅ aceita |
 | 096 | A loja serve no local, e a mesa tem uma conta | ✅ aceita · **emenda a 009, a 024, a 028 e a 086** |
 | 097 | As vendas respondem perguntas, e cada serviço conta o que é dele | ✅ aceita |
+| 098 | Uma regra por trás, e várias portas na frente: MCP, API, webhook e integração própria | ✅ aceita · **emenda a 085** |
 
-**Noventa e quatro escritas, duas sem objeto — estas com registro próprio desde
+**Noventa e cinco escritas, duas sem objeto — estas com registro próprio desde
 25/08/2026 —, nenhuma a escrever.**
 
 ## Onde mora o quê

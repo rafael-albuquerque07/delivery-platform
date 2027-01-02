@@ -519,6 +519,7 @@ Detalhados no documento de arquitetura; resumidos aqui pelo que afeta a experiê
 - **Confiabilidade financeira.** Nenhuma entrega, retirada ou conta de mesa é concluída sem liquidação registrada, com método efetivo, valor efetivo e responsável pela custódia identificados.
 - **Isolamento entre estabelecimentos.** Nenhum dado atravessa a fronteira de uma loja, mesmo com o identificador conhecido.
 - **Continuidade.** Falha do canal externo não impede operar pelo painel e pelo balcão.
+- **Uma regra, várias portas.** O painel, a conversa e qualquer porta para outro sistema — MCP, API, webhook ou integração própria — chamam a mesma regra de negócio. Quem é de fora e age pela loja entra com a permissão que ela deu (ADR-098).
 - **Desempenho percebido.** O painel responde em pico de pedidos; a fila é a tela mais otimizada do produto.
 - **Privacidade.** Endereço, telefone e conteúdo de conversa tratados como dado pessoal, com retenção por finalidade.
 - **Auditoria.** Alterações em produto, preço, equipe, pedido e liquidação são rastreáveis.

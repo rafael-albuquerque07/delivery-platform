@@ -26,7 +26,7 @@
 | **A loja vem do número de destino** da conversa | `conversa.md`, V6 |
 | O áudio é descartado depois da transcrição, e a coordenada exata não é gravada nem logada | ADR-013 §4; `conversa.md`, V9 |
 | **A vitrine é de uma loja, nunca uma lista de lojas** | `o-cardapio-por-link.md` §2 |
-| **O primeiro comerciante que pedir para integrar outro sistema** abre a ADR que decide se o produto vira plataforma | ADR-085; razão, linha 128 |
+| **O primeiro comerciante que pedir para integrar outro sistema** abre a ADR que decide se o produto vira plataforma; e o fim do marco 6 abre a da primeira porta | ADR-085 e ADR-098; razão, linhas 128 e 165 |
 
 ## 2. O que a pesquisa achou — com o grau de certeza de cada coisa
 
@@ -121,7 +121,7 @@ Nos dois primeiros, os botões da loja chegam ao cliente e a V3 fica de pé. O t
 
 | Lugar | De quem é o agente | O que ele faria aqui | Esta proposta |
 |---|---|---|---|
-| **1 · O agente do comerciante** | do dono da loja (Duet, Dots, Grok Bot, OpenBot) | *"quanto vendi hoje?"*, *"marca a pizza como acabou"* | **espera.** O gatilho já existe: razão, linha 128. Entraria como mais um membro, só com as permissões que a loja lhe der |
+| **1 · O agente do comerciante** | do dono da loja (Duet, Dots, Grok Bot, OpenBot) | *"quanto vendi hoje?"*, *"marca a pizza como acabou"* | **espera.** Os gatilhos já existem: razão, linhas 128 e 165, e as regras estão na ADR-098. Entraria como mais um membro, só com as permissões que a loja lhe der |
 | **2 · O agente do cliente** | de quem compra (Muse) | achar a loja que o cliente nomeou, ler o cardápio, montar o pedido e escrever para a loja | **entra pelo canal, no 7a.** O conector é uma segunda porta, e só se um comerciante pedir |
 | **3 · O atendente da loja** | da loja | conversar com o cliente no número dela | **é nosso**, nos marcos 7 e 9. O concorrente deste lugar é o Meta Business Agent, e não o Muse |
 
