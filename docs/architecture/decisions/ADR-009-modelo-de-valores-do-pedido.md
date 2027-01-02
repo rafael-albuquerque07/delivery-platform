@@ -1,7 +1,7 @@
 # ADR-009 — Modelo de valores do pedido
 
 **Status:** Aceita — 16/08/2026 · **emendada em 21/08/2026** pela arquitetura v1.1 · **emendada em
-27/09/2026**: em MongoDB, `Money` grava como dois textos · **emendada em 30/12/2026**: a modalidade ganha o consumo no local (R-25)
+27/09/2026**: em MongoDB, `Money` grava como dois textos · **emendada em 30/12/2026**: a modalidade ganha o consumo no local (R-25) · **emendada em 02/01/2027**: o cartão vira débito, crédito e vale (R-29)
 **Relacionada:** ADR-018 (snapshot dos itens), ADR-020 (taxa por área), ADR-022 (remuneração do entregador)
 **Substitui internamente:** a referência à ADR-019, revogada
 **Premissas do PRD que sustentam esta decisão:** P1, P2, P5
@@ -307,3 +307,11 @@ do pagamento dele é a conta da mesa, e o nome desse valor a fatia 4 da ADR-086 
 
 **A taxa de serviço da mesa não é o `serviceFee` que esta ADR tirou.** Aquele era comissão da plataforma sobre a venda, e continua
 fora. Esta é cobrada pela loja, e a plataforma não recebe nada dela. Mora na conta da mesa, e não no pedido.
+
+## Emenda de 02/01/2027, R-29 — o cartão vira débito, crédito e vale
+
+**A árvore diz `CARTAO` no método declarado e no liquidado, e passam a ser três** (ADR-099): `DEBITO`, `CREDITO` e `VALE`. A
+`referenciaExterna` continua recebendo o número do comprovante, que à mão é opcional.
+
+**O resto não muda:** os dois métodos continuam separados, e podem diferir. Declarar débito e pagar no crédito pode acontecer, e nenhuma validação
+exige que coincidam.

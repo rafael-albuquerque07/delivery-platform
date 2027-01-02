@@ -292,3 +292,9 @@ três coisas mudam nele:
   itens 1.4 e 2.5). **Vale para todo pedido entregue, de qualquer valor?** O pedido não guarda esse dado.
 
 O plano está em `docs/propostas/pronto-para-vender.md`, §5.
+
+## Emenda de 02/01/2027, R-29 — o pagamento eletrônico ligado à nota
+
+**A §4 ganha outra pergunta para o contador.** A Sefaz-PE diz que o comprovante do cartão, *"ou outro instrumento de pagamento
+eletrônico"*, tem de estar ligado à emissão da NFC-e, e dispensa o Simples e o MEI (o mesmo documento da emenda anterior, item 1.6).
+**A dispensa vale para a loja do piloto, no estado dela? E o Pix entra em "outro instrumento"?** A ADR-099 diz o que depende disso.

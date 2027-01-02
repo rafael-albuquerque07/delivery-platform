@@ -63,6 +63,9 @@ o caminho.
 
 ## 3. Os vales entre os métodos declarados
 
+> **Decidida em 02/01/2027 (ADR-099).** O Rafael escolheu a **B**, um vale só, e dividiu o cartão em débito e crédito. O que segue é como a
+> questão estava, e o candidato dela era a **A**. As outras duas questões do gatilho continuam abertas.
+
 **O que existe.** O `merchant` aceita três métodos — `MetodoPagamento`: `DINHEIRO`, `CARTAO`,
 `PIX` —, numa matriz por modalidade (`estabelecimento.md`, *"Modalidades e métodos aceitos"*). A
 coluna é `VARCHAR(16)` (`V1__cria_estabelecimento.sql`:51); o contrato do `merchant` lista os três

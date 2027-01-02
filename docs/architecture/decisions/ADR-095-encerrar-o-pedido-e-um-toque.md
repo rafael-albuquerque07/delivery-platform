@@ -1,6 +1,6 @@
 # ADR-095 — Encerrar o pedido é um toque, e o que ficou aberto aparece quando a loja fecha
 
-- **Status:** aceita
+- **Status:** aceita · **emendada em 02/01/2027**: o botão do cartão são três (R-29)
 - **Data:** 30/12/2026
 - **Rodada:** R-25
 - **Relacionada:** ADR-009 (o método declarado e o liquidado), ADR-086 §4 (no marco 3 nenhum pedido termina com sucesso),
@@ -77,3 +77,9 @@ cobrança criada.
 
 **A primeira rodada que desenhar o marco 5.** Ela resolve a ordem entre os dois marcos: o 5 entrega o despacho, e a T16 pede
 jornada aberta, que é do marco 6 (H7.1).
+
+## Emenda de 02/01/2027, R-29 — o botão do cartão são três
+
+A Decisão 1 dá como exemplo *"Dinheiro, Cartão, Pix"*. Com a ADR-099, são Dinheiro, Débito, Crédito, Vale e Pix, e a loja mostra só os que
+aceita. Registrado à mão, o toque encerra, como está escrito; na conta da mesa, registra a parte (ADR-096). **Com a maquininha ligada, no marco 8, o toque nas três manda o valor, e quem
+encerra é o aviso de aprovado.**

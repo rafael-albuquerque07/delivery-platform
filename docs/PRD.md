@@ -249,10 +249,10 @@ A H4.6 se soma à H1.2, que o marco 1 entrega com a entrega e a retirada.
 **H5.1** Como comerciante, quero registrar como cada pedido foi efetivamente pago.
 - Momento do pagamento: online, na entrega, na retirada ou na conta da mesa
 - **Método declarado** — o que o cliente disse que pagaria — registrado separadamente do **método liquidado** — o que de fato aconteceu
-- Métodos presenciais: dinheiro, cartão na maquininha, Pix na entrega
+- Métodos presenciais: dinheiro; débito, crédito e vale na maquininha; Pix na entrega
 - Não recebido é registro válido e explícito, nunca ausência de registro
 - Encerrar o pedido é um toque: cada forma de pagamento é um botão, e o toque registra o pagamento e encerra (ADR-095)
-  - *Verificável:* QUANDO o atendente toca numa forma de pagamento de um pedido que pode ser concluído, O SISTEMA DEVE gravar a liquidação, com o valor devido, a forma do botão e o responsável pela custódia — no Pix, usar a que nasceu com a cobrança —, e concluir o pedido na mesma transação; DEVE destacar a forma que o cliente declarou; e DEVE oferecer, à parte, pagar em duas formas, outro valor e não recebido. *Para o pedido de entrega, entra a partir do marco 6* (ADR-095).
+  - *Verificável:* QUANDO o atendente toca numa forma de pagamento de um pedido que pode ser concluído, O SISTEMA DEVE gravar a liquidação, com o valor devido, a forma do botão e o responsável pela custódia — no Pix, usar a que nasceu com a cobrança —, e concluir o pedido na mesma transação; DEVE destacar a forma que o cliente declarou; e DEVE oferecer, à parte, pagar em duas formas, outro valor e não recebido. *Para o pedido de entrega, entra a partir do marco 6* (ADR-095). Com a maquininha ligada, vale a H5.6.
 - Os pedidos que ficaram abertos aparecem numa lista só, e o painel avisa quando a loja fecha (ADR-095)
   - *Verificável:* QUANDO o atendente abre a lista, O SISTEMA DEVE mostrar todos os pedidos da loja que não terminaram, de qualquer status e de qualquer dia, o mais antigo primeiro, oferecendo em cada um só o que a tabela de transições permite no estado dele: encerrar, cancelar ou registrar a tentativa frustrada; o pedido de mesa se encerra pela conta (H5.4); e, QUANDO a loja fecha pelo horário e sobra algum, O SISTEMA DEVE destacar quantos são, sem impedir nada.
 
@@ -278,6 +278,23 @@ A H4.6 se soma à H1.2, que o marco 1 entrega com a entrega e a retirada.
 - A conta só fecha com tudo registrado, e os pedidos dela terminam juntos
   - *Verificável:* ENQUANTO faltar parte sem registro de pagamento, ou de não recebido, O SISTEMA NÃO DEVE fechar a conta nem concluir pedido nenhum dela; e, QUANDO fecha, DEVE concluir todos na mesma transação.
 - *Entra a partir do marco 4* (ADR-096)
+
+**H5.5** Como atendente, quero registrar o que passou na maquininha sem misturar débito, crédito e vale.
+- Débito, crédito e vale são três formas de pagamento, e a loja mostra só as que aceita em cada modalidade (ADR-099)
+  - *Verificável:* QUANDO o atendente toca em uma das três, O SISTEMA DEVE registrar o valor como recebido pela loja, e não pelo entregador, e encerrar o pedido como a H5.1 manda, ou registrar a parte da conta da mesa (H5.4).
+- O número do comprovante pode ser anotado, e nunca é obrigatório
+  - *Verificável:* QUANDO o atendente não o informa, O SISTEMA DEVE encerrar assim mesmo; e NUNCA DEVE pedir nem guardar número de cartão.
+- A soma do dia sai separada por forma, para comparar com o extrato da maquininha — *Entra a partir do marco 6*, com o alcance da H7.3
+
+**H5.6** Como atendente, quero que o valor do pedido apareça sozinho na maquininha.
+- A loja liga a maquininha dela, e o dinheiro cai na conta dela no provedor (ADR-099)
+  - *Verificável:* QUANDO o atendente toca em débito, crédito ou vale com a maquininha ligada, O SISTEMA DEVE enviar o valor devido, e SÓ DEVE registrar e encerrar quando o provedor avisar que foi aprovado.
+- Recusado, cancelado ou sem resposta não é pago
+  - *Verificável:* QUANDO o provedor recusa, a cobrança expira ou a resposta não chega, O SISTEMA DEVE deixar o pedido aberto, com o motivo à vista, e DEVE oferecer tentar de novo, trocar a forma e registrar à mão.
+- O mesmo pagamento não conta duas vezes
+  - *Verificável:* QUANDO o aviso chega depois do registro à mão da mesma operação, O SISTEMA DEVE juntá-lo ao que já existe; e, QUANDO o pedido foi pago de outra forma ou em outra operação, DEVE registrar as duas entradas e a devolução devida (ADR-030).
+- A loja que não liga a maquininha continua pela H5.5
+- *Entra a partir do marco 8* (ADR-099)
 
 ### E6 — Entregadores e despacho
 
@@ -449,11 +466,11 @@ Cada marco entrega valor operável, não uma camada técnica.
 | **1** | Conta, estabelecimento, equipe e permissões | Cadastrar a loja e o time, com poderes diferentes | H1.1, H1.2, H1.3, H2.1, H2.2 |
 | **2** | Cardápio com opções e disponibilidade qualitativa | Publicar o cardápio e marcar o que acabou | H3.1, H3.2 |
 | **3** | Painel de pedidos e ciclo de preparo | Receber e acompanhar pedidos numa tela, e somar a conta da mesa | H4.1, H4.4, H4.5, H4.6 |
-| **4** | Liquidação presencial, troco e Pix confirmado | Registrar como cada pedido foi pago de verdade, e fechar a conta da mesa | H5.1, H5.2, H5.3, H5.4 |
+| **4** | Liquidação presencial, troco e Pix confirmado | Registrar como cada pedido foi pago de verdade, e fechar a conta da mesa | H5.1, H5.2, H5.3, H5.4, H5.5 |
 | **5** | Entregadores, vínculo, remuneração e despacho | Despachar e saber quem está com cada pedido | H6.1, H6.2, H6.3 |
 | **6** | **Fechamento de expediente** | Fechar o dia com extrato por entregador, e saber o que as vendas dizem | H7.1, H7.2, H7.3, H7.4 |
 | **7** | Canal WhatsApp determinístico — **o 7a vem logo depois do marco 3** (ADR-083) | Receber pedido pelo WhatsApp com menu numerado | 7a: H4.2, H8.1, H8.2 · 7b: H8.3 |
-| **8** | Pagamento online e emissão fiscal | Cobrar antecipado e emitir documento | H10.1 |
+| **8** | Pagamento online, maquininha ligada e emissão fiscal | Cobrar antecipado, receber na maquininha sem digitar o valor e emitir documento | H5.6, H10.1 |
 | **9** | Atendimento assistido e escalonamento — **vem antes do 8** (ADR-091) | Atender sozinho a maior parte dos pedidos | H9.1, H9.2, H9.3 |
 | **10** | Controle quantitativo e substituição de item | Operar minimercado com contagem de estoque | H3.3, H4.3 |
 | **11** | Rastreamento e telemetria — **condicionado pelo §7** | Mostrar a entrega no mapa | — |
@@ -465,7 +482,7 @@ a primeira porta por onde um pedido nasce é o lançamento no painel, a H4.5, qu
 que não depende de nada externo. Os números ficam como estão.
 
 **A ordem inteira, desde 27/12/2026 (ADR-091):** 1 · 2 · 3 · 7a · 4 · 5 · 6 · 7b · 9 · 8, a nota · **primeira venda** · 10 · 11.
-O pagamento online, que também é do 8, não segura a venda.
+O pagamento online, que também é do 8, não segura a venda, nem a maquininha ligada (ADR-099).
 O cardápio e a loja ganham edição antes da fatia 4 do marco 3 (ADR-090).
 
 **A coluna "Histórias"** segue, nesta ordem: a anotação *"Entra a partir do marco N"* da própria

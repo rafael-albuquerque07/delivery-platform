@@ -48,3 +48,4 @@ pipeline o tinha apontado antes dela.
 | R-26 | 02/01/2027 | v3 | não | 4 · 1 | 1 (W-F, revisor) |
 | R-27 | 02/01/2027 | v1 | não | 4 · 1 | zero |
 | R-28 | 02/01/2027 | v1 | não | 4 · 1 | zero |
+| R-29 | 02/01/2027 | v1 | não | 4 · 1 | zero |

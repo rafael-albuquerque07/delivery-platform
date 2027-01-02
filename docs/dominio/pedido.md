@@ -426,6 +426,9 @@ evento — invariante 7 do `CLAUDE.md`.
   (ADR-086, emenda da R-25).
 - **O dia operacional e a hora da loja em que o pedido nasceu** (ADR-097, Decisão 1). A árvore acima
   não os tem. A fatia 4 os escreve aqui, com o dia vindo do `merchant`, para a tela Vendas do marco 6.
+- **`DEBITO`, `CREDITO` e `VALE` no lugar do `CARTAO`** (ADR-099). A árvore da `Liquidacao` e o método
+  declarado ainda dizem `CARTAO`. A fatia 4 os escreve aqui, e decide o que se declara quando o
+  cliente só diz "cartão".
 - **O toque errado ao encerrar** (ADR-095). Nenhuma transição sai de `ENTREGUE` nem de `RETIRADO`,
   e o `Ajuste` corrige valor, não forma de pagamento. A primeira rodada do marco 4 decide.
 - **Política de quantas tentativas de entrega.** É configuração por

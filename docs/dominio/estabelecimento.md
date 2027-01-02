@@ -583,6 +583,9 @@ foi de fato declarado e liquidado.
 formas de pagar na mesma matriz e o pedido mínimo sempre em zero. Entra na rodada de antes da fatia 4
 do marco 3.
 
+**O `CARTAO` vai virar três: `DEBITO`, `CREDITO` e `VALE`** (ADR-099). Está decidido e sem código, e entra na mesma
+rodada do consumo no local. A loja que aceita `CARTAO` passa a aceitar débito e crédito.
+
 **Não existe campo `modalidadesAceitas`.** A loja aceita a modalidade se há
 entrada para ela no mapa: `modalidadesAceitas` é `metodosPorModalidade.keySet()`,
 derivado. Os dois campos existiam lado a lado, e as chaves de um eram os

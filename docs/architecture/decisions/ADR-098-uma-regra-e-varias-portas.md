@@ -1,6 +1,6 @@
 # ADR-098 — Uma regra por trás, e várias portas na frente: MCP, API, webhook e integração própria
 
-- **Status:** aceita
+- **Status:** aceita · **emendada em 02/01/2027**: a maquininha ligada ganha marco (R-29)
 - **Data:** 02/01/2027
 - **Rodada:** R-28
 - **Relacionada:** ADR-085 (as ideias de plataforma — emendada por esta), ADR-011 (a permissão por vínculo), ADR-013 (o dado pessoal),
@@ -106,3 +106,8 @@ o que acontece a ela quando quem a criou sai da loja. **O agente do cliente**, q
 
 **O fim do marco 6, mesmo que nenhum comerciante tenha pedido.** Aí uma ADR escolhe que porta se constrói primeiro, ou nenhuma, e resolve com
 que credencial quem é de fora entra, à luz da ADR-045 e da regra do MCP sobre o token.
+
+## Emenda de 02/01/2027, R-29 — a maquininha ligada ganha marco
+
+A Decisão 1 lista as integrações próprias que já têm marco. **A maquininha ligada ao sistema entra na lista, no marco 8** (ADR-099). Segue a regra 1 e o
+documento dela, como as outras.

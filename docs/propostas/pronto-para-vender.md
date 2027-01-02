@@ -82,7 +82,7 @@ Pix é do lojista (R5) e nenhum XML se escreve à mão (R6).
 | 1 | a máquina de estados da nota contra uma SEFAZ simulada | só do Rafael |
 | 2 | o adaptador de um provedor por API, no ambiente de teste dele | só do Rafael |
 | 3 | as três perguntas do contador, e a leitura do art. 22 por um advogado | contador e advogado |
-| 4 | uma loja com CNPJ emitindo em homologação, e depois em produção | a loja do piloto e o contador dela |
+| 4 | uma loja com CNPJ emitindo em homologação, e depois em produção | a loja do piloto, do Simples ou MEI (ADR-091, emenda da R-29), e o contador dela |
 
 **A venda pede os quatro.** Os dois últimos não se resolvem com código, e por isso começam no marco 6, com o
 piloto.
@@ -112,7 +112,7 @@ piloto.
 grátis. **O preço da assinatura parte daqui.** *O provedor é um exemplo, e não a escolha dele; a página dele avisa que há
 outra tabela para 2027, que não foi aberta. O preço das mensagens veio de terceiros: a tabela da Meta não foi aberta.*
 
-**O que fica fora:** o pagamento online do marco 8, que não segura a venda (ADR-091). O Pix e o cartão caem na conta do lojista, e a
+**O que fica fora:** o pagamento online e a maquininha ligada, do marco 8, que não seguram a venda (ADRs 091 e 099). O Pix e o cartão caem na conta do lojista, e a
 plataforma cobrar em nome da loja continua atrás do portão do advogado.
 
 ## 6. O que não muda

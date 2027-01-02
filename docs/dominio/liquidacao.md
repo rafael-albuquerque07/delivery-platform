@@ -430,6 +430,9 @@ abertura.
   `GERENCIAR_JORNADA` definida em [`estabelecimento.md`](estabelecimento.md) §2.
   Se ela deve ser item concedível ou privilégio exclusivo de administrador
   continua em aberto.
+- **A soma do cartão por forma.** O `LC` e o `GC` da §4.1 citam `CARTAO`, que vira `DEBITO`, `CREDITO` e
+  `VALE` (ADR-099). O `LC` se divide em três, e o `GC` soma a gorjeta dos três e a do Pix, para o saldo
+  do entregador não mudar. A rodada do marco 6 escreve isso.
 - **Formato do extrato exportável** (H7.2). É apresentação.
 - **Fechamento de caixa da loja** (não do entregador), que consolida também
   vendas de balcão, pedidos retirados e contas de mesa (ADR-096). Escopo maior, e depende deste.

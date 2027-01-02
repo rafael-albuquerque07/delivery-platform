@@ -1,6 +1,6 @@
 # ADR-091 — Vende-se completo: o atendente e o fiscal vêm antes da primeira venda
 
-- **Status:** aceita · **emendada em 28/12/2026**: o cartão online cai na conta do lojista, como o Pix (R-23)
+- **Status:** aceita · **emendada em 28/12/2026**: o cartão online cai na conta do lojista, como o Pix (R-23) · **emendada em 02/01/2027**: a maquininha ligada entra no marco 8, e não segura a venda (R-29)
 - **Data:** 27/12/2026
 - **Rodada:** R-22
 - **Relacionada:** ADR-083 (a primeira porta é o painel, e o canal vem logo depois), ADR-075 (o 7a), ADR-013 (o dado da
@@ -87,3 +87,14 @@ cartão em nome do lojista levanta a mesma dúvida que criar a do Pix, e a pergu
 verdadeira, e não muda aqui. O valor `PLATAFORMA` do `responsavelCustodia` (ADR-009) fica sem caso que o use.
 
 **O que não muda:** o cartão na maquininha do lojista e o Pix na entrega, do marco 4.
+
+## Emenda de 02/01/2027, R-29 — a maquininha ligada entra no marco 8, e não segura a venda
+
+O marco 8 ganha a maquininha ligada ao sistema (ADR-099), ao lado do pagamento online e da nota. **Como o pagamento online, ela não
+segura a primeira venda.** O dinheiro cai na conta do lojista, como nas outras duas formas.
+
+Também como ele, não tem lugar marcado na ordem.
+
+**A loja do piloto é do Simples Nacional ou MEI.** *Decisão do Rafael, de 02/01/2027.* Em Pernambuco, pela leitura de quem escreveu a ADR-099, a
+que não é precisaria do pagamento ligado à nota para receber no balcão, na mesa ou na retirada, e aí a maquininha ligada seguraria a venda. O
+contador confirma a dispensa, com as perguntas que a proposta fiscal lista, quando a loja do piloto aceitar (linha 151 do razão).

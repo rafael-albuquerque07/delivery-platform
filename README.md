@@ -288,7 +288,7 @@ A numeração é a de [`docs/PRD.md`](docs/PRD.md) §10, e é a única que vale.
 | 5 | Entregadores, vínculo, remuneração e despacho | Despachar e saber quem está com cada pedido |
 | **6** | **Fechamento de expediente** | **Fechar o dia com extrato por entregador, e saber o que as vendas dizem** |
 | 7 | Canal WhatsApp determinístico | Receber pedido pelo WhatsApp com menu numerado |
-| 8 | Pagamento online e emissão fiscal | Cobrar antecipado e emitir documento |
+| 8 | Pagamento online, maquininha ligada e emissão fiscal | Cobrar antecipado, receber na maquininha sem digitar o valor e emitir documento |
 | 9 | Atendimento assistido e escalonamento | Atender sozinho a maior parte dos pedidos |
 | 10 | Controle quantitativo e substituição de item | Operar minimercado com contagem de estoque |
 | 11 | Rastreamento e telemetria | Mostrar a entrega no mapa |

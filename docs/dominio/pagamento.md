@@ -3,7 +3,7 @@
 **Serviço:** `payment-service` · **Status:** vigente (v1, 25/08/2026)
 **Fontes:** PRD §5 (P1), PRD §6 H4.4 e E5, Resposta v1.1 §5.3, ADR-023, ADR-009, ADR-010, ADR-030
 **Invariantes do `CLAUDE.md` que este documento detalha:** 1, 6, 7, 8
-**Entra no marco 4** — Pix confirmado de verdade. Cresce no marco 8 — cartão e cobrança antecipada
+**Entra no marco 4** — Pix confirmado de verdade. Cresce no marco 8 — cartão, cobrança antecipada e a maquininha ligada (ADR-099)
 
 Há uma frase no PRD que decide quase tudo o que está escrito aqui, e ela não
 está na seção de pagamento. Está na tabela de premissas:
@@ -394,6 +394,8 @@ vazio e começar a enfiar coisa nele.
   informação, não obrigação rastreada com prazo. Se o volume mostrar que
   devolução devida vira devolução esquecida, isso vira decisão — e provavelmente
   ADR.
+- **A maquininha ligada** (H5.6, ADR-099). O dinheiro dela passa pelo provedor e é pago na porta ou no
+  balcão, e a tabela da §5 não tem essa coluna. A rodada do marco 8 a escreve, com a cobrança e o aviso.
 - **Emissão fiscal** (H10.1, marco 8). Nasce do pedido concluído, e a relação
   dela com estorno é assunto de quando existir — há uma proposta, não uma decisão:
   `docs/propostas/emissao-fiscal-onde-mora-o-certificado.md`.
