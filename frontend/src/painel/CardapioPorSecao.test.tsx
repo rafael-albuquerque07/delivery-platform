@@ -337,6 +337,35 @@ describe('CardapioPorSecao — a escrita', () => {
     expect(within(calabresa).queryByRole('alert')).toBeNull();
   });
 
+  it('2.1c · no 403 ao criar a seção, diz que falta permissão', async () => {
+    servidor([PIZZAS], []);
+    montarComEscrita();
+    await userEvent.type(await screen.findByLabelText('Nova seção'), 'Bebidas');
+    chamarFalso.mockRejectedValue(new ErroDaApi(403, 'sem acesso a este estabelecimento'));
+    await userEvent.click(screen.getByRole('button', { name: 'Criar seção' }));
+
+    expect(
+      await screen.findByText('Você não tem permissão para criar seção nesta loja.'),
+    ).toBeInTheDocument();
+    expect(screen.queryByText('sem acesso a este estabelecimento')).toBeNull();
+  });
+
+  it('2.1c · no 403 ao publicar, diz que falta permissão, ao lado do produto', async () => {
+    servidor(
+      [PIZZAS],
+      [produto('1', 'Margherita', 's-piz', 0, { estadoDePublicacao: 'RASCUNHO', vendavel: false })],
+      () => Promise.reject(new ErroDaApi(403, 'sem acesso a este estabelecimento')),
+    );
+
+    montarComEscrita();
+    const linha = (await screen.findByText('Margherita')).closest('li') as HTMLElement;
+    await userEvent.click(within(linha).getByRole('button', { name: 'Publicar' }));
+
+    expect((await within(linha).findByRole('alert')).textContent).toBe(
+      'Você não tem permissão para publicar nesta loja.',
+    );
+  });
+
   it('D17 · o produto publicado não tem botão de publicar nem de despublicar', async () => {
     servidor([PIZZAS], [produto('1', 'Margherita', 's-piz', 0)]);
 

@@ -135,6 +135,21 @@ describe('NovoProduto', () => {
     expect((await screen.findByRole('alert')).textContent).toBe(frase);
   });
 
+  it('2.1c · no 403, diz que falta permissão, e o que foi digitado não se perde', async () => {
+    servidor([PIZZAS], () =>
+      Promise.reject(new ErroDaApi(403, 'sem acesso a este estabelecimento')),
+    );
+
+    montar();
+    await preencher();
+    await userEvent.click(screen.getByRole('button', { name: 'Criar produto' }));
+
+    expect((await screen.findByRole('alert')).textContent).toBe(
+      'Você não tem permissão para criar produto nesta loja.',
+    );
+    expect(screen.getByLabelText('Nome')).toHaveValue('Coca-Cola lata');
+  });
+
   it('C14 · a loja sem seção não é um beco: diz o que falta e oferece a volta', async () => {
     servidor([]);
 

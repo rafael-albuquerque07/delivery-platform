@@ -176,6 +176,17 @@ describe('ConvidarParaEquipe', () => {
     expect((await screen.findByRole('alert')).textContent).toBe(frase);
   });
 
+  it('2.1c · no 403, diz que falta permissão, e não o texto genérico do servidor', async () => {
+    chamarFalso.mockRejectedValue(new ErroDaApi(403, 'sem acesso a este estabelecimento'));
+
+    montar();
+    await preencherEEnviar();
+
+    expect((await screen.findByRole('alert')).textContent).toBe(
+      'Você não tem permissão para convidar nesta loja.',
+    );
+  });
+
   it('a recusa sai quando um campo muda', async () => {
     chamarFalso.mockRejectedValue(new ErroDaApi(400, 'telefone inválido'));
 
