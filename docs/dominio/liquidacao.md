@@ -318,7 +318,7 @@ os fechamentos cujo `diaOperacional` é o dia procurado.
 de entregador. Pedido retirado no balcão satisfaz I6 — a `Liquidacao` existe,
 o dinheiro entrou —, mas não gera lançamento nenhum e por isso não aparece
 aqui. Nem venda de balcão sem pedido, nem conta de mesa (ADR-096). O fechamento de caixa do
-estabelecimento, que consolidaria os dois, está no §9 e não tem dono.
+estabelecimento, que consolidaria os dois, está no §10: é deste serviço, e vem depois do marco 6, salvo se a rodada dele decidir o contrário (ADR-096).
 
 ---
 

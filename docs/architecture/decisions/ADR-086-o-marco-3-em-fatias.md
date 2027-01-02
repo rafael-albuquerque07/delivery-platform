@@ -1,6 +1,6 @@
 # ADR-086 — O marco 3 em fatias
 
-- **Status:** aceita · **emendada em 18/11/2026**: a fatia 1 são duas consultas (M3-1) · **emendada em 22/11/2026**: a fatia 2 decidida (M3-2) · **emendada em 23/11/2026**: a fatia 3 decidida (M3-3) · **emendada em 12/12/2026**: a impressão entra no marco 3 (P-7) · **emendada em 27/12/2026**: a linha não guarda o preço da borda cobrada pelo outro sabor (E-14) · **emendada em 30/12/2026**: o consumo no local entra nas fatias, e a fatia 4 decide o aceite automático (R-25)
+- **Status:** aceita · **emendada em 18/11/2026**: a fatia 1 são duas consultas (M3-1) · **emendada em 22/11/2026**: a fatia 2 decidida (M3-2) · **emendada em 23/11/2026**: a fatia 3 decidida (M3-3) · **emendada em 12/12/2026**: a impressão entra no marco 3 (P-7) · **emendada em 27/12/2026**: a linha não guarda o preço da borda cobrada pelo outro sabor (E-14) · **emendada em 30/12/2026**: o consumo no local entra nas fatias, e a fatia 4 decide o aceite automático (R-25) · **emendada em 02/01/2027**: a fatia 4 grava desde o primeiro pedido o que as métricas vão ler (R-26)
 - **Data:** 17/11/2026
 - **Rodada:** P-5
 - **Relacionada:** ADR-083 (a primeira porta do pedido é o painel), ADR-018 (a cotação), ADR-045 e
@@ -181,3 +181,13 @@ pedido novo já entra confirmado. *O Rafael quer a opção; a decisão é da fat
 - **o som e o destaque da H4.1 vão *"até alguém confirmar o pedido (T02)"*.** Sem esse toque, é preciso dizer quando o destaque sai;
 - **o pedido que o atendente lança** (H4.5) hoje também espera a T02;
 - **recusar deixa de ser possível:** depois do aceite, a saída é cancelar com motivo (T11).
+
+## Emenda de 02/01/2027, R-26 — a fatia 4 grava desde o primeiro pedido o que as métricas vão ler
+
+**O que não se grava no primeiro pedido não se reconstrói depois.** A fatia 4 guarda, em cada mudança
+de estado, **a hora e quem a fez**: o cliente, uma pessoa da loja, com o usuário, ou o sistema. *Decisão do Rafael, de 02/01/2027.*
+
+Isso responde quanto cada etapa demorou. Quantos pedidos passaram pelo canal sem ninguém intervir, que é a métrica do PRD §8.1, quem
+responde é a conversa. As métricas do fechamento são do marco 6.
+
+**Não é o histórico de alteração de preço e de cadastro**, que espera o primeiro lojista pagante (razão, linha 119).

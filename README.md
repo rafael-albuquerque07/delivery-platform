@@ -9,17 +9,15 @@ testes, container, contrato e pipeline próprios.
 > nasce numa conversa de WhatsApp. Se uma decisão parecer estranha, confira as
 > premissas em [`docs/PRD.md`](docs/PRD.md) §5 antes de "corrigir".
 
-**Estado: 19/10/2026, em `5208ae6`.** O `PRD.md` §10 define cada marco por uma coluna —
-*"o comerciante consegue"* —, e é por ela que este parágrafo se mede.
+**Estado: 02/01/2027, em `e5ca3b4`.** O `PRD.md` §10 define cada marco por uma coluna, *"o comerciante
+consegue"*, e a conta se faz critério por critério, com rota, tela, teste e uma pessoa que viu funcionar. As tabelas
+estão em [`docs/marcos/`](docs/marcos), e o que a pessoa viu, em
+[`docs/operacao/passagem-humana.md`](docs/operacao/passagem-humana.md).
 
-- **Marco 1, *cadastrar a loja e o time*:** a loja, **sim** — cumprida no navegador em
-  10/10, com os semeadores desligados, e cadastrada outra vez por uma pessoa no navegador em
-  19/10/2026, sem semeador. O time foi **exercido** em 19/10/2026, por uma pessoa em duas
-  contas: convite emitido, aceito, e a permissão filtrando o cardápio na tela — **com o
-  caminho do convite quebrado**: o aceite só registrou depois de a pessoa entrar na conta. Os
-  achados estão em [`docs/operacao/passagem-humana.md`](docs/operacao/passagem-humana.md).
-- **Marco 2, *publicar o cardápio e marcar o que acabou*:** **cumprido**, no navegador,
-  em 15/10.
+- **Marco 1, *cadastrar a loja e o time*:** [a tabela](docs/marcos/marco-1.md) diz o que falta.
+- **Marco 2, *publicar o cardápio e marcar o que acabou*:** [a tabela](docs/marcos/marco-2.md) diz o que falta.
+- **Marco 3, *receber e acompanhar pedidos*:** começou pelas peças que o pedido vai chamar
+  ([a tabela](docs/marcos/marco-3.md)). O pedido não tem código.
 
 O `identity` cadastra com verificação por telefone e emite o token. O `merchant` guarda
 estabelecimento, disponibilidade, áreas de entrega, equipe e convite, cria a loja e o
@@ -30,7 +28,8 @@ para cada rota. Os demais serviços são esqueleto.
 
 **Até 15/10 este parágrafo dizia *"marco 1 concluído (26/09/2026)"*, e isso nunca foi
 verdade:** o marco foi declarado medindo o que estava pronto, e não o que a coluna pedia.
-O erro está nomeado na ADR-060 e no registro do marco 1.
+O erro está nomeado na ADR-060 e no registro do marco 1. **E até 02/01/2027 ele dizia que o marco 2 estava
+*"cumprido, no navegador, em 15/10"*:** aquela passagem não deixou registro.
 
 **Este parágrafo leva data e commit porque ele envelhece.** Sem eles, ele carregava três
 números vencidos ao mesmo tempo. Para saber o estado de hoje, e não o do último commit que

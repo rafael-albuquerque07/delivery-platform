@@ -249,7 +249,7 @@ desligado por causa de orçamento.
 > A página oficial de preços da Meta que consegui ler **não confirma** essas
 > datas nem esses valores — ela cita apenas uma política para "AI Providers"
 > vigente desde 16/02/2026. Trate os números como indicativos e **reverifique na
-> fonte oficial antes do marco 7**. Uma correção minha: em conversa
+> fonte oficial antes do marco 7** — a ADR-075, na emenda da R-26, traz o que se leu depois. Uma correção minha: em conversa
 > anterior eu citei ~US$ 0,0068 e cobrança por token desde 01/08/2026; ambos
 > parecem incorretos.
 >

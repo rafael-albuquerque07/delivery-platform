@@ -31,7 +31,7 @@
 ## 2. O que a pesquisa achou — com o grau de certeza de cada coisa
 
 **Legenda:** 🟢 fonte da própria empresa · 🟡 só imprensa ou fornecedor · 🔴 não consegui ler a fonte.
-Tudo desta seção foi lido em 24/12/2026 e muda depressa.
+Tudo desta seção foi lido em 24/12/2026, salvo a §2.2, de 28/12/2026, e muda depressa.
 
 - 🟢 **O Muse chegou ao Brasil em 03/12/2026**, para maiores de 18 anos, no aplicativo, no `muse.ai` e
   no WhatsApp. É grátis *"para a maioria das necessidades do dia a dia"*, com planos pagos.
@@ -84,7 +84,7 @@ WhatsApp da loja**:
 | O mesmo bairro apareceu com dois nomes, um deles com *"Vila"* na frente | A normalização da `AreaDeEntrega` não junta os dois. A loja recusaria um vizinho |
 
 **O que falta saber:** de que número a mensagem sai, e em que conversa a resposta da loja chega. O Muse diz
-que envia se o cliente mandar, e isso não foi exercido.
+que envia se o cliente mandar, e isso não foi exercido. *Respondido em parte em 28/12/2026 (§2.2).*
 
 **O que ele acrescenta à vitrine do 7a:** nome, bairros atendidos, horário e contato, em texto. O sistema já
 guarda os quatro. Sem o endereço, que é escolha do lojista (§3.1), os bairros da `AreaDeEntrega` ainda
@@ -92,6 +92,30 @@ respondem *"entrega aqui?"*.
 
 **E uma lacuna que é nossa:** o horário do domínio é semanal (razão, linha 23). Uma loja que fecha em
 25/12 e 01/01 não tem onde escrever isso, e a vitrine diria *"aberta"*.
+
+### 2.2 · O mesmo caso, enviado de verdade, em 28/12/2026
+
+O Rafael mandou o Muse enviar o pedido, e depois o mudou duas vezes. **Continua sendo uma pessoa só, com uma loja só**, sem nome de loja, sem
+telefone e sem endereço. A loja ainda não tinha respondido quando isto foi escrito.
+
+**O que a §2.1 deixou por saber está respondido, para um dos caminhos.** O Muse ofereceu três:
+
+| Caminho | De que número sai | Exercido |
+|---|---|---|
+| o WhatsApp Web do cliente, aberto no navegador do Muse, com o código lido pelo aparelho dele | do cliente; a resposta da loja chega na conversa dele | sim |
+| um link com a mensagem pronta, e o cliente toca em enviar | do cliente | não |
+| um grupo com o cliente, a loja e o Muse | do Muse | não |
+
+Nos dois primeiros, os botões da loja chegam ao cliente e a V3 fica de pé. O terceiro não tem resposta aqui.
+
+| O que aconteceu | O que isso diz |
+|---|---|
+| A loja recebeu uma mensagem comum, sem sinal de que um agente a escreveu | O canal não distingue o agente do cliente, e não precisa |
+| Em doze minutos, o pedido virou meio a meio e ganhou um refrigerante, em três mensagens; a primeira foi apagada pelo cliente | Mudar o pedido é caso normal. Vale o resumo refeito inteiro, e não a soma das mensagens |
+| A correção dizia *"no endereço informado"*, e o endereço estava na mensagem apagada | Uma mensagem apagada não pode mudar o que já foi confirmado |
+| O tamanho da pizza não foi perguntado em nenhum momento; o do refrigerante, sim, com opções que o Muse não tirou de cardápio nenhum | Grupo obrigatório e opção são do cardápio da loja |
+| O horário da loja estava só na foto do perfil, e o Muse avisou apenas que era madrugada. Pela foto, ela não abria naquele dia | Horário em imagem é invisível para o agente; a vitrine o traz em texto |
+| O navegador do Muse, com a sessão aberta, alcança todas as conversas do cliente; e um aviso do próprio Muse apareceu como mensagem do cliente, fora da conversa com a loja | O risco é do cliente, e não da loja. O produto não pede nem usa esse acesso |
 
 ## 3. Os três lugares
 

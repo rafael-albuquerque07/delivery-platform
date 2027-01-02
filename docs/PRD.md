@@ -132,7 +132,7 @@ Requisitos organizados por épico. Cada história traz critérios de aceite veri
 - Horário de funcionamento
 - Pausa manual imediata — *espera o primeiro comerciante que pedir para fechar a loja agora* (ADR-073)
 - Desconto para quem retira no balcão, quando o comerciante quiser oferecê-lo
-- Pedido mínimo por modalidade, sobre o valor dos itens — sem a taxa de entrega —, com zero valendo como "sem mínimo"
+- Pedido mínimo por modalidade, com zero valendo como "sem mínimo"; o que ele conta e a recusa são da H4.5
 - Corrigir o que o cadastro da loja gravou: nome, telefone, endereço, bairro, tipo de operação, modalidades, métodos de pagamento e troco — o documento e o fuso têm regra própria (ADR-090)
 
 **H1.3** Como comerciante, quero definir minhas áreas de entrega e taxas por bairro.
@@ -321,7 +321,7 @@ A H4.6 se soma à H1.2, que o marco 1 entrega com a entrega e a retirada.
   > por jornada de entregador; pedido retirado no balcão registra liquidação e
   > não gera lançamento, nem a conta da mesa. O total do estabelecimento — entrega, retirada, balcão e mesa
   > — depende do fechamento de caixa da loja, que está nomeado em
-  > `docs/dominio/liquidacao.md` §10 e não tem dono.
+  > `docs/dominio/liquidacao.md` §10: é do `settlement-service`, e vem depois do marco 6, salvo se a rodada dele decidir o contrário (ADR-096).
 
 ### E8 — Canal WhatsApp
 
@@ -420,7 +420,7 @@ O custo variável relevante é o canal de mensageria. A partir de 1º de outubro
 Consequências para o produto, não apenas para a engenharia:
 
 - **Menos turnos de conversa é requisito**, não refinamento. Listas e botões resolvem em uma mensagem o que texto livre resolve em quatro.
-- O plano precisa comportar esse custo com margem, ou repassá-lo de forma transparente por faixa de volume.
+- O plano precisa comportar esse custo com margem, ou repassá-lo de forma transparente por faixa de volume. **Quem paga a Meta, a loja direto ou a assinatura, é decisão da rodada do 7a** (Rafael, 31/12/2026; ADR-075, emenda da R-26).
 - Laço de conversa — interpretação ruim que gera vinte mensagens de esclarecimento — é risco financeiro, e por isso tem alerta próprio.
 
 ---

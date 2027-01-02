@@ -1,6 +1,6 @@
 # ADR-075 — O pedido nasce no canal antes do painel
 
-- **Status:** aceita · **emendada em 17/11/2026**: a primeira porta passa a ser o painel (ADR-083) · **emendada em 13/12/2026**: as três perguntas ganham gatilho (S-11)
+- **Status:** aceita · **emendada em 17/11/2026**: a primeira porta passa a ser o painel (ADR-083) · **emendada em 13/12/2026**: as três perguntas ganham gatilho (S-11) · **emendada em 02/01/2027**: o link que monta o pedido entra na pergunta 1, e quem paga a Meta na 3 (R-26)
 - **Data:** 18/10/2026
 - **Rodada:** P-1
 - **Relacionada:** PRD §3.1, §5, §10, §10.1 e §11; H4.1, H4.2, H8.1, H8.2 e H8.3; ADR-006 (o
@@ -143,3 +143,29 @@ vem logo depois do marco 3 (emenda de 17/11/2026, acima). É a mesma forma da li
 **Gatilho escrito:** a primeira rodada que desenhar o 7a. Aí as três perguntas da seção *"Perguntas
 que esta decisão não responde"* — o recorte da §1, o provedor e o número, e o custo do canal — se
 respondem numa ADR, antes do primeiro código do 7a, ou se recusam por escrito.
+
+## Emenda de 02/01/2027, R-26 — o link que monta o pedido entra na pergunta 1, e quem paga a Meta na 3
+
+**A pergunta 1, sobre o recorte, ganha uma resposta parcial.** O Rafael decidiu em 31/12/2026 que o 7a tem duas portas, a conversa e
+um link em que o cliente monta o pedido pelas fotos e o confirma na conversa. O desenho está em
+`docs/propostas/o-cardapio-por-link.md`, §2.1. **A ADR do 7a emenda a ADR-006:** a montagem no link começa antes de haver conversa, e
+a ADR-006 diz que sem conversa não há rascunho.
+
+**A pergunta 3, sobre o custo, ganha uma metade: quem paga a Meta.** O Rafael deixou para o 7a, com estes fatos, lidos entre 29 e
+31/12/2026:
+
+| Mensagens da loja por pedido | 20 pedidos por dia | 50 pedidos por dia |
+|---|---|---|
+| 3 | R$ 28 por mês | R$ 123 por mês |
+| 6, a estimativa do PRD §9 | R$ 91 | R$ 280 |
+| 10 | R$ 175 | R$ 490 |
+
+*A conta: 30 dias, as 1.000 primeiras mensagens do mês grátis por número, e R$ 0,035 em cada uma das outras. As grátis vêm de fonte de
+terceiros (`docs/propostas/pronto-para-vender.md`). O PRD §9 diz R$ 360 com 6 mensagens e 50 pedidos porque conta R$ 0,04 em todas,
+sem as grátis. O número de mensagens por pedido nunca foi medido.*
+
+- a Meta [cobra as mensagens de serviço desde 01/10/2026](https://developers.facebook.com/documentation/business-messaging/whatsapp/pricing/non-template-messages);
+  o que o cliente escreve é grátis;
+- há sistema concorrente em que [a loja paga a Meta direto](https://ajuda.cardapioweb.com/automacao/food-marketing-campanhas-via-whatsapp/integracao-oficial-com-a-meta),
+  e é dessa página o preço de R$ 0,035: a tabela da Meta em reais não foi aberta;
+- **falta confirmar** se a Meta aceita o cartão da loja no tipo de integração que este projeto usar.

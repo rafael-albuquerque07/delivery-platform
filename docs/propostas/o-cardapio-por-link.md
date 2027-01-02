@@ -1,7 +1,7 @@
 # Proposta — o cardápio por link: a vitrine de uma loja, e o pedido na conversa
 
-- **Status:** **proposta. Não é ADR, não está no índice, não vale como decisão** — salvo as duas
-  escolhas do Rafael na §2, que a ADR do 7a lê como decididas.
+- **Status:** **proposta. Não é ADR, não está no índice, não vale como decisão** — salvo as
+  escolhas do Rafael na §2 e na §2.1, que a ADR do 7a lê como decididas. **A §2.1, de 31/12/2026, troca a forma da §2**
 - **Data:** 12/12/2026 · **entrou no repositório na R-19**
 - **Nasce de:** uma pergunta do Rafael, de 23/11/2026 — *como vender o produto, e se ele pode ter um
   cardápio digital que o comerciante divulgue pelo WhatsApp* —, conferida contra o repositório em
@@ -46,7 +46,74 @@ escrever o 7a.
 explicação e usa no primeiro dia. **O que o faz ficar** é o painel de pedidos (marco 3) e o
 fechamento de expediente (marco 6) — o `PRD.md`:9 não muda.
 
+### 2.1 · O que o Rafael trocou em 31/12/2026: o cliente monta no link e confirma na conversa
+
+**O que o fez reabrir:** as telas de uma loja do bairro, num sistema concorrente, com o link na página dela no Instagram. O cliente
+escolhe pelas fotos e fecha ali mesmo. Na forma da §2, ele veria as fotos e repetiria tudo na conversa.
+
+**A forma nova, em três passos:**
+
+1. **Na página**, o cliente escolhe os itens e as opções, a entrega ou a retirada, o bairro, que já mostra a taxa, e a forma de pagar.
+   Sem cadastro.
+2. **Ele toca em enviar**, e o WhatsApp abre com o nome da loja e **um código curto**, e nunca com os itens ou o preço. A mensagem não sai sozinha: ele
+   aperta enviar.
+3. **Na conversa**, o sistema lê o código, pede o endereço ou oferece o de sempre, refaz a cotação e manda o resumo com o botão de
+   confirmar. O pedido continua nascendo do toque no botão (`conversa.md` §5).
+
+**São duas portas para o mesmo pedido.** Quem começa na página pode perguntar na conversa sem perder a escolha, quem começa na conversa
+pode abrir o link com o que já escolheu, e quem não quiser link nenhum fecha tudo na conversa. *Ter robô e link não é diferença, porque
+o concorrente tem os dois. A diferença é o pedido ser um só.*
+
+**O pedido montado e não enviado ganha um lembrete, já no 7a** (Rafael, 31/12/2026), depois de 5 minutos:
+
+| De onde o cliente veio | O lembrete | O que custa |
+|---|---|---|
+| da conversa, que lhe mandou o link | uma mensagem livre, dentro da janela de 24 horas | R$ 0,035 |
+| de fora, sem dizer o número | a própria página, quando ele voltar: *"continue de onde parou"* | nada |
+| de fora, e deu o número com permissão | um modelo aprovado pela Meta | cerca de R$ 0,32, por fonte de terceiros |
+
+- **O número se pede quando o primeiro item entra no pedido**, e não na abertura nem no fim (Rafael, 31/12/2026). Na abertura, quem só
+  queria olhar pode desistir, e não há pedido para lembrar; no fim, perde-se quem parou no meio. *Não se achou dado que compare os três
+  momentos: a medição dos montados e não enviados é que confirma ou corrige.*
+- **O número é opcional, e o campo é a permissão:** *"Quer que a gente guarde seu pedido e te lembre no WhatsApp?"*, com um *"Agora
+  não"* ao lado. A
+  [política da Meta](https://whatsappbusiness.com/pt-pt/policy/) exige a permissão **antes** do primeiro contato, e a
+  [página de preços](https://developers.facebook.com/documentation/business-messaging/whatsapp/pricing) dá o lembrete de carrinho como
+  exemplo de *marketing*. *A LGPD, sobre esse número, é pergunta para o advogado.*
+- **Um lembrete por pedido, e nenhum com a loja fechada.** É regra de tempo. Um modelo que aprenda quem lembrar pede um histórico que só
+  a loja em uso produz.
+
+**O que a página mostra a mais:** o logo, a capa e os destaques da loja; *"fechada, abre às 18h"* desde o começo; e, na opção sem foto,
+só o nome e o preço.
+
+**Os dois riscos:**
+
+- **o WhatsApp não abrir de dentro do Instagram.** O Rafael testou num iPhone, em 31/12/2026, e abriu; o Android não foi testado. Se não
+  abrir, a página mostra o código e o número da loja;
+- **o cliente montar e não enviar.** Mede-se quantos montam, quantos enviam e quantos confirmam. Se muitos pararem no meio, fechar tudo
+  na página volta à mesa.
+
+**O que a ADR do 7a resolve a mais:**
+
+- **a ADR-006 ganha emenda:** a montagem existe antes da conversa. Ela guarda só identificadores, sem nome nem endereço, com prazo curto,
+  e vira o rascunho quando a mensagem chega. O número do lembrete, se vier, é dado pessoal e tem prazo próprio (ADR-013);
+- **o resumo cabe em 1.024 caracteres** na
+  [mensagem com botão](https://developers.facebook.com/documentation/business-messaging/whatsapp/messages/interactive-reply-buttons-messages);
+  pedido grande pede duas mensagens;
+- **o consumo no local continua fora do canal** (ADR-096, Decisão 5);
+- **o código não escolhe a loja:** ela continua vindo do número de destino (`conversa.md`, V6), e o código de uma montagem de outra
+  loja responde como inexistente;
+- **a P4 e a H8.1**, que põe a forma de pagamento *"na própria conversa"*, ganham emenda, ou a razão escrita de não mudarem;
+- **o `CLAUDE.md`, a ADR-021 e o `premissas-do-front.md`** dizem que não há carrinho, e mudam na mesma alteração;
+- **a página passa a gravar.** A §4 só previa leitura: o limite de taxa vale também para a escrita, e a montagem pode ter um telefone;
+- **a base legal do número** (ADR-013 §2), e como ele é alcançado e apagado sem um `contatoId` (ADR-013 §6);
+- **o endereço de sempre** depende da H9.3, do marco 9;
+- **o lembrete de R$ 0,32** quase consome sozinho a meta do PRD §8.1, de menos de R$ 0,35 de canal por pedido.
+
 ## 3. A alternativa recusada
+
+> **Reaberta em parte em 31/12/2026 (§2.1).** Montar no link passa a valer. **Mandar os itens e o preço dentro da mensagem continua
+> recusado:** a mensagem leva só o nome da loja e o código, e quem precifica é a cotação.
 
 **O cliente monta o pedido no link e manda a mensagem pronta.** Recusada: é carrinho com outro nome —
 a montagem sai da conversa, e a ADR-006 e a P4 dizem que o rascunho é dela. *Se um dia valer, a ADR
@@ -76,7 +143,7 @@ que a aceitar emenda a P4 e a ADR-006 primeiro; não entra por uma tela.*
 - **O endereço:** o `estabelecimentoId` na URL, ou um nome curto da loja. **O cuidado:** nome curto é
   campo novo, com unicidade, e quem o escolhe.
 - **O botão:** abre a conversa com o número da loja no canal. **O cuidado:** a mensagem que ele
-  preenche, se preencher, leva só o nome da loja — nunca itens, ou volta a ser a forma recusada da §3.
+  preenche leva só o nome da loja e o código da montagem (§2.1) — nunca itens, ou volta a ser a forma recusada da §3.
 - **A loja aberta ou fechada:** a resposta da operação existe, mas é interna (ADR-087;
   `premissas-do-front.md` §6). A página pública precisa de outra porta, ou não diz.
 - **O limite de taxa:** a página é a primeira rota pública de leitura de cardápio, e o primeiro ambiente
@@ -95,5 +162,5 @@ que a aceitar emenda a P4 e a ADR-006 primeiro; não entra por uma tela.*
 ## Gatilho escrito
 
 **A primeira rodada que desenhar o 7a.** Aí esta proposta é lida contra o repositório daquele dia — o
-§1 reconferido — e vira ADR, com a forma e o momento da §2 já decididos e os candidatos da §4
+§1 reconferido — e vira ADR, com a forma e o momento da §2 e da §2.1 já decididos e os candidatos da §4
 escolhidos, ou é recusada.
